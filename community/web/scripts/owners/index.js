@@ -225,7 +225,12 @@ const faq = {
     {
       h2: "Can I still use my Shrooly?",
       answer: "Yes. Owners report manual programs still run on a stock chamber, and free OpenShrooly firmware gives you full control again.",
-      html: `<p>With OpenShrooly the chamber runs on your Wi-Fi with its own web page, and Shroom Labs adds <a href="/grow">grow profiles</a>. See <a href="/reuse-your-shrooly">reuse your Shrooly</a>.</p>`,
+      html: `<p>With OpenShrooly the chamber runs on your Wi-Fi with its own web page, and Shroom Labs adds free grow profiles, listed in the <a href="/grow">mushroom growing temperature and humidity chart</a>. See <a href="/reuse-your-shrooly">reuse your Shrooly</a>.</p>`,
+    },
+    {
+      h2: "What temperature and humidity should I set on my Shrooly?",
+      answer: "Most mushrooms fruit at 57 to 75 °F (14 to 24 °C) and near 90% humidity, but the best numbers depend on the species.",
+      html: `<p>Look up your mushroom in the <a href="/grow">mushroom growing temperature chart</a>. Colonizing is warmer and dark. Fruiting is cooler, with more humidity, fresh air, and light. Load the matching free profile on OpenShrooly and the chamber steps through each stage for you.</p>`,
     },
     {
       h2: "Can I use my Shrooly offline?",

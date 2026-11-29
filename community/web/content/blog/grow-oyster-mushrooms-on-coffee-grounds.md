@@ -3,7 +3,7 @@ title: Growing oyster mushrooms on coffee grounds: what works
 h1: Growing oyster mushrooms on coffee grounds
 description: Coffee grounds grow oysters best as a quarter to a third of a straw or sawdust mix. What the trials found, how fresh grounds must be, and a bucket method.
 date: 2026-11-04
-updated: 2026-11-04
+updated: 2026-11-28
 category: Substrates
 answer: Use spent coffee grounds as part of the mix, not the whole thing. In a wheat straw trial, one part coffee to two parts straw by volume gave the best yield, at 105% biological efficiency. Two parts coffee to one part straw cut the yield in half, and coffee alone never fully colonized. In sawdust, fruiting stopped above about 30% coffee by weight in one study and at 50% in another, while a farm trial got good crops at up to 50% with baking soda added. Use grounds the day they are brewed, pasteurize the straw, and keep the coffee share at about a quarter to a third.
 species: pearl-oyster
@@ -89,7 +89,7 @@ Once colonized, a coffee and straw bucket fruits like any oyster block. These ar
 | Pinning | 5 | 18 °C (64 °F) | 93% | 12 h a day, about 90 lux, blue | Fan 35 s every 15 min |
 | Fruiting | 10 | 16 °C (61 °F) | 88% | 12 h a day, about 90 lux, blue | Fan 40 s every 10 min |
 
-Oysters need a lot of fresh air. Too little gives long stems and small caps. Keep the surface just barely glistening, not dripping. Our [oyster kit guide](/blog/how-to-fruit-an-oyster-mushroom-kit) covers misting, light and harvest timing day by day.
+Oysters need a lot of fresh air. Too little gives long stems and small caps. Keep the surface just barely glistening, not dripping. Our [oyster kit guide](/blog/how-to-fruit-an-oyster-mushroom-kit) covers misting, light and harvest timing day by day. Compare other species in the [mushroom growing temperature and humidity chart](/grow).
 
 ## FAQ
 

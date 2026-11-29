@@ -3,7 +3,7 @@ title: How to fruit a shiitake block: browning, soaking and cold shock
 h1: How to fruit a shiitake block
 description: A shiitake block needs about 9 weeks of colonizing and browning before it fruits. Browning, soak and cold shock timing, and fruiting numbers, cited.
 date: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-28
 category: Grow guide
 answer: Let the block colonize in the dark, rest it under low light until the outside turns brown and hard, then shock it cold and fruit it cool. Our shiitake profile colonizes for 42 days at 24 °C (75 °F), browns for 21 days at 21 °C (70 °F) under 12 hours a day of about 200 lux, then gets a 12 to 24 hour cold shock at 5 to 10 °C (41 to 50 °F). It fruits for 10 days at 16 °C (61 °F) and 85% humidity. Soak the block in cold water for up to 24 hours if it feels light. In a 2024 study, pins showed 2 to 3 days after a 24 hour cold soak and the mushrooms were full size 4 to 5 days after that.
 species: shiitake, shiitake-donko, shiitake-flower-cap
@@ -104,6 +104,8 @@ Cool, damp, lit, and well aired. Our profile fruits at 16 °C (61 °F) with warn
 - Fresh air. Our profile jumps from a 20 second fan run every 45 minutes while browning to 35 seconds every 12 minutes while fruiting. Kim et al. held carbon dioxide at 1,000 ppm in their fruiting room. A block on an open shelf gets enough. A block in a closed tote does not.
 
 Our two other shiitake profiles push the cap on purpose. The [donko profile](/profiles/shiitake-donko) pins for 6 days at 13 °C (55 °F) and 95%, then fruits for 14 days at 15 °C (59 °F) and 75% for a thick, rounded cap. The [flower cap profile](/profiles/shiitake-flower-cap) fruits at 14 °C (57 °F) and only 60% so the dry air splits the cap skin into a white pattern. Neither is the place to start. Cracked caps on a regular grow mean the air is too dry, not that you have made flower shiitake. See [dry, cracked mushroom caps](/guides/dry-cracked-mushroom-caps).
+
+To compare shiitake with other species, use the [mushroom growing temperature and humidity chart](/grow). If you make your own sawdust blocks, the [mushroom substrate calculator](/tools/substrate-calculator) scales a Master's Mix or supplemented sawdust recipe to your block size.
 
 ## When do you harvest shiitake?
 

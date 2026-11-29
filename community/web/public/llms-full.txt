@@ -244,7 +244,13 @@ That does not mean the company is running normally. It means we cannot confirm i
 
 Yes. Owners report manual programs still run on a stock chamber, and free OpenShrooly firmware gives you full control again.
 
-With OpenShrooly the chamber runs on your Wi-Fi with its own web page, and Shroom Labs adds grow profiles. See reuse your Shrooly.
+With OpenShrooly the chamber runs on your Wi-Fi with its own web page, and Shroom Labs adds free grow profiles, listed in the mushroom growing temperature and humidity chart. See reuse your Shrooly.
+
+### What temperature and humidity should I set on my Shrooly?
+
+Most mushrooms fruit at 57 to 75 °F (14 to 24 °C) and near 90% humidity, but the best numbers depend on the species.
+
+Look up your mushroom in the mushroom growing temperature chart. Colonizing is warmer and dark. Fruiting is cooler, with more humidity, fresh air, and light. Load the matching free profile on OpenShrooly and the chamber steps through each stage for you.
 
 ### Can I use my Shrooly offline?
 
@@ -1712,7 +1718,7 @@ Yes, for a first grow. A kit removes the hardest part, getting a clean colonized
 
 ### What is a monotub and who is it for?
 
-A monotub is a plastic storage tub with a few holes for air, filled with colonized bulk substrate. It holds humidity on its own and can give large harvests. It suits growers who already make or buy grain spawn and are comfortable with clean technique. Too many holes dry the surface. Too few give stale air.
+A monotub is a plastic storage tub with a few holes for air, filled with colonized bulk substrate. It holds humidity on its own and can give large harvests. It suits growers who already make or buy grain spawn and are comfortable with clean technique. Too many holes dry the surface. Too few give stale air. To work out how much substrate and spawn a tub needs, use the mushroom substrate calculator.
 
 ### What does a smart fruiting chamber do?
 
@@ -2626,9 +2632,9 @@ A: That was the plan before the unit arrived. The supported path is now native f
 ## Mushroom substrate and spawn calculator
 
 URL: https://shroomlabs.io/tools/substrate-calculator
-Updated: 2026-10-27
+Updated: 2026-11-28
 
-Pick a substrate, enter your container size or the wet weight you want, and set a spawn rate. The calculator scales a published recipe to give you each dry ingredient, the water to reach field capacity, the gypsum, and the grain spawn to mix in. One standard CVG batch, a 650 g coir brick, makes about 5.26 kg (11.6 lb) of wet substrate.
+This free mushroom substrate calculator, including a CVG calculator, scales a published recipe to your batch. Pick a substrate, enter your container size or the wet weight you want, and set a spawn rate. It lists each dry ingredient, the water to reach field capacity, the gypsum, and the grain spawn to mix in. One standard CVG batch, a 650 g coir brick, makes about 5.26 kg (11.6 lb) of wet substrate.
 
 ### Example
 
@@ -2658,6 +2664,10 @@ Recipes by share of the wet batch weight |  | Substrate | Recipe | Spawn rate | 
  | Straw | 35% chopped wheat or oat straw, 65% water | 5 to 10% | Pearl Oyster, Blue Oyster, Golden Oyster, Pink Oyster, Wine Cap
  | Coffee grounds | 83% fresh used coffee grounds (under 24 hours old), 17% pasteurized straw or hydrated sawdust pellets | 10% | Pearl Oyster, Blue Oyster, Pink Oyster
 
+### CVG calculator: how much do I need for a 60 L monotub?
+
+A 60 L tub filled a quarter of the way holds about 7.50 kg (16.5 lb) of wet CVG. At the 20% default spawn rate that is 1.50 kg (3.3 lb) of grain spawn. The dry mix is 927 g (32.7 oz) of coco coir and 2.7 L of vermiculite, with 242 g (8.6 oz) of gypsum and about 6.06 L (6.4 qt) of water. Choose "Container or tub size" above to try your own tub, then weigh your first batch to check it.
+
 ### What is field capacity?
 
 Field capacity is as much water as the substrate can hold without free water pooling. Squeeze a handful hard: a few drops should come out, not a stream. Too wet is the most common cause of slow colonization and bacterial blotch, so add the last of the water slowly. Supplemented sawdust and Master's Mix sit near 60% moisture and drained straw near 65%.
@@ -2671,6 +2681,12 @@ For oysters, straw and coffee grounds are cheap and need only pasteurizing. Mast
 Extension guides give 5 to 10% of the wet weight for straw and sawdust. Home growers often use 10 to 20% in CVG and Master's Mix. More spawn colonizes faster and leaves less time for mold, at a higher cost. GroCycle uses 10% of the coffee weight for coffee grounds.
 
 ### FAQ
+
+Q: What is field capacity for mushroom substrate?
+A: It is as much water as the substrate can hold without free water pooling. Squeeze a handful hard: a few drops should come out, not a stream. Supplemented sawdust and Master's Mix sit near 60% moisture and drained straw near 65%.
+
+Q: How do I use a CVG calculator?
+A: Choose CVG, then enter the wet weight you want or your tub size and how full to fill it. The calculator scales the standard 650 g coir brick recipe and lists the coir, vermiculite, gypsum, water, and spawn.
 
 Q: How much water do I add to CVG?
 A: The common batch is one 650 g coir brick, about 2 quarts (1.9 L) of vermiculite, 1 cup of gypsum, and about 4.25 L of boiling water. Hold some water back and finish with the squeeze test.
@@ -2692,7 +2708,7 @@ A: No. Soy hulls and bran are rich enough that molds win unless the substrate is
 ## Mushroom grow timeline calculator
 
 URL: https://shroomlabs.io/tools/grow-timeline
-Updated: 2026-10-27
+Updated: 2026-11-28
 
 Pick a mushroom and the day you start, and this calculator lists the date each stage begins, the temperature, humidity, fresh air, and light to use, and your first harvest window. Totals run from 20 days for pink oyster to 78 days for turkey tail. You can save every stage to your calendar as an .ics file.
 
@@ -2755,6 +2771,8 @@ Yes, if you grow in a Shrooly running OpenShrooly. Load the same free profile on
 
 Colonization speed depends on temperature, how much spawn went into the block, and the strain. A cool room can add a week or more. Pins need humidity, fresh air, and light at the same time, and they stall without them. If nothing has happened by the end of a stage, read grow kit not growing or mushrooms not pinning.
 
+To check the temperature and humidity your mushroom wants at each stage, use the mushroom growing temperature and humidity chart. If you mix your own substrate, scale a recipe first with the mushroom substrate calculator.
+
 ### How do I add the dates to my calendar?
 
 Press "Add to calendar". Your browser saves an .ics file with one all day event per stage. Open it with Google Calendar, Apple Calendar, or Outlook to import the events. Each event lists that stage's temperature, humidity, fresh air, and light.
@@ -2778,7 +2796,7 @@ A: From the free Shroom Labs grow profiles, the same stage lengths, temperatures
 ## Mushroom fresh air and humidity planner
 
 URL: https://shroomlabs.io/tools/fresh-air-planner
-Updated: 2026-10-27
+Updated: 2026-11-28
 
 Enter your chamber size and fan flow, and this planner works out how many times an hour your fan replaces the air in the chamber, next to the humidity and fan cycle your mushroom's profile uses. Oyster growing rooms are commonly run at about 4 to 6 fresh air changes an hour while fruiting, so you get a number to compare against.
 
@@ -4080,7 +4098,7 @@ Grow the one that fits your room. Blue for a cool room, pink for a warm one, pea
 
 URL: https://shroomlabs.io/blog/green-mold-on-mushroom-substrate
 Published: 2026-11-20
-Updated: 2026-11-20
+Updated: 2026-11-28
 
 Healthy mycelium is white and stays white, or turns an even brown on a shiitake block or blue-gray on cool blue oyster pins. Green or blue-green powder is mold. The catch is that Trichoderma, the usual green mold, starts as a dense white patch that looks just like mycelium, then turns green as it makes spores. Its best growth is at 27 to 30 °C (81 to 86 °F), and one isolate grew 30 to 40 times faster than oyster mycelium in a lab test. In a survey of green contamination in shiitake houses, 63% of isolates were Trichoderma and 9% were Penicillium. So photograph any odd white patch every 24 hours. If it goes green, bag the block and remove it. Only a small blue-green spot on a sealed, still colonizing bag is worth isolating and watching.
 
@@ -4173,7 +4191,8 @@ The other cause surprises people: clean substrate can be easier for Trichoderma 
 
 ### How do you stop green mold next time?
 
-- Keep colonization at the low end of the profile. Use the profile temperature, not "warm." If the room runs warm, check that the block is not heating itself above that.
+- Keep colonization at the low end of the profile. Use the profile temperature, not "warm." If the room runs warm, check that the block is not heating itself above that. Each species' colonizing temperature is in the mushroom growing temperature and humidity chart.
+- Weigh your substrate recipe. Substrate that is too wet colonizes slowly, which gives mold more time. The mushroom substrate calculator scales a published recipe and gives the water to reach field capacity.
 - Spawn fast and clean. The UF guide says to inoculate pasteurized straw as soon as it has drained and cooled, and to clean the work surface and room first. It pasteurizes straw at 165 °F (74 °C) for 1 to 2 hours and spawns at 5 to 10%.
 - Leave sterile bags sealed until they are white all the way through. Sterile substrate has no backup defense, so every opening before full colonization is a risk.
 - Do not share tools or water between a suspect block and clean ones. Penn State and the 2024 farm study both point at people, equipment and water as the way green mold moves.
@@ -4239,7 +4258,7 @@ That is normal. Shiitake forms a protective brown skin before fruiting. Our shii
 
 URL: https://shroomlabs.io/blog/blue-vs-pink-vs-golden-oyster
 Published: 2026-11-18
-Updated: 2026-11-18
+Updated: 2026-11-28
 
 Pick the oyster that matches your room. Grow blue oyster if the room runs cool, pink oyster if it runs warm, and golden oyster if it sits around 21 °C (70 °F) and you will keep it indoors. Our profiles fruit blue at 14 °C (57 °F), golden at 21 °C (70 °F) and pink at 24 °C (75 °F). Pink is the fastest at 20 days from spawn to the end of the first harvest, then golden at 24 and blue at 25. Blue keeps the longest, about 5 to 7 days in the fridge, while Ohio State puts pink under 3 days and calls golden delicate with a shorter shelf life. For a first grow, blue is the safest pick. Golden oyster is invasive in North American forests, so never grow it outdoors or compost the spent block.
 
@@ -4292,7 +4311,7 @@ Pink oyster. It is a tropical species. Its profile colonizes at 27 °C (81 °F),
 
 Golden oyster is the other warm room option and the better fit if the room sits right around 21 °C (70 °F), which is where its profile fruits. Its warning band runs 16 to 26 °C (61 to 79 °F), so it handles a normal heated home.
 
-There is a limit. The same SARE booklet ran a summer grow in a barn where the room swung between 75 and 95 °F (24 and 35 °C) and called that extremely hot for most mushrooms, likely part of why its yellow oyster yields were poor (Crosby 2016). Past about 30 °C (86 °F), even pink is near its edge.
+There is a limit. The same SARE booklet ran a summer grow in a barn where the room swung between 75 and 95 °F (24 and 35 °C) and called that extremely hot for most mushrooms, likely part of why its yellow oyster yields were poor (Crosby 2016). Past about 30 °C (86 °F), even pink is near its edge. For every other species side by side, see the mushroom growing temperature and humidity chart.
 
 ### Which oyster is best for a beginner?
 
@@ -4386,7 +4405,7 @@ It is a common edible, but it is invasive in North American forests. Grow it ind
 
 URL: https://shroomlabs.io/blog/how-to-fruit-a-shiitake-block
 Published: 2026-11-16
-Updated: 2026-11-16
+Updated: 2026-11-28
 
 Let the block colonize in the dark, rest it under low light until the outside turns brown and hard, then shock it cold and fruit it cool. Our shiitake profile colonizes for 42 days at 24 °C (75 °F), browns for 21 days at 21 °C (70 °F) under 12 hours a day of about 200 lux, then gets a 12 to 24 hour cold shock at 5 to 10 °C (41 to 50 °F). It fruits for 10 days at 16 °C (61 °F) and 85% humidity. Soak the block in cold water for up to 24 hours if it feels light. In a 2024 study, pins showed 2 to 3 days after a 24 hour cold soak and the mushrooms were full size 4 to 5 days after that.
 
@@ -4476,6 +4495,8 @@ Cool, damp, lit, and well aired. Our profile fruits at 16 °C (61 °F) with warn
 - Fresh air. Our profile jumps from a 20 second fan run every 45 minutes while browning to 35 seconds every 12 minutes while fruiting. Kim et al. held carbon dioxide at 1,000 ppm in their fruiting room. A block on an open shelf gets enough. A block in a closed tote does not.
 
 Our two other shiitake profiles push the cap on purpose. The donko profile pins for 6 days at 13 °C (55 °F) and 95%, then fruits for 14 days at 15 °C (59 °F) and 75% for a thick, rounded cap. The flower cap profile fruits at 14 °C (57 °F) and only 60% so the dry air splits the cap skin into a white pattern. Neither is the place to start. Cracked caps on a regular grow mean the air is too dry, not that you have made flower shiitake. See dry, cracked mushroom caps.
+
+To compare shiitake with other species, use the mushroom growing temperature and humidity chart. If you make your own sawdust blocks, the mushroom substrate calculator scales a Master's Mix or supplemented sawdust recipe to your block size.
 
 ### When do you harvest shiitake?
 
@@ -4980,7 +5001,7 @@ No. A tissue or stem butt clone keeps the genetics of that mushroom. Spores reco
 
 URL: https://shroomlabs.io/blog/grow-oyster-mushrooms-on-coffee-grounds
 Published: 2026-11-04
-Updated: 2026-11-04
+Updated: 2026-11-28
 
 Use spent coffee grounds as part of the mix, not the whole thing. In a wheat straw trial, one part coffee to two parts straw by volume gave the best yield, at 105% biological efficiency. Two parts coffee to one part straw cut the yield in half, and coffee alone never fully colonized. In sawdust, fruiting stopped above about 30% coffee by weight in one study and at 50% in another, while a farm trial got good crops at up to 50% with baking soda added. Use grounds the day they are brewed, pasteurize the straw, and keep the coffee share at about a quarter to a third.
 
@@ -5055,7 +5076,7 @@ Once colonized, a coffee and straw bucket fruits like any oyster block. These ar
 | Pinning | 5 | 18 °C (64 °F) | 93% | 12 h a day, about 90 lux, blue | Fan 35 s every 15 min |
 | Fruiting | 10 | 16 °C (61 °F) | 88% | 12 h a day, about 90 lux, blue | Fan 40 s every 10 min |
 
-Oysters need a lot of fresh air. Too little gives long stems and small caps. Keep the surface just barely glistening, not dripping. Our oyster kit guide covers misting, light and harvest timing day by day.
+Oysters need a lot of fresh air. Too little gives long stems and small caps. Keep the surface just barely glistening, not dripping. Our oyster kit guide covers misting, light and harvest timing day by day. Compare other species in the mushroom growing temperature and humidity chart.
 
 ### FAQ
 
@@ -5559,7 +5580,7 @@ Automatic calibration assumes the sensor sees fresh outdoor air once a week. Ins
 
 URL: https://shroomlabs.io/blog/how-to-fruit-a-lions-mane-kit
 Published: 2026-10-30
-Updated: 2026-10-30
+Updated: 2026-11-28
 
 Cut one small X in a colonized kit, keep the air around it very damp, give it moderate fresh air and about 12 hours a day of low light, and keep it cool. Our lion's mane profile pins for 5 days at 18 °C (64 °F) and 94% humidity, then fruits for 12 days at 17 °C (63 °F) and 90%, under about 200 lux for 12 hours a day. That is about 17 days from opening to the end of the first harvest. Pick it while the spines are long and still white, before they turn yellow.
 
@@ -5595,7 +5616,7 @@ Plug your open date into the grow timeline calculator to get calendar dates for 
 
 Dry air is the first thing to check with lion's mane. NCAT's ATTRA guide, a USDA funded grower program, aims for 85 to 95% humidity while fruiting and says lion's mane is especially sensitive to low humidity. When the air is too dry it forms small dense blobs instead of a full head with spines (NCAT ATTRA 2026). A review of lion's mane cultivation gives the same 85 to 95% range (Sokół et al. 2015), and the 2025 study grew it at 90 to 95% (Jozifek et al. 2025).
 
-Wet is not the same as damp. NCAT links yellow or slimy spots and constant dripping to too much moisture or too little airflow. Mist the air, not the mushroom, and if water runs down the bag, ease off. A loose plastic tent with a few holes over the kit holds humidity between mistings in a dry room. Humidity and fresh air covers how the two trade off.
+Wet is not the same as damp. NCAT links yellow or slimy spots and constant dripping to too much moisture or too little airflow. Mist the air, not the mushroom, and if water runs down the bag, ease off. A loose plastic tent with a few holes over the kit holds humidity between mistings in a dry room. Humidity and fresh air covers how the two trade off. To compare lion's mane with other species, see the mushroom growing temperature and humidity chart.
 
 ### How much fresh air does a lion's mane kit need?
 
@@ -5676,7 +5697,7 @@ A little. About 200 to 400 lux for 12 hours a day is enough. Room light or indir
 
 URL: https://shroomlabs.io/blog/how-to-fruit-an-oyster-mushroom-kit
 Published: 2026-10-28
-Updated: 2026-10-28
+Updated: 2026-11-28
 
 Cut the bag open on a fully white kit, keep the cut face damp but never dripping, give it plenty of fresh air and about 12 hours a day of low light, and keep it cool. Pins show in about 4 to 5 days and the first harvest is done about 13 to 15 days after you open it. Our pearl oyster profile pins at 18 °C (64 °F) and 93% humidity, then fruits at 16 °C (61 °F) and 88%. Blue oyster runs a few degrees cooler, at 15 °C (59 °F) to pin and 14 °C (57 °F) to fruit.
 
@@ -5741,7 +5762,7 @@ Not much. Penn State gives oysters 50 to 300 lux of cool white light after the s
 
 Cool room temperature. UC ANR pins oysters at 55 to 60 °F (13 to 16 °C) and crops them at 60 to 64 °F (16 to 18 °C) (UC ANR). The SARE booklet says most oysters fruit best in the mid 60s °F and keeps them between 55 and 70 °F (13 to 21 °C) (Crosby 2016). Penn State lists fruiting below 10 °C (50 °F) among the causes of deformed oysters (Royse, Penn State).
 
-Blue oyster is the one to keep cool. In a warm room the blue fades toward grey and the stems get longer, which is why its profile fruits at 14 °C (57 °F). Pearl oyster is more forgiving and fruits at 16 °C (61 °F) in its profile.
+Blue oyster is the one to keep cool. In a warm room the blue fades toward grey and the stems get longer, which is why its profile fruits at 14 °C (57 °F). Pearl oyster is more forgiving and fruits at 16 °C (61 °F) in its profile. Other mushrooms want different numbers, so compare them in the mushroom growing temperature and humidity chart.
 
 ### When to harvest oyster mushrooms
 
@@ -5859,6 +5880,8 @@ This is what each of our 20 free culinary grow profiles runs. Every lit stage is
 | Turkey tail | Dark | 12 h, about 90 lux, blue | General default |
 | Wine cap | Dark | 12 h, about 90 lux, blue | General default |
 | Wood ear | Dark | 12 h, about 90 lux, blue | General default |
+
+Light is only one setting. The temperature and humidity for each of these species are in the mushroom growing temperature and humidity chart.
 
 ### Which mushrooms grow without light?
 
