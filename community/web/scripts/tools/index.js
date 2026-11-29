@@ -4,10 +4,10 @@
  */
 import { airChanges, chamberLiters, flowLpm, REFERENCE_ACH, round, timeline } from "../../public/js/tool-math.js";
 import { airResult, esc, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
-import { SUBSTRATES, byIdSubstrate, substratePlan, batchWet, gramsText } from "../../public/js/substrate-math.js";
+import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
 import { link, toolSpecies } from "../guides/data.js";
 
-export const TOOLS_UPDATED = "2026-10-27";
+export const TOOLS_UPDATED = "2026-11-28";
 export const SPECIES = toolSpecies();
 const byId = (id) => SPECIES.find((s) => s.id === id);
 
@@ -75,7 +75,8 @@ const growTimeline = {
     },
     {
       h2: "Why might my dates be different?",
-      html: `<p>Colonization speed depends on temperature, how much spawn went into the block, and the strain. A cool room can add a week or more. Pins need humidity, fresh air, and light at the same time, and they stall without them. If nothing has happened by the end of a stage, read <a href="/guides/mushroom-grow-kit-not-growing">grow kit not growing</a> or <a href="/guides/mushrooms-not-pinning">mushrooms not pinning</a>.</p>`,
+      html: `<p>Colonization speed depends on temperature, how much spawn went into the block, and the strain. A cool room can add a week or more. Pins need humidity, fresh air, and light at the same time, and they stall without them. If nothing has happened by the end of a stage, read <a href="/guides/mushroom-grow-kit-not-growing">grow kit not growing</a> or <a href="/guides/mushrooms-not-pinning">mushrooms not pinning</a>.</p>
+<p>To check the temperature and humidity your mushroom wants at each stage, use the <a href="/grow">mushroom growing temperature and humidity chart</a>. If you mix your own substrate, scale a recipe first with the <a href="/tools/substrate-calculator">mushroom substrate calculator</a>.</p>`,
     },
     {
       h2: "How do I add the dates to my calendar?",
@@ -90,6 +91,8 @@ const growTimeline = {
   ],
   related: [
     ["How long does it take to grow mushrooms?", "/guides/how-long-to-grow-mushrooms"],
+    ["Mushroom growing temperature and humidity chart", "/grow"],
+    ["Mushroom substrate calculator", "/tools/substrate-calculator"],
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
     ["All free grow tools", "/tools"],
@@ -219,10 +222,10 @@ const substrateCalc = {
   slug: "substrate-calculator",
   script: "/js/tools.js",
   sources: SUBSTRATE_SOURCES,
-  title: "Mushroom substrate calculator: CVG, Master's Mix, sawdust, straw, coffee",
+  title: "Free mushroom substrate calculator: CVG, Master's Mix, sawdust, straw",
   h1: "Mushroom substrate and spawn calculator",
-  description: "Enter a tub size or a target weight, pick CVG, Master's Mix, hardwood sawdust, straw, or coffee grounds, and get dry ingredients, water, gypsum, and spawn.",
-  answer: `Pick a substrate, enter your container size or the wet weight you want, and set a spawn rate. The calculator scales a published recipe to give you each dry ingredient, the water to reach field capacity, the gypsum, and the grain spawn to mix in. One standard CVG batch, a 650 g coir brick, makes about ${gramsText(batchWet(exSub))} of wet substrate.`,
+  description: "Free mushroom substrate and CVG calculator. Enter a tub size or wet weight and get ingredients, water to field capacity, gypsum, and spawn for any recipe.",
+  answer: `This free mushroom substrate calculator, including a CVG calculator, scales a published recipe to your batch. Pick a substrate, enter your container size or the wet weight you want, and set a spawn rate. It lists each dry ingredient, the water to reach field capacity, the gypsum, and the grain spawn to mix in. One standard CVG batch, a 650 g coir brick, makes about ${gramsText(batchWet(exSub))} of wet substrate.`,
   form: () => `<form class="tool-form card" id="tool-form" data-tool="substrate-calculator" novalidate>
   <label for="sc-sub">Substrate</label>
   <select id="sc-sub" name="substrate">${SUBSTRATES.map((s) => `<option value="${s.id}"${s.id === exSub.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
@@ -245,11 +248,32 @@ const substrateCalc = {
   <p class="muted tool-note">Container sizing uses a rough packed density for each substrate. A monotub is usually filled 10 to 13 cm (4 to 5 in) deep, about a quarter of a 60 L tub. Weigh your first batch and switch to weight.</p>
 </form>`,
   result: () => substrateResult(exPlan, SPECIES),
+  app: { applicationCategory: "LifestyleApplication", operatingSystem: "Any device with a web browser" },
+  howto: {
+    name: "How to use the mushroom substrate calculator",
+    description: "Scale a published substrate recipe to your tub or batch weight.",
+    steps: [
+      "Pick your substrate: CVG, Master's Mix, hardwood sawdust, straw, or coffee grounds.",
+      "Choose how to size the batch: a target wet weight, or the size of your container and how full to fill it.",
+      "Set the spawn rate. The default for each substrate follows published guides.",
+      "Weigh each ingredient on the list, add the water a little at a time until a hard squeeze gives a few drops, then mix in the spawn.",
+    ],
+  },
   sections: [
     {
       h2: "How does the substrate calculator work?",
       html: `<p>Each substrate starts from one published batch, listed in the sources. The calculator scales every ingredient by the same factor so the batch weighs what you asked for when wet. Spawn is added on top as a percent of the wet substrate weight.</p>
 ${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spawn rate", "Grow profiles"], recipeRows)}`,
+    },
+    {
+      h2: "CVG calculator: how much do I need for a 60 L monotub?",
+      html: (() => {
+        const wet = containerWetGrams(60, "l", 25, exSub);
+        const plan = substratePlan(exSub, wet, exSub.spawn.default);
+        const coir = plan.dry.find((d) => d.id === "coir");
+        const verm = plan.dry.find((d) => d.id === "vermiculite");
+        return `<p>A 60 L tub filled a quarter of the way holds about ${gramsText(wet)} of wet CVG. At the ${exSub.spawn.default}% default spawn rate that is ${gramsText(plan.spawn)} of grain spawn. The dry mix is ${gramsText(coir.g)} of coco coir and ${verm.liters.toFixed(1)} L of vermiculite, with ${gramsText(plan.gypsum)} of gypsum and about ${waterText(plan.water)} of water. Choose "Container or tub size" above to try your own tub, then weigh your first batch to check it.</p>`;
+      })(),
     },
     {
       h2: "What is field capacity?",
@@ -265,6 +289,8 @@ ${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spa
     },
   ],
   faq: [
+    { q: "What is field capacity for mushroom substrate?", a: "It is as much water as the substrate can hold without free water pooling. Squeeze a handful hard: a few drops should come out, not a stream. Supplemented sawdust and Master's Mix sit near 60% moisture and drained straw near 65%." },
+    { q: "How do I use a CVG calculator?", a: "Choose CVG, then enter the wet weight you want or your tub size and how full to fill it. The calculator scales the standard 650 g coir brick recipe and lists the coir, vermiculite, gypsum, water, and spawn." },
     { q: "How much water do I add to CVG?", a: `The common batch is one 650 g coir brick, about 2 quarts (1.9 L) of vermiculite, 1 cup of gypsum, and about 4.25 L of boiling water. Hold some water back and finish with the squeeze test.` },
     { q: "What is the Master's Mix ratio?", a: "Equal dry weights of hardwood sawdust and soybean hulls, hydrated to about 60% moisture. For a 2.3 kg (5 lb) block that is 453 g of each and 1.4 L of water, then 2.5 hours at 15 PSI." },
     { q: "What spawn rate should I use for straw?", a: "University of Florida IFAS Extension gives 5 to 10% of the drained wet straw weight. 10% colonizes faster." },
@@ -274,7 +300,7 @@ ${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spa
   related: [
     ["Grow timeline calculator", "/tools/grow-timeline"],
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
-    ["Mushroom growing conditions for every species", "/grow"],
+    ["Mushroom growing temperature and humidity chart", "/grow"],
     ["All free grow tools", "/tools"],
   ],
 };

@@ -19,6 +19,7 @@ import { OWNER_PAGES, SOURCES as OWNER_SOURCES, CHECKED as OWNER_CHECKED } from 
 import { CHAMBER_PAGES, SOURCES as CHAMBER_SOURCES, CHECKED as CHAMBER_CHECKED } from "./chambers/index.js";
 import { AI_FEATURES, AI_HUB, AI_PAGES, AI_QUESTIONS, AI_SPOKES, SOURCES as AI_SOURCES, CHECKED as AI_CHECKED } from "./ai/index.js";
 import { latinName, orList, otherNames, speciesTitle } from "./species-names.js";
+import { SUBSTRATES } from "../public/js/substrate-math.js";
 import { SPECIES as TOOL_SPECIES, TOOL_PAGES, TOOL_SOURCES, TOOLS_UPDATED } from "./tools/index.js";
 import { GROW_LOG, renderGrowLogBody } from "./growlog/index.js";
 
@@ -196,6 +197,7 @@ export function isSearchProfile(profile) {
   return !isPsi(profile) && isIndexableProfile(profile);
 }
 
+const SUBSTRATE_SPECIES = new Set(SUBSTRATES.flatMap((s) => s.species));
 const TODAY = new Date().toISOString().slice(0, 10);
 
 /** Last commit date of a file, so "Updated" and sitemap lastmod only move when the content does. */
@@ -850,6 +852,7 @@ export function renderGuideProfilePage(profile, profiles = []) {
     .join("");
   const related = relatedProfiles(profile, profiles);
   const guides = GUIDES.filter((g) => g.profileLink !== false).slice(0, 4);
+  const substrateLine = SUBSTRATE_SPECIES.has(profile.id) ? ` Mixing your own substrate for ${escapeHtml(profile.name)}? Scale a recipe with the <a href="/tools/substrate-calculator">mushroom substrate calculator</a>.` : "";
   const name = escapeHtml(profile.name);
   const body = `
     <article class="profile-page guide-page" data-sl-view-item="${escapeHtml(JSON.stringify(profileItem(profile)))}">
@@ -871,7 +874,7 @@ export function renderGuideProfilePage(profile, profiles = []) {
       ${renderLightRecipe(profile)}
       <h2>What goes wrong when growing ${name}?</h2>
       ${problems}
-      <p>Kit or block doing nothing? Work through <a href="/guides/mushroom-grow-kit-not-growing">grow kit not growing</a>. To check your fresh air, put your chamber size and fan into the <a href="/tools/fresh-air-planner?species=${escapeHtml(profile.id)}">fresh air planner</a>.</p>
+      <p>Kit or block doing nothing? Work through <a href="/guides/mushroom-grow-kit-not-growing">grow kit not growing</a>. To check your fresh air, put your chamber size and fan into the <a href="/tools/fresh-air-planner?species=${escapeHtml(profile.id)}">fresh air planner</a>.${substrateLine}</p>
       <h2>${name} growing FAQ</h2>
       ${faqHtml(profileFaq(profile))}
       ${chefVersionsHtml(profile, profiles)}
@@ -879,7 +882,7 @@ export function renderGuideProfilePage(profile, profiles = []) {
         related.length
           ? `<h2>Related grow guides</h2><ul class="faq-links">${related
               .map((p) => `<li><a href="/profiles/${escapeHtml(p.id)}">How to grow ${escapeHtml(p.name)}</a></li>`)
-              .join("")}${guides.map((g) => `<li><a href="/guides/${g.slug}">${escapeHtml(g.h1)}</a></li>`).join("")}<li><a href="/grow">All species and conditions</a></li></ul>`
+              .join("")}${guides.map((g) => `<li><a href="/guides/${g.slug}">${escapeHtml(g.h1)}</a></li>`).join("")}<li><a href="/grow">Mushroom growing temperature and humidity chart for all species</a></li></ul>`
           : ""
       }
       <p class="actions"><a class="button" href="${tools}" rel="nofollow">Download, rate, or report a grow</a></p>
@@ -972,7 +975,7 @@ export function renderFaqPage(profiles = []) {
   return shell({
     head: PAGES["faq.html"],
     activeId: "faq",
-    body: `<article class="profile-page"><p class="eyebrow">FAQ</p><h1>Answers, then the chamber.</h1>${items}<h2>Culinary Profiles</h2>${linkList(culinary)}<p><a href="/grow">Compare conditions for every species</a></p></article>`,
+    body: `<article class="profile-page"><p class="eyebrow">FAQ</p><h1>Answers, then the chamber.</h1>${items}<h2>Culinary Profiles</h2>${linkList(culinary)}<p><a href="/grow">Compare the mushroom growing temperature and humidity chart for every species</a></p></article>`,
   });
 }
 
@@ -1007,11 +1010,11 @@ export function hubFaq(profiles) {
   const beginner = rows.filter((p) => (p.tags || []).includes("beginner") && (p.tags || []).includes("oyster"));
   return [
     {
-      q: "What temperature do mushrooms grow at?",
+      q: "What is the best temperature for growing mushrooms?",
       a: `Fruiting temperatures in this library run from ${tempText(Math.min(...temps))} to ${tempText(Math.max(...temps))}, depending on the species. Colonization usually runs a few degrees warmer than fruiting.`,
     },
     {
-      q: "What humidity do mushrooms need to fruit?",
+      q: "What is the best humidity for growing mushrooms?",
       a: `Between ${Math.min(...hums)}% and ${Math.max(...hums)}% while fruiting for the species here. Most sit near 90%.`,
     },
     {
@@ -1048,6 +1051,26 @@ function hubTempSection(profiles) {
       <p>For the middle species in this library, fruiting runs ${med} °C (${Math.round(med * 1.8)} °F) cooler than colonizing. For many species, a drop in temperature along with more fresh air helps trigger pins. The biggest drops are ${andList(biggest.map((p) => `<a href="/profiles/${escapeHtml(p.id)}">${escapeHtml(p.name)}</a>`))}, at ${drop(biggest[biggest.length - 1])} °C or more. ${andList(flat.map((p) => `<a href="/profiles/${escapeHtml(p.id)}">${escapeHtml(p.name)}</a>`))} drop ${drop(flat[flat.length - 1])} °C or less, so they need the least cooling and are the easy picks if you cannot cool a chamber.</p>`;
 }
 
+const HUB_HOWTO = {
+  name: "How to use the mushroom growing temperature chart",
+  description: "Find your mushroom in the chart, then set the room or chamber for each stage.",
+  steps: [
+    "Find your mushroom in the table and note its colonizing temperature, fruiting temperature, and fruiting humidity.",
+    "Keep the block or bag at the colonizing temperature, in the dark, until it is white all the way through.",
+    "Move to the fruiting temperature, raise the humidity to the fruiting number, and add fresh air and light.",
+    "Open the species page for stage lengths, fresh air and light settings, or run your dates in the grow timeline calculator.",
+  ],
+};
+
+/** The plain answer at the top of /grow, built from the same profile numbers as the table. */
+function hubQuickAnswer(profiles) {
+  const rows = profiles.filter(isGuideProfile);
+  const temps = rows.map((p) => Number(fruiting(p).temperature_c));
+  const hums = rows.map((p) => Number(fruiting(p).humidity_percent));
+  const drop = median(rows.map((p) => Number(firstStage(p).temperature_c) - Number(fruiting(p).temperature_c)));
+  return `Most mushrooms fruit at ${tempText(Math.min(...temps))} to ${tempText(Math.max(...temps))} and ${Math.min(...hums)}% to ${Math.max(...hums)}% humidity, and most sit near 90%. They colonize warmer, then fruit about ${drop} °C (${Math.round(drop * 1.8)} °F) cooler. For oysters it depends on the type. ${oysterTempAnswer(rows).replace(/^It depends on the type\. /, "")} Find your mushroom in the chart, then open it for each stage.`;
+}
+
 export function renderHubPage(profiles) {
   const rows = hubRows(profiles);
   const level = (p) => ((p.tags || []).find((t) => ["beginner", "intermediate", "advanced"].includes(t)) || "").replace(/^./, (c) => c.toUpperCase());
@@ -1068,14 +1091,16 @@ export function renderHubPage(profiles) {
     <article class="profile-page guide-page">
       ${crumbsHtml([["Home", "/"], ["Grow guides", ""]])}
       <p class="eyebrow">Grow guides</p>
-      <h1>Mushroom growing conditions for ${rows.length} species</h1>
+      <h1>Mushroom growing temperature and humidity chart for ${rows.length} species</h1>
       ${updatedHtml(HUB_UPDATED.value)}
-      <p class="lede answer-first">Most culinary mushrooms colonize warm and dark, then fruit cooler with high humidity, regular fresh air, and some light. The table lists fruiting temperature, humidity, light, and total days for every species in the library, straight from each grow profile. Open a species for the full stage by stage guide.</p>
+      <p class="lede answer-first">${escapeHtml(hubQuickAnswer(profiles))}</p>
       <div class="table-wrap"><table class="conditions-table">
         <caption>Colonizing and fruiting conditions by species</caption>
         <thead><tr><th scope="col">Species</th><th scope="col">Colonizing temp</th><th scope="col">Fruiting temp</th><th scope="col">Fruiting humidity</th><th scope="col">Light</th><th scope="col">Days</th><th scope="col">Level</th></tr></thead>
         <tbody>${table}</tbody>
       </table></div>
+      <h2>How do I use the mushroom growing temperature chart?</h2>
+      <ol>${HUB_HOWTO.steps.map((t) => `<li>${t.replace("grow timeline calculator", '<a href="/tools/grow-timeline">grow timeline calculator</a>')}</li>`).join("")}</ol>
       ${hubTempSection(profiles)}
       ${chefLineTeaser(profiles)}
       <p>Growing in a Shrooly or another chamber? See the <a href="/chambers">supported chambers</a>, or read <a href="/what-happened-to-shrooly">what happened to Shrooly</a> if your app stopped working.</p>
@@ -1088,6 +1113,8 @@ export function renderHubPage(profiles) {
 }
 
 const HUB_UPDATED = { value: TODAY };
+/** Bump when the /grow template itself changes, so the page date moves even if no profile did. */
+const HUB_TEMPLATE_UPDATED = "2026-11-28";
 
 /** The conditions table lists one row per free profile. Chef's line methods have their own page. */
 function hubRows(profiles) {
@@ -1179,9 +1206,9 @@ export function renderChefsLinePage(profiles) {
 function hubHead(profiles) {
   const rows = hubRows(profiles);
   return {
-    title: `Mushroom growing temperature and humidity chart, °F and °C, ${rows.length} species`,
+    title: "Mushroom growing temperature chart: best temp and humidity, °F and °C",
     description: fitDescription(
-      `Colonizing and fruiting temperature in °F and °C, humidity, light, and days to harvest for ${rows.length} mushrooms, from oyster and lion's mane to shiitake and reishi.`
+      `Best temperature and humidity for growing mushrooms, in °F and °C. Colonizing and fruiting ranges, light, and days to harvest for ${rows.length} species.`
     ),
     path: "/grow",
     modified: HUB_UPDATED.value,
@@ -1204,6 +1231,13 @@ function hubHead(profiles) {
           "@type": "FAQPage",
           "@id": `${SITE}/grow#faq`,
           mainEntity: hubFaq(profiles).map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+        },
+        {
+          "@type": "HowTo",
+          "@id": `${SITE}/grow#howto`,
+          name: HUB_HOWTO.name,
+          description: HUB_HOWTO.description,
+          step: HUB_HOWTO.steps.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
         },
         breadcrumbs([["Home", `${SITE}/`], ["Grow guides", `${SITE}/grow`]]),
       ],
@@ -1302,9 +1336,27 @@ export function renderToolPage(tool) {
         "@id": `${url}#faq`,
         mainEntity: tool.faq.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
       },
+      ...(tool.app
+        ? [
+            {
+              "@type": "SoftwareApplication",
+              "@id": `${url}#app`,
+              name: tool.h1,
+              url,
+              description: tool.answer,
+              applicationCategory: tool.app.applicationCategory,
+              operatingSystem: tool.app.operatingSystem,
+              isAccessibleForFree: true,
+              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+              publisher: ORG_REF,
+            },
+          ]
+        : []),
+      ...howtoGraph(url, tool.howto),
       breadcrumbs([["Home", `${SITE}/`], ["Free grow tools", `${SITE}/tools`], [tool.h1, url]]),
     ],
   };
+  const howtoHtml = tool.howto ? `<h2>${escapeHtml(tool.howto.name.replace(/^How to /, "How do I "))}?</h2><ol>${tool.howto.steps.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ol>` : "";
   const sections = tool.sections.map((sec) => `<h2>${escapeHtml(sec.h2)}</h2>${sec.html}`).join("\n      ");
   const body = `
     <article class="profile-page guide-page tool-page">
@@ -1315,6 +1367,7 @@ export function renderToolPage(tool) {
       <p class="lede answer-first">${escapeHtml(tool.answer)}</p>
       ${tool.form()}
       <div id="tool-result" class="tool-result" aria-live="polite">${tool.result()}</div>
+      ${howtoHtml}
       ${sections}
       <h2>FAQ</h2>${faqHtml(tool.faq)}
       <h2>Sources</h2><ul class="faq-links">${(tool.sources ? Object.values(tool.sources) : TOOL_SOURCES).map(([label, href]) => `<li><a href="${href}" rel="nofollow noopener">${escapeHtml(label)}</a></li>`).join("")}<li><a href="/grow">Shroom Labs grow profiles</a></li></ul>
@@ -2101,7 +2154,7 @@ export function writeBlog(dir, profiles, posts = publishedPosts(), siteDir = dir
 
 export function writeSeoFiles(dir = PUBLIC) {
   const profiles = loadProfiles();
-  HUB_UPDATED.value = profiles.filter(isSearchProfile).map((p) => lastUpdated(p)).sort().pop() || TODAY;
+  HUB_UPDATED.value = [...profiles.filter(isSearchProfile).map((p) => lastUpdated(p)), HUB_TEMPLATE_UPDATED].sort().pop() || TODAY;
   mkdirSync(join(dir, "profiles"), { recursive: true });
   mkdirSync(join(dir, "guides"), { recursive: true });
   mkdirSync(join(dir, "tools"), { recursive: true });

@@ -7,7 +7,7 @@ category: Grow guide
 answer: Most mushrooms need some light to fruit, but not much and not for energy. Keep colonization dark, then give about 12 hours a day of low light once pins should form. About 50 to 500 lux of cool white or blue light is enough for oysters, lion's mane, maitake and reishi. Button mushrooms need none, and enoki grown dark makes long white stems.
 species: pearl-oyster, blue-oyster, lions-mane, maitake, shiitake, button-cremini, enoki, cordyceps-militaris, reishi
 related:
-  - Mushroom growing conditions for every species | /grow
+  - Mushroom growing temperature and humidity chart | /grow
   - Why your mushrooms are not pinning | /guides/mushrooms-not-pinning
   - Long stems and small caps | /guides/leggy-mushroom-stems
   - Humidity and fresh air | /guides/humidity-and-fresh-air
@@ -75,6 +75,8 @@ This is what each of our 20 free culinary grow profiles runs. Every lit stage is
 | [Turkey tail](/profiles/turkey-tail) | Dark | 12 h, about 90 lux, blue | General default |
 | [Wine cap](/profiles/wine-cap) | Dark | 12 h, about 90 lux, blue | General default |
 | [Wood ear](/profiles/wood-ear) | Dark | 12 h, about 90 lux, blue | General default |
+
+Light is only one setting. The temperature and humidity for each of these species are in the [mushroom growing temperature and humidity chart](/grow).
 
 ## Which mushrooms grow without light?
 

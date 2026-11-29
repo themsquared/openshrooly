@@ -233,7 +233,7 @@ const compare = {
     },
     {
       h2: "What is a monotub and who is it for?",
-      html: "<p>A monotub is a plastic storage tub with a few holes for air, filled with colonized bulk substrate. It holds humidity on its own and can give large harvests. It suits growers who already make or buy grain spawn and are comfortable with clean technique. Too many holes dry the surface. Too few give stale air.</p>",
+      html: "<p>A monotub is a plastic storage tub with a few holes for air, filled with colonized bulk substrate. It holds humidity on its own and can give large harvests. It suits growers who already make or buy grain spawn and are comfortable with clean technique. Too many holes dry the surface. Too few give stale air. To work out how much substrate and spawn a tub needs, use the <a href=\"/tools/substrate-calculator\">mushroom substrate calculator</a>.</p>",
     },
     {
       h2: "What does a smart fruiting chamber do?",

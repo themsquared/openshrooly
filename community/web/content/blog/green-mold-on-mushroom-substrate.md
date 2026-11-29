@@ -3,7 +3,7 @@ title: Green mold on mushroom substrate: Trichoderma vs healthy mycelium
 h1: Is that green mold on my mushroom substrate, or healthy mycelium?
 description: How to tell Trichoderma green mold from healthy white, brown or blue-tinged mycelium in a photo, what to do with the block, and how to stop it next time.
 date: 2026-11-20
-updated: 2026-11-20
+updated: 2026-11-28
 category: Troubleshooting
 answer: Healthy mycelium is white and stays white, or turns an even brown on a shiitake block or blue-gray on cool blue oyster pins. Green or blue-green powder is mold. The catch is that Trichoderma, the usual green mold, starts as a dense white patch that looks just like mycelium, then turns green as it makes spores. Its best growth is at 27 to 30 °C (81 to 86 °F), and one isolate grew 30 to 40 times faster than oyster mycelium in a lab test. In a survey of green contamination in shiitake houses, 63% of isolates were Trichoderma and 9% were Penicillium. So photograph any odd white patch every 24 hours. If it goes green, bag the block and remove it. Only a small blue-green spot on a sealed, still colonizing bag is worth isolating and watching.
 species: pearl-oyster, shiitake, blue-oyster, pink-oyster
@@ -108,7 +108,8 @@ The other cause surprises people: clean substrate can be easier for Trichoderma 
 
 ## How do you stop green mold next time?
 
-- **Keep colonization at the low end of the profile.** Use the profile temperature, not "warm." If the room runs warm, check that the block is not heating itself above that.
+- **Keep colonization at the low end of the profile.** Use the profile temperature, not "warm." If the room runs warm, check that the block is not heating itself above that. Each species' colonizing temperature is in the [mushroom growing temperature and humidity chart](/grow).
+- **Weigh your substrate recipe.** Substrate that is too wet colonizes slowly, which gives mold more time. The [mushroom substrate calculator](/tools/substrate-calculator) scales a published recipe and gives the water to reach field capacity.
 - **Spawn fast and clean.** The UF guide says to inoculate pasteurized straw as soon as it has drained and cooled, and to clean the work surface and room first. It pasteurizes straw at 165 °F (74 °C) for 1 to 2 hours and spawns at 5 to 10%.
 - **Leave sterile bags sealed until they are white all the way through.** Sterile substrate has no backup defense, so every opening before full colonization is a risk.
 - **Do not share tools or water between a suspect block and clean ones.** Penn State and the 2024 farm study both point at people, equipment and water as the way green mold moves.

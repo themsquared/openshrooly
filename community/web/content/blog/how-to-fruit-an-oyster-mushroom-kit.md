@@ -3,7 +3,7 @@ title: How to fruit an oyster mushroom grow kit, day by day
 h1: How to fruit an oyster mushroom grow kit
 description: An oyster kit fruits in about two weeks once it is cut open. Day by day steps for pearl and blue oysters, with humidity, fresh air, light and harvest timing.
 date: 2026-10-28
-updated: 2026-10-28
+updated: 2026-11-28
 category: Grow guide
 answer: Cut the bag open on a fully white kit, keep the cut face damp but never dripping, give it plenty of fresh air and about 12 hours a day of low light, and keep it cool. Pins show in about 4 to 5 days and the first harvest is done about 13 to 15 days after you open it. Our pearl oyster profile pins at 18 °C (64 °F) and 93% humidity, then fruits at 16 °C (61 °F) and 88%. Blue oyster runs a few degrees cooler, at 15 °C (59 °F) to pin and 14 °C (57 °F) to fruit.
 species: pearl-oyster, blue-oyster
@@ -12,6 +12,7 @@ related:
   - Do mushrooms need light? | /blog/do-mushrooms-need-light
   - Grow timeline calculator | /tools/grow-timeline
   - Fresh air and humidity planner | /tools/fresh-air-planner
+  - Mushroom growing temperature and humidity chart | /grow
   - Why your mushrooms are not pinning | /guides/mushrooms-not-pinning
 howto: Day by day steps for an oyster kit
 ---
@@ -78,7 +79,7 @@ Not much. Penn State gives oysters 50 to 300 lux of cool white light after the s
 
 Cool room temperature. UC ANR pins oysters at 55 to 60 °F (13 to 16 °C) and crops them at 60 to 64 °F (16 to 18 °C) ([UC ANR](https://ucanr.edu/sites/default/files/2012-05/144772.pdf)). The SARE booklet says most oysters fruit best in the mid 60s °F and keeps them between 55 and 70 °F (13 to 21 °C) ([Crosby 2016](https://projects.sare.org/media/pdf/F/u/n/FungiAlly_Oyster_booklet_Final-1.pdf)). Penn State lists fruiting below 10 °C (50 °F) among the causes of deformed oysters ([Royse, Penn State](https://mushroomcompany.com/resources/oyster/paoyster.pdf)).
 
-Blue oyster is the one to keep cool. In a warm room the blue fades toward grey and the stems get longer, which is why its profile fruits at 14 °C (57 °F). Pearl oyster is more forgiving and fruits at 16 °C (61 °F) in its profile.
+Blue oyster is the one to keep cool. In a warm room the blue fades toward grey and the stems get longer, which is why its profile fruits at 14 °C (57 °F). Pearl oyster is more forgiving and fruits at 16 °C (61 °F) in its profile. Other mushrooms want different numbers, so compare them in the [mushroom growing temperature and humidity chart](/grow).
 
 ## When to harvest oyster mushrooms
 
