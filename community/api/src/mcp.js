@@ -52,11 +52,10 @@ export const TOOLS = [
     name: "list_profiles",
     title: "List mushroom grow profiles",
     description:
-      "List Shroom Labs mushroom grow profiles (species and strains such as lion's mane, pearl oyster, shiitake). Each has a slug for get_profile, total grow days and a canonical URL. Culinary only by default; set include_off_menu to also list educational Off-menu profiles (always returned with a legal notice).",
+      "List Shroom Labs mushroom grow profiles (species and strains such as lion's mane, pearl oyster, shiitake). Each has a slug for get_profile, total grow days and a canonical URL. Returns culinary profiles.",
     inputSchema: {
       type: "object",
       properties: {
-        include_off_menu: { type: "boolean", description: "Also include educational Off-menu profiles. Default false." },
         query: { type: "string", description: "Optional filter on name, species or tag, e.g. 'oyster' or 'beginner'." },
       },
       additionalProperties: false,
