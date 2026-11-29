@@ -12,7 +12,7 @@ Public, read-only MCP server so Gemini, Google Search and other agents can answe
 
 | Tool | What it does |
 |---|---|
-| `list_profiles` | Culinary grow profiles with slug, species, total days, URL. `include_off_menu` adds Off-menu profiles; any response with one carries the legal notice. `query` filters. |
+| `list_profiles` | Culinary grow profiles with slug, species, total days, URL. `query` filters. |
 | `get_profile` | One profile by slug or name: every stage with days, temperature C and F, humidity, fan (fresh air) and light hours, chamber tips, sources. |
 | `search_grow_content` | Searches culinary profiles, guides, blog posts and chamber pages. Returns title, description, canonical URL. Never returns Off-menu profiles. |
 | `get_chamber_guide` | Chambers hub, Shrooly install, what happened to Shrooly, Terrashroom, reuse, alternatives, FAQ. Omit `topic` to list all. |

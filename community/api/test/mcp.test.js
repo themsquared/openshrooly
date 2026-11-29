@@ -15,6 +15,13 @@ test("initialize and tools/list", async () => {
   assert.deepEqual(list.result.tools.map((t) => t.name).sort(), ["get_chamber_guide", "get_profile", "grow_timeline", "list_profiles", "search_grow_content"]);
 });
 
+test("public server metadata and tool descriptions never mention Off-menu or psilocybin", async () => {
+  const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "1" } });
+  const list = await rpc("tools/list", {});
+  const text = JSON.stringify([init.result, list.result]);
+  assert.doesNotMatch(text, /off.?menu|psilocyb/i);
+});
+
 test("culinary list hides Off-menu; Off-menu always carries notice", async () => {
   const r = await call("list_profiles", {});
   assert.ok(r.structuredContent.profiles.every((p) => !p.off_menu));

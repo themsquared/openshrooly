@@ -3,7 +3,7 @@ title: Blue vs pink vs golden oyster: which should you grow?
 h1: Blue vs pink vs golden oyster mushrooms: which should you grow?
 description: Blue oyster fits a cool room, pink a warm one, golden sits in between. Temperatures, days to harvest, shelf life and flavor side by side, cited.
 date: 2026-11-18
-updated: 2026-11-18
+updated: 2026-11-28
 category: Species comparisons
 answer: Pick the oyster that matches your room. Grow blue oyster if the room runs cool, pink oyster if it runs warm, and golden oyster if it sits around 21 °C (70 °F) and you will keep it indoors. Our profiles fruit blue at 14 °C (57 °F), golden at 21 °C (70 °F) and pink at 24 °C (75 °F). Pink is the fastest at 20 days from spawn to the end of the first harvest, then golden at 24 and blue at 25. Blue keeps the longest, about 5 to 7 days in the fridge, while Ohio State puts pink under 3 days and calls golden delicate with a shorter shelf life. For a first grow, blue is the safest pick. Golden oyster is invasive in North American forests, so never grow it outdoors or compost the spent block.
 species: blue-oyster, pink-oyster, golden-oyster
@@ -12,6 +12,8 @@ related:
   - How to fruit an oyster mushroom kit | /blog/how-to-fruit-an-oyster-mushroom-kit
   - Grow oyster mushrooms on coffee grounds | /blog/grow-oyster-mushrooms-on-coffee-grounds
   - Grow timeline calculator | /tools/grow-timeline
+  - Mushroom substrate calculator for straw and CVG | /tools/substrate-calculator
+  - Mushroom growing temperature and humidity chart | /grow
   - Easiest mushrooms to grow | /guides/easiest-mushrooms-to-grow
   - Leggy mushroom stems | /guides/leggy-mushroom-stems
 ---
@@ -66,7 +68,7 @@ Pink oyster. It is a tropical species. Its profile colonizes at 27 °C (81 °F),
 
 Golden oyster is the other warm room option and the better fit if the room sits right around 21 °C (70 °F), which is where its profile fruits. Its warning band runs 16 to 26 °C (61 to 79 °F), so it handles a normal heated home.
 
-There is a limit. The same SARE booklet ran a summer grow in a barn where the room swung between 75 and 95 °F (24 and 35 °C) and called that extremely hot for most mushrooms, likely part of why its yellow oyster yields were poor ([Crosby 2016](https://projects.sare.org/media/pdf/F/u/n/FungiAlly_Oyster_booklet_Final-1.pdf)). Past about 30 °C (86 °F), even pink is near its edge.
+There is a limit. The same SARE booklet ran a summer grow in a barn where the room swung between 75 and 95 °F (24 and 35 °C) and called that extremely hot for most mushrooms, likely part of why its yellow oyster yields were poor ([Crosby 2016](https://projects.sare.org/media/pdf/F/u/n/FungiAlly_Oyster_booklet_Final-1.pdf)). Past about 30 °C (86 °F), even pink is near its edge. For every other species side by side, see the [mushroom growing temperature and humidity chart](/grow).
 
 ## Which oyster is best for a beginner?
 

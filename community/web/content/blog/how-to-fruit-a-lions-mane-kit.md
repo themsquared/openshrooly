@@ -3,7 +3,7 @@ title: How to fruit a lion's mane grow kit, day by day
 h1: How to fruit a lion's mane grow kit
 description: A lion's mane kit fruits in about 17 days once it is cut open. Day by day steps with humidity, fresh air, light, pink coloring and when to harvest.
 date: 2026-10-30
-updated: 2026-10-30
+updated: 2026-11-28
 category: Grow guide
 answer: Cut one small X in a colonized kit, keep the air around it very damp, give it moderate fresh air and about 12 hours a day of low light, and keep it cool. Our lion's mane profile pins for 5 days at 18 °C (64 °F) and 94% humidity, then fruits for 12 days at 17 °C (63 °F) and 90%, under about 200 lux for 12 hours a day. That is about 17 days from opening to the end of the first harvest. Pick it while the spines are long and still white, before they turn yellow.
 species: lions-mane
@@ -49,7 +49,7 @@ Plug your open date into the [grow timeline calculator](/tools/grow-timeline) to
 
 Dry air is the first thing to check with lion's mane. NCAT's ATTRA guide, a USDA funded grower program, aims for 85 to 95% humidity while fruiting and says lion's mane is especially sensitive to low humidity. When the air is too dry it forms small dense blobs instead of a full head with spines ([NCAT ATTRA 2026](https://www.ncat.org/publication/mushroom-cultivation/)). A review of lion's mane cultivation gives the same 85 to 95% range ([Sokół et al. 2015](https://doi.org/10.5586/am.1069)), and the 2025 study grew it at 90 to 95% ([Jozifek et al. 2025](https://doi.org/10.3390/agriculture15050460)).
 
-Wet is not the same as damp. NCAT links yellow or slimy spots and constant dripping to too much moisture or too little airflow. Mist the air, not the mushroom, and if water runs down the bag, ease off. A loose plastic tent with a few holes over the kit holds humidity between mistings in a dry room. [Humidity and fresh air](/guides/humidity-and-fresh-air) covers how the two trade off.
+Wet is not the same as damp. NCAT links yellow or slimy spots and constant dripping to too much moisture or too little airflow. Mist the air, not the mushroom, and if water runs down the bag, ease off. A loose plastic tent with a few holes over the kit holds humidity between mistings in a dry room. [Humidity and fresh air](/guides/humidity-and-fresh-air) covers how the two trade off. To compare lion's mane with other species, see the [mushroom growing temperature and humidity chart](/grow).
 
 ## How much fresh air does a lion's mane kit need?
 
