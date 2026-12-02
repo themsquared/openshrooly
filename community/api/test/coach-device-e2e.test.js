@@ -14,6 +14,7 @@ import { deviceAdapter } from "../src/device-adapters.js";
 import { SQL as ALERT_SQL } from "../src/alerts/store.js";
 import { humidityBandForStage } from "../src/autopilot-knobs.js";
 import { FakeChamber } from "./fake-chamber.js";
+import { runAlerts } from "../src/alerts/cron.js";
 import { call, register, signedWebhook, stripeCheckoutEvent, testEnv } from "./helpers.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -1003,4 +1004,214 @@ test("escalated fan speed stops at the recipe-plus-30 cap and still returns to t
   }
   assert.equal(shrooly.knobs.air_exchange_speed, recipe, "back on the recipe once humidity is at target");
   assert.deepEqual(shrooly.targets, targets);
+});
+
+// ---- Start new grow -----------------------------------------------------------------------------
+// Dec 1, 2026: a new profile went out (colonization, day 1), the page still showed the old grow
+// (Fruiting) until the next check-in, and a Fruiting save from that page replaced the start.
+
+const goldenTeacher = JSON.parse(readFileSync(join(here, "../../../data/profiles/psilocybin/golden-teacher.json"), "utf8"));
+const GT = Object.fromEntries(goldenTeacher.stages.map((s) => [s.id, s]));
+
+async function addProfileDoc(doc) {
+  await ctx.db.run("INSERT INTO profiles (id, document, author_id, published, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)", [
+    doc.id,
+    JSON.stringify(doc),
+    user.id,
+    1,
+    new Date().toISOString(),
+    new Date().toISOString(),
+  ]);
+}
+
+const deviceView = async (chamber) => {
+  const res = await call(ctx, "GET", `/api/fleet/devices/${chamber.id}`, { token });
+  assert.equal(res.status, 200, JSON.stringify(res.data));
+  return res.data.device;
+};
+
+/** An old grow well into fruiting on the chamber: what Thing One and Thing 2 showed before the restart. */
+async function oldGrowAtFruiting(chamber) {
+  await growStage(chamber, "fruiting");
+  await cycle(chamber);
+  if (chamber.kind !== "generic") chamber.knobs.grow_day = 20;
+  await cycle(chamber);
+  assert.equal(CANON[chamber.knobs.grow_phase], "fruiting");
+}
+
+for (const kind of ["shrooly", "lykyn"]) {
+  test(`${kind}: a stale Fruiting save right after Start new grow is refused and the colonization start lands (Dec 1 bug)`, async () => {
+    const { [kind]: c } = await world([kind]);
+    await oldGrowAtFruiting(c);
+    await addProfileDoc(goldenTeacher);
+
+    const started = await apply(c, "profile", { profile_id: goldenTeacher.id, new_grow: true });
+    assert.equal(result(started).status, "queued", JSON.stringify(started.data));
+
+    // The page shows the new grow at once, not the last report's Fruiting.
+    const d = await deviceView(c);
+    assert.equal(d.pending_start?.phase, "Colonization");
+    if (c.p.growDay) assert.equal(d.pending_start?.grow_day, 1);
+    assert.equal(d.pending_start?.profile_id, goldenTeacher.id);
+    assert.equal(CANON[d.chamber.grow_phase], "colonization", "Advanced stage shows the new stage");
+    if (c.p.growDay) assert.equal(d.chamber.grow_day, 1);
+    assert.equal(d.stage?.id, "colonization");
+    assert.equal(d.setpoints.humidity_percent, GT.colonization.humidity_percent);
+
+    // A page or tab that still shows the old grow saves Fruiting, then a day, inside the check-in window.
+    tick(2 * MIN);
+    const stale = await apply(c, "stage", { grow_phase: "Fruiting" });
+    assert.equal(result(stale).status, "failed");
+    assert.equal(result(stale).blocked, "start_pending");
+    assert.match(result(stale).error, /on its way/);
+    const staleDay = await apply(c, "stage", { grow_day: 20 });
+    assert.equal(result(staleDay).blocked, "start_pending");
+
+    // The chamber checks in and gets the start, not the stale stage.
+    await cycle(c);
+    assert.equal(CANON[c.knobs.grow_phase], "colonization", `${kind} ended on ${c.knobs.grow_phase}`);
+    if (c.p.growDay) assert.equal(c.knobs.grow_day, 1);
+    assert.equal(c.targets.temperature_c, GT.colonization.temperature_c);
+    assert.equal(c.targets.humidity_percent, GT.colonization.humidity_percent);
+    const cmds = await commands(c);
+    assert.equal(cmds.filter((x) => x.payload.translated_from === "stage" && x.issued_at > cmds.at(-1).issued_at).length, 0);
+
+    // Applied: the banner says so and stage edits unlock.
+    const after = await deviceView(c);
+    assert.equal(after.pending_start, null);
+    assert.equal(after.last_start?.status, "applied");
+    assert.equal(CANON[after.chamber.grow_phase], "colonization");
+    const later = await apply(c, "stage", { grow_phase: "Pinning" });
+    assert.notEqual(result(later).status, "failed", JSON.stringify(later.data));
+  });
+}
+
+test("Start new grow with the same variety goes back to colonization day 1 with a fresh start date", async () => {
+  const { shrooly } = await world(["shrooly"]);
+  await oldGrowAtFruiting(shrooly);
+  const before = (await rules(shrooly)).grow.started_on;
+  // Three days on, still reporting every check-in.
+  for (let i = 0; i < 3; i += 1) {
+    tick(24 * 60 * MIN);
+    await cycle(shrooly);
+  }
+  const res = await apply(shrooly, "profile", { profile_id: profile.id, new_grow: true });
+  assert.equal(result(res).status, "queued", JSON.stringify(res.data));
+  await cycle(shrooly);
+  assert.equal(shrooly.knobs.grow_phase, "Colonizing");
+  assert.equal(shrooly.knobs.grow_day, 1);
+  assertRecipe(shrooly, "colonization");
+  const grow = (await rules(shrooly)).grow;
+  assert.notEqual(grow.started_on, before, "a new grow gets a new start date");
+  const d = await deviceView(shrooly);
+  assert.equal(d.stage.id, "colonization");
+  assert.equal(d.grow.grow_day, 1);
+});
+
+test("off-menu: Autopilot can steer an off-menu grow by its own stages when off-menu is visible", async () => {
+  const { shrooly } = await world(["shrooly"]);
+  await addProfileDoc(goldenTeacher);
+  const res = await apply(shrooly, "profile", { profile_id: goldenTeacher.id, new_grow: true });
+  assert.equal(result(res).status, "queued", JSON.stringify(res.data));
+  // Coach waits for the grower's start rather than steering around it.
+  await cycle(shrooly);
+  const on = await apply(shrooly, "coach_mode", { mode: "autopilot", profile_id: goldenTeacher.id });
+  assert.equal(result(on).status, "applied", JSON.stringify(on.data));
+  // Too dry: Coach acts on the off-menu colonization band, not a culinary one.
+  shrooly.sensor = { temperature: GT.colonization.temperature_c, humidity: GT.colonization.humidity_percent - 12 };
+  await cycle(shrooly);
+  const out = await coachPass(shrooly);
+  assert.notEqual(out.paused, true, JSON.stringify(out));
+  assert.equal((await mode(shrooly)).mode, "autopilot");
+  if (out.stage) assert.equal(out.stage, "colonization");
+  await cycle(shrooly);
+  assert.equal(shrooly.targets.humidity_percent, GT.colonization.humidity_percent, "targets stay on the off-menu recipe");
+  assert.equal(shrooly.knobs.grow_phase, "Colonizing");
+});
+
+test("off-menu: Autopilot is refused for an off-menu grow when off-menu is hidden", async () => {
+  const { shrooly } = await world(["shrooly"]);
+  await addProfileDoc(goldenTeacher);
+  ctx.SHOW_PSILOCYBIN = "0";
+  const on = await apply(shrooly, "coach_mode", { mode: "autopilot", profile_id: goldenTeacher.id });
+  assert.equal(result(on).status, "failed", JSON.stringify(on.data));
+});
+
+// ---- Stop grow ----------------------------------------------------------------------------------
+
+for (const kind of ["shrooly", "lykyn"]) {
+  test(`${kind}: Stop grow puts the chamber idle, archives the grow, and stale saves cannot bring it back`, async () => {
+    const { [kind]: c } = await world([kind]);
+    await growStage(c, "fruiting");
+    await cycle(c);
+    await coachOn(c);
+    const before = await rules(c);
+
+    const stop = await call(ctx, "POST", `/api/fleet/devices/${c.id}/apply`, { token, body: { action: "stop_grow", payload: { request_id: "stop-1" } } });
+    assert.equal(stop.data.results[0].status, "queued", JSON.stringify(stop.data));
+
+    // The page shows "no grow" and the idle settings at once.
+    const d = await deviceView(c);
+    assert.equal(d.idle?.status, "stopping");
+    assert.equal(d.profile, null);
+    assert.equal(d.chamber.light_hours, 0);
+
+    // A tab still showing the fruiting grow saves a stage, a day, a target, or turns Coach on.
+    for (const [action, payload] of [
+      ["stage", { grow_phase: "Fruiting" }],
+      ["stage", { grow_day: 20 }],
+      ["setpoints", { humidity_percent: 90 }],
+      ["coach_mode", { mode: "autopilot", profile_id: profile.id }],
+    ]) {
+      const res = await apply(c, action, payload);
+      assert.equal(result(res).blocked, "idle", `${action} ${JSON.stringify(res.data)}`);
+    }
+    // Coach does not steer an idle chamber.
+    const pass = await coachPass(c);
+    assert.equal(pass.skipped, "idle", JSON.stringify(pass));
+
+    await cycle(c);
+    assert.equal(c.knobs.light_hours, 0, "lights off");
+    assert.equal(c.knobs.white_intensity, 0);
+    assert.equal(c.knobs.air_exchange_speed, c.p.ranges.air_exchange_speed[0], "fan at its least");
+    if (kind === "shrooly") {
+      assert.equal(c.knobs.grow_phase, "Idle");
+      assert.equal(c.targets.temperature_c, c.p.temperature.min, "heater target at the floor");
+    } else {
+      assert.ok(c.targets.temperature_c >= 32, `no heater: at the ceiling so heat never boosts the fans, got ${c.targets.temperature_c}`);
+      assert.equal(c.targets.humidity_percent, c.p.humidity.min, "mister target at the floor");
+    }
+    assert.equal(c.appliedLog.at(-1).status, "applied", JSON.stringify(c.appliedLog.at(-1)));
+
+    const after = await deviceView(c);
+    assert.equal(after.idle?.status, "idle");
+    const r = await rules(c);
+    assert.ok(r.idle_since);
+    assert.equal(r.grow.profile_id, null);
+    assert.equal(r.past_grows[0].profile_id, before.grow.profile_id, "the grow is in history");
+    assert.equal(r.past_grows[0].started_on, before.grow.started_on);
+
+    // Start new grow from idle: colonization day 1, idle cleared, Coach (still on) steers again.
+    const start = await apply(c, "profile", { profile_id: profile.id, new_grow: true });
+    assert.equal(result(start).status, "queued", JSON.stringify(start.data));
+    assert.equal((await rules(c)).idle_since, null);
+    await cycle(c);
+    assert.equal(CANON[c.knobs.grow_phase], "colonization");
+    assertRecipe(c, "colonization");
+    assert.notEqual((await coachPass(c)).skipped, "idle");
+  });
+}
+
+test("alerts stay quiet for an idle chamber and still fire for one that is growing", async () => {
+  const { shrooly, lykyn } = await world(["shrooly", "lykyn"]);
+  for (const c of [shrooly, lykyn]) await growStage(c, "colonization");
+  await cycle([shrooly, lykyn]);
+  await call(ctx, "POST", `/api/fleet/devices/${shrooly.id}/apply`, { token, body: { action: "stop_grow", payload: {} } });
+  await cycle([shrooly, lykyn]);
+  // Both go quiet for hours: the growing one is offline, the idle one is just idle.
+  tick(6 * 60 * MIN);
+  await runAlerts(ctx, { now: Date.now() });
+  const open = async (c) => (await ctx.db.all("SELECT * FROM alert_state WHERE device_id=?", [c.id])).filter((r) => r.status !== "ok");
+  assert.equal((await open(shrooly)).length, 0, "idle chamber: no alerts");
+  assert.ok((await open(lykyn)).length > 0, "growing chamber: offline alert opens");
 });

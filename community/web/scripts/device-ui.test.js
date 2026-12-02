@@ -20,6 +20,13 @@ import {
   commandPending,
   newRequestId,
   SENT_MESSAGE,
+  startBannerHtml,
+  growPickerGroups,
+  growPickerListHtml,
+  readFavorites,
+  toggleFavorite,
+  idleBannerHtml,
+  STOP_CONFIRM,
 } from "../public/js/device-ui.js";
 import { CANONICAL_STAGES, canonicalStage, deviceAdapter, profileStageId } from "../public/js/device-adapters.js";
 import { setTempUnit } from "../public/js/temp-unit.js";
@@ -64,11 +71,13 @@ test("device page identity and controls use chamber names, not product Shrooly",
   assert.match(controls, /Light/);
   assert.match(controls, /Coach/);
   assert.match(controls, /name="coach_on"/);
-  assert.match(controls, />Grow</);
+  assert.match(controls, />Start new grow</);
   assert.doesNotMatch(controls, /setpoint/i);
   assert.doesNotMatch(identity + controls, DASH);
   const offMenu = renderControls({ ...pearl, off_menu: true, coach: null }, { canWrite: true, showCoach: true });
-  assert.doesNotMatch(offMenu, /name="coach_on"/);
+  assert.doesNotMatch(offMenu, /name="coach_on"/, "no coach block from the server: no switch");
+  const offMenuCoach = renderControls({ ...pearl, off_menu: true, coach: { mode: "advisor", status: "advisor" } }, { canWrite: true, showCoach: true });
+  assert.match(offMenuCoach, /name="coach_on"/, "off-menu grows get the Coach switch when the server allows it");
 });
 
 test("Coach Autopilot locks every target field and leaves mode and name editable", () => {
@@ -93,7 +102,7 @@ test("Coach Autopilot locks every target field and leaves mode and name editable
   assert.doesNotMatch(html, /name="grow_phase"[^>]*disabled/);
   assert.doesNotMatch(html, /name="profile_id"[^>]*disabled/);
   assert.doesNotMatch(html, /name="stage"[^>]*disabled/);
-  assert.doesNotMatch(html, /data-action="profile"[^>]*disabled/);
+  assert.doesNotMatch(html, /data-start-grow[^>]*disabled/);
   assert.doesNotMatch(html, /name="coach_on"[^>]*disabled/);
   assert.doesNotMatch(html, /name="device_name"[^>]*disabled/);
   const off = renderControls({ ...auto, coach: { mode: "advisor", status: "advisor" } }, { profiles: [pearl.profile], canWrite: true, showCoach: true });
@@ -202,7 +211,7 @@ test("every chamber shows the same sliders, including older firmware", () => {
   assert.doesNotMatch(html, /name="white_led_lux"/);
   assert.doesNotMatch(tagFor(html, "temperature_c"), /disabled/);
   assert.doesNotMatch(tagFor(html, "humidity_percent"), /disabled/);
-  assert.match(html, /data-action="profile"[^>]*>Grow</);
+  assert.match(html, /data-start-grow[^>]*>Start new grow</);
   assert.doesNotMatch(html, /not reported|Chamber software/);
   assert.doesNotMatch(html, DASH);
 });
@@ -210,13 +219,13 @@ test("every chamber shows the same sliders, including older firmware", () => {
 test("climate sliders save on their own; Grow is the only primary button", () => {
   const html = renderControls(pearl, { profiles: [pearl.profile], canWrite: true });
   assert.doesNotMatch(html, /data-action="climate"|data-action="setpoints"|Save temp|Save climate|Save humidity|Save light|Save fresh air|Set stage/);
-  assert.equal(html.split('data-action="profile"').length - 1, 1);
+  assert.equal(html.split("data-start-grow").length - 1, 1);
   assert.match(html, /data-autosave="temperature"/);
   assert.match(html, /data-autosave="humidity"/);
   assert.match(html, /data-autosave="air"/);
   assert.match(html, /data-autosave="light"/);
   assert.ok(html.indexOf('id="grow"') < html.indexOf('data-card="temperature_c"'));
-  assert.match(html, /<button type="submit" class="grow-btn hidden" data-action="profile"/);
+  assert.match(html, /<button type="button" class="grow-btn start-grow-btn" data-start-grow>Start new grow</);
 });
 
 const cardOrder = (html) => ["temperature_c", "humidity_percent", "fan_speed_percent", "light"].filter((id) => html.includes(`data-card="${id}"`));
@@ -732,4 +741,119 @@ test("the temperature slider and reading show Fahrenheit when that unit is on, a
   } finally {
     delete globalThis.localStorage;
   }
+});
+
+// ---- Start new grow -------------------------------------------------------------------------
+
+const pendingStart = { status: "queued", profile_id: "golden-teacher", profile_name: "Golden Teacher", stage: "colonization", phase: "Colonization", grow_day: 1 };
+
+test("Start new grow is the one primary button and opens the picker", () => {
+  const html = renderControls(pearl, { profiles: [pearl.profile], canWrite: true });
+  assert.match(html, /data-start-grow/);
+  assert.match(html, /<dialog id="grow-picker"/);
+  assert.match(html, /data-picker-search/);
+  const readOnly = renderControls(pearl, { profiles: [pearl.profile], canWrite: false });
+  assert.match(readOnly, /data-start-grow disabled/);
+  assert.doesNotMatch(readOnly, /<dialog id="grow-picker"/);
+});
+
+test("a pending start shows a plain banner and locks stage and day", () => {
+  const device = { ...sl2, firmware: "1.0.5-sl.1", controls: SL5_CONTROLS, pending_start: pendingStart, chamber: { grow_phase: "Colonizing", grow_day: 1 } };
+  const html = renderControls(device, { profiles: [pearl.profile], canWrite: true });
+  assert.match(html, /data-start-state="pending"/);
+  assert.match(html, /Starting Golden Teacher<\/strong> · Colonization, day 1/);
+  assert.match(html, /usually within 15 minutes/);
+  assert.match(html, /<select name="grow_phase"[^>]*disabled/);
+  assert.match(html, /name="grow_day"[^>]*disabled/);
+  assert.match(html, /data-stage-locked/);
+  // A Shrooly chamber reporting "Colonizing" shows the same Colonization as everywhere else.
+  assert.match(html, /<option value="Colonization" selected>Colonization<\/option>/);
+  assert.doesNotMatch(html, />Colonizing</);
+  const free = renderControls({ ...device, pending_start: null }, { profiles: [pearl.profile], canWrite: true });
+  assert.doesNotMatch(free, /<select name="grow_phase"[^>]*disabled/);
+  assert.doesNotMatch(free, /data-stage-locked/);
+  assert.doesNotMatch(free, /name="grow_day"[^>]*disabled/);
+});
+
+test("start banner: applied, failed, and nothing to say", () => {
+  assert.match(startBannerHtml({ last_start: { status: "applied", profile_id: "x" } }, { nameFor: () => "Treasure Coast" }), /Treasure Coast is running/);
+  assert.match(startBannerHtml({ last_start: { status: "expired" } }), /did not reach the chamber/);
+  assert.match(startBannerHtml({ last_start: { status: "failed" } }), /tap Start new grow again/);
+  assert.equal(startBannerHtml({}), "");
+  assert.match(startBannerHtml({ pending_start: { ...pendingStart, status: "delivered" } }), /The chamber has it/);
+  assert.match(startBannerHtml({ pending_start: { ...pendingStart, profile_name: "<b>x</b>" } }), /&lt;b&gt;x&lt;\/b&gt;/);
+});
+
+const catalog = [
+  { id: "pearl-oyster", name: "Pearl Oyster", species: "Pleurotus ostreatus" },
+  { id: "lions-mane", name: "Lion's Mane", species: "Hericium erinaceus" },
+  { id: "black-oyster", name: "Black Oyster" },
+  { id: "golden-teacher", name: "Golden Teacher", pack: "psilocybin", restricted: true },
+];
+
+test("picker: recent first, then favorites, then everything A to Z with off-menu last", () => {
+  const groups = growPickerGroups(catalog, { recentIds: ["golden-teacher", "gone"], favoriteIds: ["lions-mane"] });
+  assert.deepEqual(groups.map((g) => g.title), ["Recent", "Favorites", "All varieties", "Off-menu"]);
+  assert.deepEqual(groups[0].items.map((p) => p.id), ["golden-teacher"]);
+  assert.deepEqual(groups[1].items.map((p) => p.id), ["lions-mane"]);
+  assert.deepEqual(groups[2].items.map((p) => p.id), ["black-oyster", "lions-mane", "pearl-oyster"]);
+  assert.deepEqual(groups[3].items.map((p) => p.id), ["golden-teacher"]);
+  const culinaryOnly = growPickerGroups(catalog.slice(0, 3));
+  assert.deepEqual(culinaryOnly.map((g) => g.title), ["All varieties"]);
+});
+
+test("picker search matches name or species, and says so when nothing matches", () => {
+  assert.deepEqual(growPickerGroups(catalog, { query: "oyster" })[0].items.map((p) => p.id), ["black-oyster", "pearl-oyster"]);
+  assert.deepEqual(growPickerGroups(catalog, { query: "hericium" })[0].items.map((p) => p.id), ["lions-mane"]);
+  assert.match(growPickerListHtml(catalog, { query: "zzz" }), /No variety matches/);
+  const html = growPickerListHtml(catalog, { favoriteIds: ["pearl-oyster"] });
+  assert.match(html, /data-start-profile="pearl-oyster"/);
+  assert.match(html, /data-fav="pearl-oyster" aria-pressed="true"/);
+});
+
+test("favorites stick in storage and toggle off again", () => {
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  assert.deepEqual(readFavorites(storage), []);
+  toggleFavorite("pearl-oyster", storage);
+  toggleFavorite("lions-mane", storage);
+  assert.deepEqual(readFavorites(storage), ["lions-mane", "pearl-oyster"]);
+  toggleFavorite("pearl-oyster", storage);
+  assert.deepEqual(readFavorites(storage), ["lions-mane"]);
+  assert.deepEqual(readFavorites({ getItem: () => "not json" }), []);
+});
+
+// ---- Stop grow ------------------------------------------------------------------------------
+
+test("a running grow shows Stop grow next to Start new grow; read-only and idle chambers do not", () => {
+  const html = renderControls(pearl, { profiles: [pearl.profile], canWrite: true });
+  assert.match(html, /data-start-grow[\s\S]*data-stop-grow[^>]*>Stop grow</);
+  assert.doesNotMatch(renderControls(pearl, { profiles: [pearl.profile], canWrite: false }), /data-stop-grow/);
+  const idle = { ...pearl, profile: null, idle: { status: "idle", since: "2026-12-01T00:00:00Z" } };
+  assert.doesNotMatch(renderControls(idle, { canWrite: true }), /data-stop-grow/);
+  assert.match(STOP_CONFIRM, /Stop this grow\?/);
+});
+
+test("idle: No grow running, Start new grow, Coach hidden, and every target and stage locked", () => {
+  const device = {
+    ...sl2,
+    firmware: "1.0.5-sl.1",
+    controls: SL5_CONTROLS,
+    profile: null,
+    coach: { mode: "autopilot", status: "autopilot" },
+    idle: { status: "idle", since: "2026-12-01T00:00:00Z" },
+    chamber: { grow_phase: "Idle", grow_day: 1 },
+  };
+  const html = renderControls(device, { canWrite: true, showCoach: true });
+  assert.match(html, /data-idle-state="idle"/);
+  assert.match(html, /No grow running/);
+  assert.match(html, /data-start-grow>Start new grow</);
+  assert.doesNotMatch(html, /name="coach_on"/);
+  assert.match(html, /<select name="grow_phase"[^>]*disabled/);
+  assert.match(tagFor(html, "temperature_c"), /disabled/);
+  assert.match(tagFor(html, "humidity_percent"), /disabled/);
+  const stopping = renderControls({ ...device, idle: { status: "stopping" } }, { canWrite: true });
+  assert.match(stopping, /data-idle-state="stopping"/);
+  assert.match(stopping, /next check-in/);
+  assert.equal(idleBannerHtml(null), "");
 });

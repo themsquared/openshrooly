@@ -263,9 +263,9 @@ test("abnormal readings from Jev pause Autopilot to Advisor", async () => {
   assert.equal(status.data.status, "paused");
 });
 
-test("Off-menu profiles are refused before Jev is asked", async () => {
+test("Off-menu profiles are refused before Jev is asked when off-menu is hidden", async () => {
   const fetchImpl = mockFetch({ answers: answers({ humidity: choice("raise", 0.95) }), usage: {} });
-  const ctx = env({ AUTOPILOT_DECIDER: "jev", TYPESAFE_API_KEY: "sk-test", JEV_FETCH: fetchImpl });
+  const ctx = env({ AUTOPILOT_DECIDER: "jev", TYPESAFE_API_KEY: "sk-test", JEV_FETCH: fetchImpl, SHOW_PSILOCYBIN: "0" });
   const { user, device } = await chamber(ctx, "jev-psi@example.com", "dev-jev-psi", { humidity: 84, humidity_setpoint: 86 });
   await ctx.db.run("INSERT INTO profiles (id, document, author_id, published, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)", [
     "psi-cube",

@@ -199,6 +199,117 @@ await scenario("coach-off", { history: true, coach: "off" }, (kind, info) => {
   assert.ok(info.svgs >= 1, `${kind}: the 24 hour graph is drawn with Coach off`);
   assert.ok(info.inSlot && info.height > 60, `${kind}: the graph stays visible with Coach off after a controls repaint`);
 });
+// Start new grow, tapped through like a grower on a phone: an old grow at Fruiting, Start new grow,
+// search, pick Golden Teacher. The page shows the new grow at once, a stale Fruiting save from
+// another tab is refused, the chamber checks in and lands on colonization day 1.
+{
+  const { ctx, token, chambers } = await build({ history: false });
+  const gt = JSON.parse(fs.readFileSync(path.join(here, "../../../data/profiles/psilocybin/golden-teacher.json"), "utf8"));
+  const me = await call(ctx, "GET", "/api/me", { token });
+  await ctx.db.run("INSERT INTO profiles (id, document, author_id, published, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)", [gt.id, JSON.stringify(gt), me.data.user.id, 1, new Date().toISOString(), new Date().toISOString()]);
+  const srv = await serve(ctx, apiPort++);
+  // This scenario writes from the page, so the API must accept the test web origin.
+  ctx.CORS_ORIGIN = `http://127.0.0.1:${srv.webPort}`;
+  ctx.SITE_ORIGIN = ctx.CORS_ORIGIN;
+  const CANON = { Colonization: "colonization", Colonizing: "colonization", Pinning: "pinning", Fruiting: "fruiting" };
+  try {
+    for (const [kind, c] of Object.entries(chambers)) {
+      await c.cycle();
+      await call(ctx, "POST", "/api/fleet/apply", { token, body: { device_ids: [c.id], action: "profile", payload: { profile_id: "black-oyster", stage: "fruiting" } } });
+      await c.cycle();
+      await c.cycle();
+      const page = await browser.newPage();
+      await page.setViewport({ width: 390, height: 1400, deviceScaleFactor: 2, isMobile: true });
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(String(e)));
+      await page.evaluateOnNewDocument((t) => localStorage.setItem("openshrooly_token", t), token);
+      const url = `http://127.0.0.1:${srv.webPort}/device?id=${c.id}`;
+      try {
+        assert.equal(CANON[c.knobs.grow_phase], "fruiting", `${kind}: old grow is at fruiting`);
+        await page.goto(url, { waitUntil: "networkidle2" });
+        await sleep(2000);
+        await page.click("[data-start-grow]");
+        await page.waitForSelector("#grow-picker[open]", { timeout: 3000 });
+        await page.type("[data-picker-search]", "golden teacher");
+        await sleep(200);
+        const rows = await page.$$eval("[data-start-profile]", (els) => els.map((e) => e.dataset.startProfile));
+        assert.deepEqual(rows, ["golden-teacher"], `${kind}: search narrows to Golden Teacher`);
+        if (shots) {
+          await page.$eval("[data-picker-search]", (el) => {
+            el.value = "";
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+          await page.screenshot({ path: path.join(shots, `start-new-grow-picker-${kind}.png`) });
+          await page.type("[data-picker-search]", "golden teacher");
+        }
+        await page.click('[data-start-profile="golden-teacher"]');
+        await sleep(2500);
+        const pending = await page.evaluate(() => ({
+          banner: document.querySelector('[data-start-state="pending"]')?.innerText || "",
+          stageLocked: document.querySelector('select[name="grow_phase"]')?.disabled,
+          stage: document.querySelector('select[name="grow_phase"]')?.value,
+          dialogOpen: Boolean(document.querySelector("#grow-picker[open]")),
+          msg: document.querySelector("#device-controls-msg")?.innerText || "",
+        }));
+        if (shots) await page.screenshot({ path: path.join(shots, `start-new-grow-pending-${kind}.png`) });
+        assert.match(pending.banner, /Starting Golden Teacher/, `${kind}: pending banner, got ${JSON.stringify(pending)}`);
+        assert.match(pending.banner, /Colonization/);
+        assert.equal(pending.stageLocked, true, `${kind}: stage locked while the start is on its way`);
+        assert.equal(pending.stage, "Colonization", `${kind}: the page shows the new stage, not the old Fruiting`);
+        assert.equal(pending.dialogOpen, false);
+        // A second tab still showing the old grow saves Fruiting.
+        const stale = await call(ctx, "POST", `/api/fleet/devices/${c.id}/apply`, { token, body: { action: "stage", payload: { grow_phase: "Fruiting" } } });
+        assert.equal(stale.data.results[0].blocked, "start_pending", `${kind}: stale save refused`);
+        await c.cycle();
+        assert.equal(CANON[c.knobs.grow_phase], "colonization", `${kind}: chamber on colonization, got ${c.knobs.grow_phase}`);
+        if (c.p.growDay) assert.equal(c.knobs.grow_day, 1, `${kind}: day 1`);
+        assert.equal(c.targets.humidity_percent, gt.stages[0].humidity_percent, `${kind}: Golden Teacher colonization humidity`);
+        await page.goto(url, { waitUntil: "networkidle2" });
+        await sleep(2000);
+        const applied = await page.evaluate(() => ({
+          banner: document.querySelector('[data-start-state="applied"]')?.innerText || "",
+          stageLocked: document.querySelector('select[name="grow_phase"]')?.disabled,
+          stage: document.querySelector('select[name="grow_phase"]')?.value,
+        }));
+        if (shots) await page.screenshot({ path: path.join(shots, `start-new-grow-applied-${kind}.png`) });
+        assert.match(applied.banner, /Golden Teacher is running/, `${kind}: applied banner, got ${JSON.stringify(applied)}`);
+        assert.equal(applied.stageLocked, false, `${kind}: stage unlocks once applied`);
+        assert.equal(applied.stage, "Colonization");
+        // Stop grow: confirm, see "stopping", a stale save is refused, the chamber goes idle.
+        page.once("dialog", (dialog) => dialog.accept());
+        await page.click("[data-stop-grow]");
+        await sleep(2500);
+        const stopping = await page.evaluate(() => document.querySelector('[data-idle-state="stopping"]')?.innerText || "");
+        if (shots) await page.screenshot({ path: path.join(shots, `stop-grow-stopping-${kind}.png`) });
+        assert.match(stopping, /Stopping the grow/, `${kind}: stopping banner`);
+        const staleAfterStop = await call(ctx, "POST", `/api/fleet/devices/${c.id}/apply`, { token, body: { action: "stage", payload: { grow_phase: "Fruiting" } } });
+        assert.equal(staleAfterStop.data.results[0].blocked, "idle", `${kind}: stale save refused while stopped`);
+        await c.cycle();
+        assert.equal(c.knobs.light_hours, 0, `${kind}: lights off`);
+        await page.goto(url, { waitUntil: "networkidle2" });
+        await sleep(2000);
+        const idle = await page.evaluate(() => ({
+          banner: document.querySelector('[data-idle-state="idle"]')?.innerText || "",
+          start: Boolean(document.querySelector("[data-start-grow]:not([disabled])")),
+          stop: Boolean(document.querySelector("[data-stop-grow]")),
+        }));
+        if (shots) await page.screenshot({ path: path.join(shots, `stop-grow-idle-${kind}.png`) });
+        assert.match(idle.banner, /No grow running/, `${kind}: idle state, got ${JSON.stringify(idle)}`);
+        assert.equal(idle.start, true);
+        assert.equal(idle.stop, false);
+        assert.deepEqual(errors, [], `${kind} page errors`);
+        console.log(`ok   start-new-grow ${kind}`);
+      } catch (err) {
+        failures += 1;
+        console.log(`FAIL start-new-grow ${kind}: ${err.message}`);
+      }
+      await page.close();
+    }
+  } finally {
+    srv.api.close();
+    srv.web.close();
+  }
+}
 await browser.close();
 console.log(failures ? `device page render: ${failures} failing` : "device page render: all passing");
 process.exit(failures ? 1 : 0);

@@ -5,6 +5,8 @@
  * (firmware version, chamber phase and setpoint changes made on the chamber, offline gaps).
  * Read only. No new tables.
  */
+
+import { phaseLabel } from "./device-adapters.js";
 function parseJson(value, fallback = null) {
   if (value == null || value === "") return fallback;
   if (typeof value === "object") return value;
@@ -58,7 +60,7 @@ export function setpointText(p = {}, from = null) {
   if (t != null && changed("temperature_c", "temperature_target")) parts.push(`temperature ${round1(t)} °C`);
   if (h != null && changed("humidity_percent", "target_humidity")) parts.push(`humidity ${round1(h)}%`);
   if (f != null && changed("fan_speed_percent", "air_exchange_speed")) parts.push(`fan ${round1(f)}%`);
-  if (p.grow_phase && (!from || from.grow_phase !== p.grow_phase)) parts.push(`phase ${p.grow_phase}`);
+  if (p.grow_phase && (!from || phaseLabel(from.grow_phase) !== phaseLabel(p.grow_phase))) parts.push(`phase ${phaseLabel(p.grow_phase)}`);
   if (!parts.length) return "";
   const s = parts.join(", ");
   return s[0].toUpperCase() + s.slice(1);
@@ -109,7 +111,7 @@ function commandEvent(row, names) {
   if (row.kind !== "setpoints") return null;
   if (source === "grow-coach") return { at, type: "coach", title: "Coach suggestion applied", detail: withNote(setpointText(payload)) };
   if (payload.stage || (payload.grow_phase && num(payload.temperature_c) == null && num(payload.humidity_percent) == null)) {
-    return { at, type: "stage", title: "Stage changed", detail: withNote(humanId(payload.stage) || payload.grow_phase || "") };
+    return { at, type: "stage", title: "Stage changed", detail: withNote(phaseLabel(payload.stage || payload.grow_phase) || humanId(payload.stage) || "") };
   }
   return { at, type: "setpoint", title: "Setpoints changed", detail: withNote(setpointText(payload) || "Sent from the site") };
 }

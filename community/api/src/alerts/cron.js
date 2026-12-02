@@ -87,6 +87,8 @@ export async function evaluateDevice(env, device, now) {
   const db = env.db;
   const ownerId = Number(device.owner_id);
   const rules = readRules(Number(device.rules_user_id) === ownerId ? device.rules : null);
+  // Stop grow: nothing is growing, so nothing to alert about until the next start.
+  if (rules.idle_since) return { notices: 0, delivered: 0, idle: true };
   const prefsRow = await db.one(SQL.prefsGet, [ownerId]);
   const prefs = readPrefs(prefsRow?.document);
   const profile = trackableProfile(rules.grow.profile_id);
