@@ -1887,6 +1887,7 @@ int main() {
                body.find("\"light.schedule\"") != std::string::npos &&
                body.find("\"air.schedule\"") != std::string::npos && body.find("\"grow.phase\"") != std::string::npos,
            "telemetry reports capabilities");
+    expect(body.find("\"grow.idle\"") != std::string::npos, "telemetry says picking Idle turns the climate off");
     expect(body.find("\"white_intensity\":[0.00,4000.00,5.00]") != std::string::npos, "telemetry reports ranges");
   }
 

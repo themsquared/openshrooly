@@ -140,6 +140,7 @@
         //            in_win ? "YES" : "NO", local_min, start_min, end_min_today);
         // }
       }
+      if (id(grow_idle)) in_win = false;  // no grow running: lights stay off
 
       // ---- publish status every second with countdown ----
 
@@ -158,7 +159,9 @@
           }
       };
 
-      if (in_win) {
+      if (id(grow_idle)) {
+        id(lights_status).publish_state("OFF, no grow running");
+      } else if (in_win) {
         // Calculate turn OFF time
         int off_hour = (end_min / 60) % 24;
         int off_minute = end_min % 60;

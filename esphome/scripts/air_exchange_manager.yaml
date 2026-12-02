@@ -6,6 +6,19 @@
         lambda: 'return true;'
       then:
 
+        # ===== NO GROW (Idle picked): fan off until a grow starts =====
+        - if:
+            condition:
+              lambda: 'return id(grow_idle);'
+            then:
+              - fan.turn_off: air_exchange_fan
+              - lambda: |-
+                  id(air_exchange_on_flag) = false;
+                  id(air_exchange_status).publish_state("OFF, no grow running");
+              - wait_until:
+                  condition:
+                    lambda: 'return !id(grow_idle);'
+
         # ===== ON PERIOD =====
         - lambda: |-
             auto t = id(sntp_time).now();

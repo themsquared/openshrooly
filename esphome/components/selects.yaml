@@ -213,7 +213,8 @@ select:
             // Recalculate the lighting schedule immediately after a timezone change.
             id(lighting_control_manager).execute();
 
-  # Display-only grow phase. Idle shows "Idle" in small type. Climate logic is unchanged.
+  # Grow phase. Picking Idle stops the grow: humidifier, heat request, fresh air fan and lights off
+  # (grow_idle). The default Idle at first boot is display only, so climate runs as before.
   - platform: template
     id: grow_phase
     name: "Grow Phase"
@@ -222,6 +223,15 @@ select:
     optimistic: true
     restore_value: true
     initial_option: "Idle"
+    set_action:
+      - lambda: |-
+          const bool idle = (x == "Idle");
+          if (idle != id(grow_idle)) ESP_LOGI("grow", "%s", idle ? "Grow stopped: climate off" : "Grow running");
+          id(grow_idle) = idle;
+      - script.execute: humidity_control_manager
+      - script.execute: temperature_control_manager
+      - script.execute: lighting_control_manager
+      - script.execute: air_exchange_manager
     web_server:
       sorting_group_id: grp_hidden
     options:
