@@ -37,6 +37,10 @@ import {
   renderReadonlyNotes,
   speciesLine,
   stageOptionsHtml,
+  growPickerListHtml,
+  readFavorites,
+  toggleFavorite,
+  STOP_CONFIRM,
 } from "./device-ui.js";
 import { deviceAdapter } from "./device-adapters.js";
 import { formatTemp, fromDisplayTemp, setTempUnit, tempDisplayField, tempUnit, UNIT_CHANGE } from "./temp-unit.js";
@@ -381,7 +385,7 @@ async function renderGrowThis(profile) {
     try {
       const applied = await api(`/api/fleet/devices/${encodeURIComponent(deviceId)}/apply`, {
         method: "POST",
-        jsonBody: { action: "profile", payload: { request_id: newRequestId(), profile_id: profile.id } },
+        jsonBody: { action: "profile", payload: { request_id: newRequestId(), profile_id: profile.id, new_grow: true } },
       });
       const result = applied.results?.[0];
       if (!result || result.status === "failed") throw new Error(resultMessage(result));
@@ -2074,7 +2078,8 @@ async function renderDevice() {
 
   const showCoachFor = (snap) => {
     const device = snap.device || {};
-    if (device.off_menu) return false;
+    // Off-menu grows get Coach when the server sent a coach block (off-menu visible to this owner).
+    if (device.off_menu && !device.coach) return false;
     if (typeof snap.coach_available === "boolean") return snap.coach_available;
     return Boolean(view.coachLegacy);
   };
@@ -2082,6 +2087,7 @@ async function renderDevice() {
   const controlsBusy = () => {
     const controls = $("#device-controls");
     if (!controls) return false;
+    if ($("#grow-picker")?.open) return true;
     return controls.dataset.dirty === "1" || controls.dataset.busy === "1" || controls.contains(document.activeElement);
   };
 
@@ -2168,7 +2174,7 @@ async function renderDevice() {
     const canWrite = canWriteDevice(device);
     const showCoach = showCoachFor(snap);
     const profiles = view.catalog?.profiles || (device.profile?.id ? [device.profile] : []);
-    const key = JSON.stringify([canWrite, showCoach, device.name, device.profile?.id, device.stage, device.setpoints, device.light, device.controls, device.coach, device.capabilities, profiles.length, tempUnit()]);
+    const key = JSON.stringify([canWrite, showCoach, device.name, device.profile?.id, device.stage, device.grow, device.chamber?.grow_phase, device.chamber?.grow_day, device.pending_start, device.last_start?.status, device.idle, device.recent_profiles, device.setpoints, device.light, device.controls, device.coach, device.capabilities, profiles.length, tempUnit()]);
     if (!force && key === view.controlsKey) return;
     if (!force && controlsBusy()) return;
     view.controlsKey = key;
@@ -2176,6 +2182,7 @@ async function renderDevice() {
     const controls = $("#device-controls");
     bindDeviceControls(id, () => view.snapshot?.device, {
       canWrite,
+      profiles: () => view.catalog?.profiles || profiles,
       onSent: () => {
         if (controls) delete controls.dataset.dirty;
         live.refresh();
@@ -2257,7 +2264,7 @@ async function renderDevice() {
     if (!view.jumped && location.hash === "#grow" && $("#grow") && device.last_seen_at) {
       view.jumped = true;
       $("#grow").scrollIntoView({ block: "start" });
-      $("#device-controls")?.profile_id?.focus({ preventScroll: true });
+      $("#device-controls [data-start-grow]")?.focus({ preventScroll: true });
     }
     swap("#dev-commands", renderCommandList(device.commands || []));
     swap("#dev-notes", renderReadonlyNotes(device));
@@ -2380,7 +2387,7 @@ function syncKnobPair(form, name) {
   slider.style.setProperty("--pct", `${pct}%`);
 }
 
-function bindDeviceControls(id, currentDevice, { canWrite, onSent = () => {} }) {
+function bindDeviceControls(id, currentDevice, { canWrite, profiles = () => [], onSent = () => {} }) {
   const form = $("#device-controls");
   const generalMsg = $("#device-controls-msg");
   if (!form) return;
@@ -2391,28 +2398,7 @@ function bindDeviceControls(id, currentDevice, { canWrite, onSent = () => {} }) 
     ev.preventDefault();
     setTempUnit(btn.dataset.tempUnit);
   });
-  form.addEventListener("change", (ev) => {
-    if (ev.target?.name === "profile_id") {
-      const btn = form.querySelector("[data-grow-btn]");
-      const device = currentDevice() || {};
-      if (btn) btn.classList.toggle("hidden", Boolean(ev.target.value) && ev.target.value === device.profile?.id);
-    }
-    if (ev.target?.name !== "profile_id" || !form.stage) return;
-    const option = ev.target.selectedOptions?.[0];
-    let stages = [];
-    try {
-      stages = JSON.parse(option?.dataset?.stages || "[]");
-    } catch {
-      stages = [];
-    }
-    const device = currentDevice() || {};
-    form.stage.innerHTML = stageOptionsHtml(stages, {
-      selectedId: device.stage?.id,
-      sameProfile: Boolean(option?.value) && option.value === device.profile?.id,
-    });
-  });
-
-  const sendAction = (action) => {
+  const sendAction = (action, opts = {}) => {
     if (!canWrite || !action) return;
     const device = currentDevice() || {};
     const msg = generalMsg;
@@ -2443,9 +2429,13 @@ function bindDeviceControls(id, currentDevice, { canWrite, onSent = () => {} }) 
             if (has("air_exchange_run_sec")) payload.air_exchange_run_sec = numberOrUndefined(form.air_exchange_run_sec.value);
           }
         }
+        if (action === "stop_grow") {
+          sendAs = "stop_grow";
+        }
         if (action === "profile") {
-          payload.profile_id = form.profile_id.value;
-          payload.stage = form.stage.value;
+          // Start new grow: always the first stage, day 1, whatever the chamber shows right now.
+          payload.profile_id = opts.profileId || form.profile_id.value;
+          payload.new_grow = true;
         }
         if (action === "stage") {
           payload.grow_phase = form.grow_phase.value;
@@ -2478,14 +2468,80 @@ function bindDeviceControls(id, currentDevice, { canWrite, onSent = () => {} }) 
         const result = applied.results?.[0];
         if (!result || result.status === "failed") throw new Error(resultMessage(result));
         clearTimeout(msg._t);
-        msg.textContent = result.status === "queued" ? "On its way" : "Saved";
-        if (sendAs === "profile" && !device.off_menu) track("profile_apply", { source: "device" });
+        msg.textContent =
+          sendAs === "profile"
+            ? "New grow sent. Waiting for the chamber."
+            : sendAs === "stop_grow"
+              ? "Stopping. The chamber goes idle at its next check-in."
+              : result.status === "queued" ? "On its way" : "Saved";
+        const picked = profiles().find((p) => p.id === payload.profile_id);
+        if (sendAs === "profile" && !device.off_menu && !isOffMenu(picked)) track("profile_apply", { source: "device" });
         onSent();
       } catch (err) {
         flash(msg, err.message);
       }
     });
   };
+
+  const picker = form.querySelector("#grow-picker");
+  const fillPicker = () => {
+    const body = picker?.querySelector("[data-picker-body]");
+    if (!body) return;
+    const device = currentDevice() || {};
+    const recent = [device.profile?.id, ...(device.recent_profiles || [])].filter(Boolean);
+    body.innerHTML = growPickerListHtml(profiles(), {
+      query: picker.querySelector("[data-picker-search]")?.value || "",
+      recentIds: [...new Set(recent)].slice(0, 5),
+      favoriteIds: readFavorites(),
+    });
+  };
+  form.addEventListener("click", (ev) => {
+    const open = ev.target.closest("[data-start-grow]");
+    if (open && picker) {
+      ev.preventDefault();
+      const search = picker.querySelector("[data-picker-search]");
+      if (search) search.value = "";
+      fillPicker();
+      if (typeof picker.showModal === "function") picker.showModal();
+      else picker.setAttribute("open", "");
+      return;
+    }
+    if (ev.target.closest("[data-picker-close]")) {
+      ev.preventDefault();
+      picker?.close?.();
+      return;
+    }
+    const stopBtn = ev.target.closest("[data-stop-grow]");
+    if (stopBtn) {
+      ev.preventDefault();
+      stopBtn.blur();
+      if (!globalThis.confirm?.(STOP_CONFIRM)) return;
+      form.dataset.dirty = "1";
+      sendAction("stop_grow");
+      return;
+    }
+    const fav = ev.target.closest("[data-fav]");
+    if (fav) {
+      ev.preventDefault();
+      toggleFavorite(fav.dataset.fav);
+      fillPicker();
+      return;
+    }
+    const pick = ev.target.closest("[data-start-profile]");
+    if (pick) {
+      ev.preventDefault();
+      picker?.close?.();
+      // Focus left inside the form would hold off the repaint that shows the pending start.
+      pick.blur();
+      form.querySelector("[data-start-grow]")?.blur();
+      form.dataset.dirty = "1";
+      sendAction("profile", { profileId: pick.dataset.startProfile });
+    }
+  });
+  picker?.addEventListener("click", (ev) => {
+    // A tap on the dimmed backdrop closes the sheet.
+    if (ev.target === picker) picker.close?.();
+  });
 
   const timers = {};
   const queueSave = (action, immediate) => {
@@ -2499,6 +2555,10 @@ function bindDeviceControls(id, currentDevice, { canWrite, onSent = () => {} }) 
   form.addEventListener("input", (ev) => {
     const el = ev.target;
     if (!el) return;
+    if (el.matches?.("[data-picker-search]")) {
+      fillPicker();
+      return;
+    }
     form.dataset.dirty = "1";
     const name = el.dataset.sync || el.name;
     if (name && form.querySelector(`input[data-sync="${name}"]`)) {
@@ -2527,7 +2587,7 @@ function bindDeviceControls(id, currentDevice, { canWrite, onSent = () => {} }) 
 }
 
 function coachLabel(device) {
-  if (device.off_menu) return "Off-menu";
+  if (device.off_menu && !device.coach) return "Off-menu";
   // The API only sends `coach` to users who can use Coach. No coach, no label.
   if (!device.coach) return "";
   if (device.coach.status === "paused") return `Paused: ${device.coach.pause_reason || "paused"}`;

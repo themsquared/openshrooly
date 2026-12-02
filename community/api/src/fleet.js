@@ -24,11 +24,13 @@ import {
   rememberDeviceProfile,
   setDeviceAutopilotMode,
 } from "./coach-autopilot.js";
-import { acceptedPhase, CANONICAL_STAGES, DEFAULT_DEVICE_TYPE, deviceAdapter, deviceTypeLabel, stageIdForPhase } from "./device-adapters.js";
+import { acceptedPhase, CANONICAL_STAGES, DEFAULT_DEVICE_TYPE, deviceAdapter, deviceTypeLabel, idleTargets, stageIdForPhase } from "./device-adapters.js";
 import { fleetUiEnabled } from "./providers.js";
 import { isoSeconds, SQL as ALERT_SQL } from "./alerts/store.js";
 import { growStage, readRules } from "./alerts/rules.js";
 import { trackableProfile } from "./alerts/profiles.js";
+import { showPsilocybin } from "./review.js";
+import { IDLE_MESSAGE, knobsWithStart, latestStart, pendingStart, pendingStop, readingWithStart, recentStartProfiles, START_PENDING_MESSAGE, STOP_PENDING_MESSAGE } from "./grow-start.js";
 import {
   COMMAND_TTL_MS,
   commandIntent,
@@ -41,6 +43,7 @@ import {
   setpointParts,
   IDEMPOTENCY_WINDOW_MS,
   planForCapabilities,
+  supportedSetpoints,
 } from "./device-capabilities.js";
 
 export const FLEET_ONLINE_MS = READINGS_STALE_MS;
@@ -304,6 +307,11 @@ function growFromProfile(profile, stage, { growDay = null, startedOn = null } = 
 async function loadGrowTracking(db, user, device, modeRow, current, now) {
   const rulesRow = await db.one(ALERT_SQL.rulesGet, [device.id]);
   const rules = readRules(rulesRow?.document);
+  // Stopped: no grow, no stage, nothing for Coach or the page to follow until the next start.
+  if (rules.idle_since) {
+    const none = stageFromProfile(null, null);
+    return { profile: null, stage: none, grow: growFromProfile(null, none, { growDay: null, startedOn: null }), idle_since: rules.idle_since };
+  }
   const trackedId = rules.grow?.profile_id || modeRow.profile_id;
   const profile = await loadProfile(db, user, trackedId);
   const tracked = profile && rules.grow?.started_on ? growStage(profile, rules.grow.started_on, todayUtc(now)) : null;
@@ -336,19 +344,26 @@ export async function enrichDevice(db, env, user, device, { now = Date.now(), co
   const latestDoc = latestDocFrom(samples);
   const deviceType = device.device_type || DEFAULT_DEVICE_TYPE;
   const caps = deviceCapabilities(latestDoc, deviceType);
-  const knobs = chamberKnobs(latestDoc);
   const controls = controlSupport(caps);
-  const [tracked, commands] = await Promise.all([
-    loadGrowTracking(db, user, device, modeRow, current, now),
-    commandStates(db, device, caps, { now }),
-  ]);
+  // A start on its way is what the chamber is about to run. Show it now instead of the previous
+  // grow's phase, day and targets from the last report (live temperature and humidity stay real).
+  const commandRows = await recentCommands(db, device.id, 30);
+  const start = pendingStart(commandRows, { device, caps, now });
+  // A stop on its way: the page shows the idle settings now, the same way.
+  const stop = start ? null : pendingStop(commandRows, { device, caps, now });
+  const overlay = start || (stop ? { payload: stop.payload, grow_day: null, grow_phase: stop.payload.grow_phase || null, stage: null } : null);
+  const knobs = knobsWithStart(chamberKnobs(latestDoc), overlay);
+  const planned = readingWithStart(current, overlay);
+  const commands = commandRows.slice(0, 8).map((row) => commandState(row, { device, caps, now }));
+  const tracked = await loadGrowTracking(db, user, device, modeRow, planned, now);
   const profile = tracked.profile;
   const stage = tracked.stage;
   const offMenu = Boolean(profile && (isPsilocybin(profile) || refuseRestrictedPack(profile)));
   const activeCert = (certs || [])
     .filter((c) => c.status === "active")
     .sort((a, b) => String(b.not_after || "").localeCompare(String(a.not_after || "")))[0];
-  const showCoach = !offMenu && coachOk;
+  // Off-menu grows get Coach too, for anyone who can see off-menu varieties at all.
+  const showCoach = coachOk && (!offMenu || showPsilocybin(env));
   const coach =
     !showCoach
       ? null
@@ -398,9 +413,9 @@ export async function enrichDevice(db, env, user, device, { now = Date.now(), co
     stage: stage.id ? { id: stage.id, name: stage.name || stage.id } : null,
     grow: tracked.grow,
     setpoints: {
-      temperature_c: current?.temperature_setpoint ?? parseJson(modeRow.last_setpoints, {})?.temperature_c ?? null,
-      humidity_percent: current?.humidity_setpoint ?? parseJson(modeRow.last_setpoints, {})?.humidity_percent ?? null,
-      fan_speed_percent: current?.fan_speed ?? knobs.air_exchange_speed ?? parseJson(modeRow.last_setpoints, {})?.fan_speed_percent ?? null,
+      temperature_c: planned?.temperature_setpoint ?? parseJson(modeRow.last_setpoints, {})?.temperature_c ?? null,
+      humidity_percent: planned?.humidity_setpoint ?? parseJson(modeRow.last_setpoints, {})?.humidity_percent ?? null,
+      fan_speed_percent: (start ? knobs.air_exchange_speed : null) ?? current?.fan_speed ?? knobs.air_exchange_speed ?? parseJson(modeRow.last_setpoints, {})?.fan_speed_percent ?? null,
     },
     // What the chamber reports it is running now (null per knob when it doesn't say).
     chamber: knobs,
@@ -421,6 +436,25 @@ export async function enrichDevice(db, env, user, device, { now = Date.now(), co
     capabilities: { source: caps.source, firmware: caps.firmware, list: caps.list, ranges: caps.ranges, knob_ranges: caps.knob_ranges, steps: caps.steps },
     controls,
     commands,
+    // A new grow the chamber has not taken yet. Pages show it as what is running and keep
+    // stage and day locked until it lands.
+    pending_start: start
+      ? {
+          status: start.status,
+          issued_at: start.issued_at,
+          expires_at: start.expires_at,
+          profile_id: start.profile_id,
+          profile_name: profile && profile.id === start.profile_id ? profile.name : null,
+          stage: start.stage,
+          phase: start.phase,
+          grow_day: start.grow_day,
+          message: START_PENDING_MESSAGE,
+        }
+      : null,
+    recent_profiles: recentStartProfiles(commandRows),
+    // No grow running (Stop grow). `status` is "stopping" until the chamber has taken the idle settings.
+    idle: tracked.idle_since ? { since: tracked.idle_since, status: stop ? "stopping" : "idle", message: stop ? STOP_PENDING_MESSAGE : IDLE_MESSAGE } : null,
+    last_start: latestStart(commandRows, { device, caps, now }),
     cert_expires_at: activeCert?.not_after || null,
     // When the chamber picked up its link (its first certificate). Until its first check-in the page counts from here.
     linked_at: (certs || []).map((c) => c.created_at).filter(Boolean).sort()[0] || device.created_at || null,
@@ -453,7 +487,7 @@ export function cloudControls(caps) {
   return CLOUD_CONTROLS.map((c) => ({ ...c, supported: support[key[c.id]]?.supported ?? true, note: support[key[c.id]]?.note || null }));
 }
 
-export function validateFleetChange({ action, payload = {}, profile, stage, currentSetpoints = {} } = {}) {
+export function validateFleetChange({ action, payload = {}, profile, stage, currentSetpoints = {}, offMenuCoach = false } = {}) {
   if (action === "setpoints") {
     const proposed = {
       temperature_c: payload.temperature_c,
@@ -519,7 +553,7 @@ export function validateFleetChange({ action, payload = {}, profile, stage, curr
     return { ok: true, kind: "stage", payload: out, preview: { to: out } };
   }
   if (action === "coach_mode") {
-    if (profile && refuseRestrictedPack(profile)) {
+    if (profile && !offMenuCoach && refuseRestrictedPack(profile)) {
       return { ok: false, error: "Coach is not available for off-menu varieties." };
     }
     const mode = payload.mode === "autopilot" ? "autopilot" : "advisor";
@@ -592,20 +626,22 @@ function startForStage(profile, stageId, now, reportedDay = null) {
 }
 
 /** Make the applied profile the chamber's tracked grow so the Devices card and device page show it. */
-async function setActiveGrow(db, user, device, profile, stageId, now, current = null) {
+async function setActiveGrow(db, user, device, profile, stageId, now, current = null, { fresh = false } = {}) {
   await rememberDeviceProfile(db, device.id, user.id, profile.id);
   const row = await db.one(ALERT_SQL.rulesGet, [device.id]);
   const rules = readRules(row && Number(row.user_id) === Number(device.owner_id) ? row.document : null);
   let grow = { profile_id: null, started_on: null };
   if (trackableProfile(profile.id)) {
     const keep =
+      !fresh &&
       rules.grow?.profile_id === profile.id &&
       rules.grow?.started_on &&
       growStage(profile, rules.grow.started_on, todayUtc(now))?.stage?.id === stageId;
     grow = { profile_id: profile.id, started_on: keep ? rules.grow.started_on : startForStage(profile, stageId, now, current?.grow_day) };
   }
-  if (grow.profile_id === rules.grow?.profile_id && grow.started_on === rules.grow?.started_on) return;
-  await db.run(ALERT_SQL.rulesPut, [device.id, user.id, JSON.stringify({ ...rules, grow }), isoSeconds(now)]);
+  if (!rules.idle_since && grow.profile_id === rules.grow?.profile_id && grow.started_on === rules.grow?.started_on) return;
+  // Starting a grow ends the idle state.
+  await db.run(ALERT_SQL.rulesPut, [device.id, user.id, JSON.stringify({ ...rules, grow, idle_since: null }), isoSeconds(now)]);
 }
 
 function autopilotSteering(env, modeRow) {
@@ -637,7 +673,7 @@ function translationMessage(plan, translated, profile, stage, caps = {}) {
 }
 
 /** Everything needed to preview or apply one change on one chamber. */
-async function planChange(db, user, device, { action, payload = {} }, now) {
+async function planChange(db, user, device, { action, payload = {} }, now, env = {}) {
   const modeRow = await getDeviceMode(db, device.id, user.id);
   const profileId = payload.profile_id || modeRow.profile_id;
   const profile = await loadProfile(db, user, profileId);
@@ -648,15 +684,20 @@ async function planChange(db, user, device, { action, payload = {} }, now) {
   const knobs = chamberKnobs(latestDoc);
   // A new grow starts at day 1 of the first stage. Only reuse the chamber's stage when the
   // same profile is already running there; never carry another profile's stage over.
-  const sameProfile = Boolean(profile && modeRow.profile_id && modeRow.profile_id === profile.id);
+  // "Start new grow" (new_grow) always starts the first stage at day 1, even for the variety that
+  // was already running: nothing about the previous grow carries over.
+  const idleRules = action === "profile" ? readRules((await db.one(ALERT_SQL.rulesGet, [device.id]))?.document) : null;
+  const fresh = action === "profile" && (payload.new_grow === true || Boolean(idleRules?.idle_since));
+  const sameProfile = !fresh && Boolean(profile && modeRow.profile_id && modeRow.profile_id === profile.id);
   const defaultStage = sameProfile ? current?.stage : firstStageId(profile);
   // Trust the chamber's own grow day for the same profile, or when the user picked the stage
   // the chamber says it is already in.
-  const trustReported = sameProfile || Boolean(payload.stage && current?.stage === payload.stage);
+  const trustReported = !fresh && (sameProfile || Boolean(payload.stage && current?.stage === payload.stage));
   // A Stage picker send uses grow_phase, not payload.stage. Look up that phase's profile
   // recipe. Do not fall back to Fruiting when the phase has no recipe (Custom).
-  const requestedStageId =
-    payload.stage || (payload.grow_phase ? stageIdForPhase(payload.grow_phase) : "") || defaultStage;
+  const requestedStageId = fresh
+    ? firstStageId(profile)
+    : payload.stage || (payload.grow_phase ? stageIdForPhase(payload.grow_phase) : "") || defaultStage;
   const stage =
     action === "stage"
       ? exactProfileStage(profile, requestedStageId)
@@ -665,7 +706,14 @@ async function planChange(db, user, device, { action, payload = {} }, now) {
     temperature_c: current?.temperature_setpoint,
     humidity_percent: current?.humidity_setpoint,
   };
-  const plan = validateFleetChange({ action, payload, profile, stage, currentSetpoints });
+  const plan = validateFleetChange({
+    action,
+    payload: fresh ? { ...payload, stage: stage?.id || requestedStageId } : payload,
+    profile,
+    stage,
+    currentSetpoints,
+    offMenuCoach: showPsilocybin(env),
+  });
   if (plan.ok && plan.kind === "stage" && profile?.id && stage?.id) {
     plan.payload = { ...plan.payload, profile_id: profile.id, stage: stage.id };
   }
@@ -679,7 +727,7 @@ async function planChange(db, user, device, { action, payload = {} }, now) {
   const rulesRow = plan.kind === "apply_profile" && profile ? await db.one(ALERT_SQL.rulesGet, [device.id]) : null;
   const rules = readRules(rulesRow && Number(rulesRow.user_id) === Number(device.owner_id) ? rulesRow.document : null);
   const tracked = rules.grow?.profile_id === profile?.id && rules.grow?.started_on ? growStage(profile, rules.grow.started_on, todayUtc(now)) : null;
-  const trackedDay = tracked && tracked.day >= 0 && tracked.stage?.id === plan.payload.stage ? tracked.day + 1 : null;
+  const trackedDay = !fresh && tracked && tracked.day >= 0 && tracked.stage?.id === plan.payload.stage ? tracked.day + 1 : null;
   const growDay =
     plan.kind === "apply_profile" && caps.grow_day
       ? trackedDay != null
@@ -689,7 +737,7 @@ async function planChange(db, user, device, { action, payload = {} }, now) {
           : firstGrowDayOfStage(profile, plan.payload.stage)
       : null;
   const translated = cloudKind ? planForCapabilities(plan, caps, { stage, requested: payload, current: knobs, growDay }) : null;
-  return { modeRow, profile, stage, current, caps, plan, translated, trustReported };
+  return { modeRow, profile, stage, current, caps, plan, translated, trustReported, fresh };
 }
 
 function previewResult(device, { plan, translated, profile, stage, modeRow, caps }, env) {
@@ -720,9 +768,15 @@ async function applyOne(db, env, user, device, { action, payload }, now) {
   if (device.status !== "active" && device.status !== "claimed") {
     return { device_id: device.id, status: "failed", error: "Chamber is not linked." };
   }
-  const planned = await planChange(db, user, device, { action, payload }, now);
+  if (action === "stop_grow") return stopGrow(db, user, device, payload, now);
+  const planned = await planChange(db, user, device, { action, payload }, now, env);
   const { modeRow, profile, stage, current, caps, plan, translated, trustReported } = planned;
   const base = { device_id: device.id, name: device.name };
+  if (plan.ok && IDLE_LOCKED_KINDS.has(plan.kind) && !(plan.kind === "coach_mode" && plan.payload.mode !== "autopilot")) {
+    // Stopped: a page or tab that still shows the old grow must not bring its targets back.
+    const rules = readRules((await db.one(ALERT_SQL.rulesGet, [device.id]))?.document);
+    if (rules.idle_since) return { ...base, status: "failed", blocked: "idle", error: IDLE_MESSAGE, preview: plan.preview };
+  }
   if (!plan.ok) return { ...base, status: "failed", error: plan.error, preview: null };
   if (plan.kind === "coach_mode") {
     if (!coachAutopilotFlagOn(env)) {
@@ -745,10 +799,16 @@ async function applyOne(db, env, user, device, { action, payload }, now) {
   if (coachBlocksChange(env, modeRow, plan)) {
     return { ...base, status: "failed", error: COACH_MANAGES_TARGETS, preview: plan.preview };
   }
+  if (plan.kind === "stage") {
+    // A page that still shows the previous grow must never replace a new grow on its way:
+    // that stage save would put the old recipe back on the chamber.
+    const start = pendingStart(await recentCommands(db, device.id, 30), { device, caps, now });
+    if (start) return { ...base, status: "failed", blocked: "start_pending", error: START_PENDING_MESSAGE, preview: plan.preview };
+  }
   if (plan.kind === "apply_profile") {
     // The chamber's reported grow day belongs to whatever it ran before, so only trust it
-    // for the same profile. A different profile starts its own clock.
-    await setActiveGrow(db, user, device, profile, plan.payload.stage, now, trustReported ? current : null);
+    // for the same profile. A different profile starts its own clock, and so does a new grow.
+    await setActiveGrow(db, user, device, profile, plan.payload.stage, now, trustReported ? current : null, { fresh: planned.fresh });
   }
   const requestId = requestIdFrom(payload);
   const recent = await recentCommands(db, device.id, 20);
@@ -778,6 +838,51 @@ async function applyOne(db, env, user, device, { action, payload }, now) {
     skipped: translated.skipped || [],
     message: translationMessage(plan, translated, profile, stage, caps),
     preview: { ...plan.preview, sends: translated.commands },
+  };
+}
+
+// While no grow is running only Start new grow (and turning Coach off) goes through.
+const IDLE_LOCKED_KINDS = new Set(["setpoints", "schedule", "stage", "coach_mode"]);
+
+/**
+ * Stop grow: archive the tracked grow, mark the chamber idle (Coach and alerts go quiet), and queue
+ * the chamber's idle settings as one change that replaces anything older on its way.
+ */
+async function stopGrow(db, user, device, payload = {}, now = Date.now()) {
+  const base = { device_id: device.id, name: device.name };
+  if (device.status !== "active") return { ...base, status: "failed", error: "Chamber is not linked." };
+  const samples = await loadRecentTelemetry(db, device.id, { now });
+  const latestDoc = latestDocFrom(samples);
+  const caps = deviceCapabilities(latestDoc, device.device_type || DEFAULT_DEVICE_TYPE);
+  const idle = idleTargets(device.device_type || DEFAULT_DEVICE_TYPE);
+  const { payload: sendable, skipped } = supportedSetpoints(idle, caps, idle, { current: chamberKnobs(latestDoc) });
+  if (!Object.keys(sendable).length) return { ...base, status: "failed", error: "This chamber can't be set to idle from here yet." };
+
+  const row = await db.one(ALERT_SQL.rulesGet, [device.id]);
+  const rules = readRules(row && Number(row.user_id) === Number(device.owner_id) ? row.document : null);
+  const modeRow = await getDeviceMode(db, device.id, user.id);
+  const endedId = rules.grow?.profile_id || modeRow.profile_id || null;
+  const past = rules.idle_since
+    ? rules.past_grows
+    : [{ profile_id: endedId, started_on: rules.grow?.started_on || null, ended_on: todayUtc(now) }, ...rules.past_grows].slice(0, 10);
+  const next = { ...rules, grow: { profile_id: null, started_on: null }, idle_since: rules.idle_since || isoSeconds(now), past_grows: past };
+  await db.run(ALERT_SQL.rulesPut, [device.id, user.id, JSON.stringify(next), isoSeconds(now)]);
+
+  const requestId = requestIdFrom(payload);
+  const body = { ...sendable, translated_from: "stop_grow" };
+  const dup = findDuplicate(await recentCommands(db, device.id, 20), { kind: "setpoints", payload: body, requestId, now });
+  const cmd = dup || (await insertCommand(db, device, "setpoints", body, { requestId }));
+  const state = commandState(cmd, { device, caps, now });
+  return {
+    ...base,
+    status: state.status === "failed" ? "failed" : state.status,
+    command_id: state.id ?? null,
+    command_ids: [state.id],
+    commands: [state],
+    deduped: Boolean(dup),
+    skipped,
+    message: STOP_PENDING_MESSAGE,
+    preview: { action: "stop_grow", sends: [{ kind: "setpoints", payload: body }] },
   };
 }
 
@@ -881,7 +986,7 @@ export async function handleFleet(method, path, url, request, env) {
     const body = await request.json().catch(() => ({}));
     const now = Date.now();
     if (deviceAction[2] === "preview") {
-      const planned = await planChange(db, user, device, { action: body.action, payload: body.payload || {} }, now);
+      const planned = await planChange(db, user, device, { action: body.action, payload: body.payload || {} }, now, env);
       return json({ scope: "device", results: [previewResult(device, planned, env)] });
     }
     const result = await applyOne(db, env, user, device, { action: body.action, payload: body.payload || {} }, now);
@@ -981,7 +1086,7 @@ export async function handleFleet(method, path, url, request, env) {
     const results = [];
     for (const device of devices) {
       if (path.endsWith("/preview")) {
-        const planned = await planChange(db, user, device, { action: body.action, payload: body.payload || {} }, now);
+        const planned = await planChange(db, user, device, { action: body.action, payload: body.payload || {} }, now, env);
         results.push(previewResult(device, planned, env));
       } else {
         results.push(await applyOne(db, env, user, device, { action: body.action, payload: body.payload || {} }, now));

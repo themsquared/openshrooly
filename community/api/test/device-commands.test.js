@@ -540,6 +540,9 @@ test("Lykyn fruiting apply converts 92 lux to percent and accepts a Colonization
   assert.equal(p.grow_phase, "Fruiting");
   assert.equal(p.white_intensity, 23, "92 lux is 23% of the Lykyn ring (estimated 400 lux at 100%)");
   assert.equal(p.light_hours, fruiting.light.duration_hours);
+  // A stage save waits until the chamber has taken the profile (see grow-start tests).
+  const first = (await rows(ctx))[0];
+  await ctx.db.run("UPDATE device_commands SET consumed_at=? WHERE id=? AND device_id=?", [new Date().toISOString(), first.id, "dev-1"]);
   const stage = await call(ctx, "POST", "/api/fleet/devices/dev-1/apply", {
     token,
     body: { action: "stage", payload: { grow_phase: "Colonization" } },

@@ -12,7 +12,7 @@ import {
   FIRMWARE_FALLBACK_LIGHT_HOURS,
   normalizeStoredStageLight,
 } from "./profile-schema.js";
-import { DEFAULT_DEVICE_TYPE, deviceAdapter, DEVICE_TYPES, normalizeDeviceType, samePhase, stageIdForPhase } from "./device-adapters.js";
+import { DEFAULT_DEVICE_TYPE, deviceAdapter, DEVICE_TYPES, normalizeDeviceType, phaseLabel, samePhase, stageIdForPhase } from "./device-adapters.js";
 
 export { DEVICE_TYPES, normalizeDeviceType };
 
@@ -653,7 +653,7 @@ export function setpointParts(payload = {}, caps = {}) {
       parts.push(`light ${bits.join(" ")}`.trim());
     }
   }
-  if (payload.grow_phase) parts.push(`phase ${payload.grow_phase}`);
+  if (payload.grow_phase) parts.push(`phase ${phaseLabel(payload.grow_phase)}`);
   if (payload.grow_day != null) parts.push(`grow day ${payload.grow_day}`);
   return parts;
 }

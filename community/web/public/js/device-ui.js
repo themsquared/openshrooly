@@ -2,7 +2,7 @@
 
 import { speciesArt } from "./species-art.js";
 import { escapeHtml, safeDisplay } from "./safe-markdown.js";
-import { DEFAULT_DEVICE_TYPE, deviceAdapter, deviceTypeLabel } from "./device-adapters.js";
+import { canonicalStage, DEFAULT_DEVICE_TYPE, deviceAdapter, deviceTypeLabel } from "./device-adapters.js";
 import { formatTemp, formatTempValue, tempDisplayField, tempUnit } from "./temp-unit.js";
 
 export { DEFAULT_DEVICE_TYPE, deviceTypeLabel };
@@ -396,6 +396,150 @@ export function stageOptionsHtml(stages = [], { selectedId = "", sameProfile = f
     .join("");
 }
 
+/** Plain words for a new grow that is on its way, just landed, or did not make it. "" when there is nothing to say. */
+export function startBannerHtml(device = {}, { nameFor = () => "" } = {}) {
+  const pending = device.pending_start;
+  if (pending) {
+    const name = pending.profile_name || nameFor(pending.profile_id) || "your new grow";
+    const stage = pending.phase || "the first stage";
+    const where =
+      pending.status === "delivered"
+        ? "The chamber has it and is confirming."
+        : "Waiting for the chamber to pick it up, usually within 15 minutes.";
+    return `<div class="start-banner is-pending" role="status" data-start-state="pending">
+      <span class="start-dot" aria-hidden="true"></span>
+      <p><strong>Starting ${escapeHtml(name)}</strong> · ${escapeHtml(stage)}${pending.grow_day != null ? `, day ${escapeHtml(String(pending.grow_day))}` : ""}<br>
+      <span class="muted">${escapeHtml(where)} You can close this page.</span></p>
+    </div>`;
+  }
+  const last = device.last_start;
+  if (!last) return "";
+  const name = nameFor(last.profile_id) || device.profile?.name || "Your new grow";
+  if (last.status === "applied") {
+    return `<div class="start-banner is-applied" role="status" data-start-state="applied">
+      <span class="start-dot" aria-hidden="true"></span>
+      <p><strong>${escapeHtml(name)} is running.</strong> The chamber confirmed the new grow.</p>
+    </div>`;
+  }
+  if (last.status === "failed" || last.status === "expired") {
+    return `<div class="start-banner is-failed" role="alert" data-start-state="failed">
+      <span class="start-dot" aria-hidden="true"></span>
+      <p><strong>The new grow did not reach the chamber.</strong> Check that it is on and online, then tap Start new grow again.</p>
+    </div>`;
+  }
+  return "";
+}
+
+/** The "no grow" card: stopping (waiting for the chamber) or idle. */
+export function idleBannerHtml(idle) {
+  if (!idle) return "";
+  if (idle.status === "stopping") {
+    return `<div class="start-banner is-pending" role="status" data-idle-state="stopping">
+      <span class="start-dot" aria-hidden="true"></span>
+      <p><strong>Stopping the grow.</strong><br><span class="muted">Lights, mist and heat go to idle at the chamber's next check-in, usually within 15 minutes.</span></p>
+    </div>`;
+  }
+  return `<div class="start-banner is-idle" role="status" data-idle-state="idle">
+    <span class="start-dot" aria-hidden="true"></span>
+    <p><strong>No grow running.</strong><br><span class="muted">Lights are off and Coach and alerts are paused. Start a new grow when you're ready.</span></p>
+  </div>`;
+}
+
+/** The plain question before Stop grow. */
+export const STOP_CONFIRM = "Stop this grow?\n\nLights, mist and heat go to idle, and Coach and alerts pause. You can start a new grow any time.";
+
+const FAVORITES_KEY = "sl.favoriteProfiles";
+
+export function readFavorites(storage = globalThis.localStorage) {
+  try {
+    const list = JSON.parse(storage?.getItem(FAVORITES_KEY) || "[]");
+    return Array.isArray(list) ? list.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleFavorite(id, storage = globalThis.localStorage) {
+  const list = readFavorites(storage);
+  const next = list.includes(id) ? list.filter((x) => x !== id) : [id, ...list].slice(0, 30);
+  try {
+    storage?.setItem(FAVORITES_KEY, JSON.stringify(next));
+  } catch {
+    // Private mode: favorites just don't stick.
+  }
+  return next;
+}
+
+function isOffMenuProfile(p) {
+  return p?.pack === "psilocybin" || p?.pack === "off-menu" || Boolean(p?.restricted) || (p?.tags || []).includes("psilocybin");
+}
+
+/**
+ * Rows for the Start new grow picker. With no search: Recent (this chamber), then Favorites,
+ * then every variety A to Z (off-menu last, in its own group). With a search: one list of matches.
+ */
+export function growPickerGroups(profiles = [], { query = "", recentIds = [], favoriteIds = [] } = {}) {
+  const byId = new Map((profiles || []).filter((p) => p?.id).map((p) => [p.id, p]));
+  const q = String(query || "").trim().toLowerCase();
+  const byName = (a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id));
+  if (q) {
+    const hits = [...byId.values()].filter((p) => `${p.name || ""} ${p.species || ""} ${p.strain || ""} ${p.id}`.toLowerCase().includes(q)).sort(byName);
+    return [{ title: hits.length ? "Matches" : "", items: hits }];
+  }
+  const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
+  const groups = [];
+  const recent = pick(recentIds);
+  const fav = pick(favoriteIds);
+  if (recent.length) groups.push({ title: "Recent", items: recent });
+  if (fav.length) groups.push({ title: "Favorites", items: fav });
+  const all = [...byId.values()].sort(byName);
+  groups.push({ title: "All varieties", items: all.filter((p) => !isOffMenuProfile(p)) });
+  const off = all.filter(isOffMenuProfile);
+  if (off.length) groups.push({ title: "Off-menu", items: off });
+  return groups;
+}
+
+export function growPickerListHtml(profiles = [], opts = {}) {
+  const favs = new Set(opts.favoriteIds || []);
+  const groups = growPickerGroups(profiles, opts).filter((g) => g.items.length || g.title === "");
+  const body = groups
+    .map((g) => {
+      if (!g.items.length) return `<p class="muted picker-empty">No variety matches that. Try another word.</p>`;
+      const rows = g.items
+        .map((p) => {
+          const fav = favs.has(p.id);
+          const sub = [p.species, p.strain && p.strain !== p.name ? p.strain : ""].filter(Boolean).join(" · ");
+          return `<li class="picker-row">
+            <button type="button" class="picker-pick" data-start-profile="${escapeHtml(p.id)}">
+              <span class="picker-name">${escapeHtml(p.name || p.id)}</span>
+              ${sub ? `<span class="picker-sub muted">${escapeHtml(sub)}</span>` : ""}
+            </button>
+            <button type="button" class="picker-fav${fav ? " is-on" : ""}" data-fav="${escapeHtml(p.id)}" aria-pressed="${fav}" aria-label="${fav ? "Remove from" : "Add to"} favorites">${fav ? "★" : "☆"}</button>
+          </li>`;
+        })
+        .join("");
+      return `${g.title ? `<h3 class="picker-group">${escapeHtml(g.title)}</h3>` : ""}<ul class="picker-list">${rows}</ul>`;
+    })
+    .join("");
+  return body;
+}
+
+/** The picker shell. The list inside is filled by growPickerListHtml. */
+export function growPickerHtml(device = {}) {
+  const running = device.profile?.name;
+  return `<dialog id="grow-picker" class="grow-picker" aria-labelledby="grow-picker-title">
+    <div class="picker-head">
+      <h2 id="grow-picker-title">Start new grow</h2>
+      <button type="button" class="picker-close" data-picker-close aria-label="Close">✕</button>
+    </div>
+    <p class="muted picker-note">Tap what you're growing. It starts at ${escapeHtml(device.grow?.stages?.[0]?.name || "the first stage")}, day 1${
+      running ? `, and replaces ${escapeHtml(running)}` : ""
+    }.</p>
+    <input type="search" class="picker-search" data-picker-search placeholder="Search varieties" autocomplete="off" enterkeyhint="search" aria-label="Search varieties">
+    <div class="picker-body" data-picker-body></div>
+  </dialog>`;
+}
+
 export function newRequestId() {
   const c = globalThis.crypto;
   if (c?.randomUUID) return c.randomUUID();
@@ -446,7 +590,7 @@ export function autopilotSummary(next = {}, device = {}) {
   if (next.light_hours != null) {
     parts.push(Number(next.light_hours) > 0 ? `light ${next.light_hours} h at ${deviceAdapter(device).white.describe(next.white_intensity ?? 0)}` : "light off");
   }
-  if (next.grow_phase) parts.push(`phase ${next.grow_phase}`);
+  if (next.grow_phase) parts.push(`phase ${canonicalStage(next.grow_phase) || next.grow_phase}`);
   const last = parts.pop();
   return `Set ${parts.length ? `${parts.join(", ")} and ${last}` : last}`;
 }
@@ -501,7 +645,9 @@ function knob(name, label, value, actual, { off = "", autosave = "", tone = "", 
 export function renderControls(device, { profiles = [], canWrite = false, showCoach = false } = {}) {
   const disabled = canWrite ? "" : " disabled";
   const locked = coachManagingTargets(device);
-  const targetOff = canWrite && !locked ? "" : " disabled";
+  // Stopped: nothing to tune until the next grow starts.
+  const idle = device.idle || null;
+  const targetOff = canWrite && !locked && !idle ? "" : " disabled";
   const controls = device.controls || {};
   const supported = (key) => controls[key]?.supported !== false;
   const reported = (key) => controls[key]?.supported === true;
@@ -516,19 +662,6 @@ export function renderControls(device, { profiles = [], canWrite = false, showCo
   const hasGrow = Boolean(device.profile?.id);
   const reading = device.reading || {};
 
-  const profileOptions =
-    `<option value="">Select a mushroom</option>` +
-    profiles
-      .map((p) => {
-        const selected = p.id === device.profile?.id ? " selected" : "";
-        const stages = JSON.stringify((p.stage_list || []).map((st) => ({ id: st.id, name: st.name || st.id })));
-        return `<option value="${escapeHtml(p.id)}" data-stages="${escapeHtml(stages)}"${selected}>${escapeHtml(p.name)}</option>`;
-      })
-      .join("");
-  const stageOptions = hasGrow
-    ? stageOptionsHtml(device.grow?.stages || [], { selectedId: device.stage?.id, sameProfile: true })
-    : "";
-
   const notice = canWrite
     ? ""
     : device.online
@@ -539,7 +672,7 @@ export function renderControls(device, { profiles = [], canWrite = false, showCo
 
   const coachOn = device.coach?.mode === "autopilot";
   const coach =
-    showCoach && !device.off_menu
+    showCoach && !idle && (!device.off_menu || device.coach)
       ? `<label class="coach-switch">
           <span>Coach</span>
           <input type="checkbox" name="coach_on" data-autosave="coach_mode" ${coachOn ? "checked" : ""}${disabled}>
@@ -547,11 +680,14 @@ export function renderControls(device, { profiles = [], canWrite = false, showCo
         </label>`
       : "";
 
+  // A new grow on its way: stage and day stay locked so a save can't put the old grow back.
+  const startPending = Boolean(device.pending_start);
+  const stageOff = startPending || idle ? " disabled" : "";
   const phaseNow = chamber.grow_phase || "";
   const stageNow = adapter.currentStage(phaseNow);
   const extraPhase = phaseNow && !stageNow ? `<option value="${escapeHtml(phaseNow)}" selected>${escapeHtml(phaseNow)}</option>` : "";
   const stageList = adapter.stages
-    .map(({ name, available }) => `<option value="${name}"${name === stageNow ? " selected" : ""}${available ? "" : " disabled"}>${name}</option>`)
+    .map(({ name, available }) => `<option value="${name}"${name === stageNow ? " selected" : ""}${available ? "" : " disabled"}>${canonicalStage(name) || name}</option>`)
     .join("");
 
   const unit = tempUnit();
@@ -581,14 +717,14 @@ export function renderControls(device, { profiles = [], canWrite = false, showCo
   </header>
   ${live}
   <section id="grow" class="sheet-grow">
-    <label class="sheet-pick">
-      <select name="profile_id"${profileOff}>${profileOptions}</select>
-    </label>
-    <select name="stage" class="hidden" aria-hidden="true" tabindex="-1"${profileOff}>${stageOptions || `<option value="">Start from the beginning</option>`}</select>
-    ${growStatus}
-    <button type="submit" class="grow-btn${hasGrow ? " hidden" : ""}" data-action="profile" data-grow-btn${profileOff}>Grow</button>
+    ${idle ? idleBannerHtml(idle) : startBannerHtml(device, { nameFor: (id) => profiles.find((p) => p.id === id)?.name || "" })}
+    ${idle ? "" : growStatus}
+    <input type="hidden" name="profile_id" value="${escapeHtml(device.profile?.id || "")}">
+    <button type="button" class="grow-btn start-grow-btn" data-start-grow${profileOff}>Start new grow</button>
+    ${hasGrow && !idle && canWrite && supported("profile") ? `<button type="button" class="stop-grow-btn" data-stop-grow>Stop grow</button>` : ""}
     ${controlMsg("profile")}
   </section>
+  ${canWrite && supported("profile") ? growPickerHtml(device) : ""}
   <div id="device-chart-slot"></div>`;
 
   const sliders = `<section class="sheet-sliders" aria-label="Climate">
@@ -614,13 +750,15 @@ export function renderControls(device, { profiles = [], canWrite = false, showCo
   const advanced = `<details class="sheet-advanced">
     <summary>Advanced</summary>
     <div class="advanced-body">
+      ${startPending ? `<p class="muted control-note" data-stage-locked>Stage and day unlock once the chamber picks up your new grow.</p>` : ""}
+      ${idle ? `<p class="muted control-note" data-stage-locked>No grow is running. Start a new grow to set a stage.</p>` : ""}
       <label>Stage
-        <select name="grow_phase" data-autosave="stage"${profileOff}>${extraPhase}${stageList}</select>
+        <select name="grow_phase" data-autosave="stage"${profileOff || stageOff}>${extraPhase}${stageList}</select>
       </label>
       ${
         reported("stage") && controls.stage?.day !== false
           ? `<label>Grow day
-              ${fieldInput("grow_day", chamber.grow_day, { off: targetOff, autosave: "grow_day" })}
+              ${fieldInput("grow_day", chamber.grow_day, { off: targetOff || stageOff, autosave: "grow_day" })}
             </label>`
           : ""
       }

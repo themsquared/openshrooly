@@ -2,6 +2,7 @@
 
 import { laterIso, nowIso } from "./crypto.js";
 import { isPsilocybin, normalizeStoredProfileLight } from "./profile.js";
+import { showPsilocybin } from "./review.js";
 import { coachAccess } from "./coach-access.js";
 import { chamberKnobs, deviceCapabilities, KNOBS, knobSupported, readingMatchesTargets, supportedSetpoints } from "./device-capabilities.js";
 import { deviceAdapter, stageIdForPhase } from "./device-adapters.js";
@@ -697,9 +698,15 @@ export async function previewAutopilotSuggestion(db, { device, user, profile, sa
   };
 }
 
-export async function resolveAllowedProfile(db, profileId) {
+/**
+ * The profile Coach may steer. Culinary only, unless `offMenu` is set: Autopilot then steers
+ * off-menu varieties too, from their own profile stages, the same way it steers culinary ones.
+ * Callers pass `offMenu` only where the grower can already see off-menu varieties
+ * (showPsilocybin). Coach chat and photo checks never pass it.
+ */
+export async function resolveAllowedProfile(db, profileId, { offMenu = false } = {}) {
   if (!profileId) return { error: "Pick a published culinary profile first.", status: 400 };
-  if (refuseRestrictedPack({ pack: profileId, tags: [] })) {
+  if (!offMenu && refuseRestrictedPack({ pack: profileId, tags: [] })) {
     return { error: "Coach can't adjust off-menu varieties.", status: 400 };
   }
   const row = await db.one("SELECT * FROM profiles WHERE id=?", [profileId]);
@@ -716,7 +723,7 @@ export async function resolveAllowedProfile(db, profileId) {
   }
   if (!doc) return { error: "Pick a published culinary profile first.", status: 400 };
   const profile = normalizeStoredProfileLight({ ...doc, id: doc.id || row.id });
-  if (isPsilocybin(profile) || refuseRestrictedPack(profile)) {
+  if (!offMenu && (isPsilocybin(profile) || refuseRestrictedPack(profile))) {
     return { error: "Coach can't adjust off-menu varieties.", status: 400 };
   }
   return { profile };
@@ -733,11 +740,11 @@ export async function setDeviceAutopilotMode(db, env, user, { deviceId, mode, pr
   const nextMode = mode === "autopilot" ? "autopilot" : "advisor";
   const state = await getDeviceMode(db, deviceId, user.id);
   if (nextMode === "autopilot") {
-    const resolved = await resolveAllowedProfile(db, profileId || state.profile_id);
+    const resolved = await resolveAllowedProfile(db, profileId || state.profile_id, { offMenu: showPsilocybin(env) });
     if (resolved.error) return resolved;
     state.profile_id = resolved.profile.id;
   } else if (profileId) {
-    const resolved = await resolveAllowedProfile(db, profileId);
+    const resolved = await resolveAllowedProfile(db, profileId, { offMenu: showPsilocybin(env) });
     if (!resolved.error) state.profile_id = resolved.profile.id;
   }
   if (nextMode === "autopilot") {
@@ -1163,7 +1170,8 @@ export async function runJevDecider(db, env, ctx) {
     stageId: pick.stageId,
     phase: pick.phase || null,
     growDay: pick.grow_day ?? current.grow_day ?? null,
-    profileName: profile.name || profile.id,
+    // Off-menu names never go to the model; the stage targets are all it needs.
+    profileName: isPsilocybin(profile) || refuseRestrictedPack(profile) ? "off-menu variety" : profile.name || profile.id,
     targets: {
       temperature_c: [stage.temperature_target_min ?? null, stage.temperature_target_max ?? null],
       humidity_percent: [stage.humidity_target_min ?? null, stage.humidity_target_max ?? null],
@@ -1241,6 +1249,9 @@ export async function runAutopilotForDevice(db, env, { device, user, now = Date.
   await reconcileAutopilotCommands(db, { device, user, now, reading: currentEarly });
   const state = await getDeviceMode(db, device.id, user.id);
   if (state.mode !== "autopilot") return { skipped: "advisor" };
+  // Stop grow: no grow to steer. Coach keeps its setting and picks up again at the next start.
+  const rulesRow = await db.one(ALERT_SQL.rulesGet, [device.id]);
+  if (readRules(rulesRow?.document).idle_since) return { skipped: "idle", reason: "No grow is running." };
 
   const pauseUntil = state.pause_until ? Date.parse(state.pause_until) : NaN;
   if (Number(state.paused) && Number.isFinite(pauseUntil) && pauseUntil > now) {
@@ -1292,7 +1303,7 @@ export async function runAutopilotForDevice(db, env, { device, user, now = Date.
     return { skipped: "pending_grower", reason: "Waiting for the chamber to take the change you just made." };
   }
 
-  const resolved = await resolveAllowedProfile(db, state.profile_id);
+  const resolved = await resolveAllowedProfile(db, state.profile_id, { offMenu: showPsilocybin(env) });
   if (resolved.error || !resolved.profile) {
     const reason = "The selected profile is missing or not allowed.";
     await pauseAutopilot(db, state, user, reason, current);
@@ -1484,7 +1495,7 @@ export async function undoAutopilotAction(db, env, user, actionId) {
   const oldValue = parseJson(row.old_value);
   if (!oldValue) return { error: "Nothing to restore.", status: 400 };
   const state = await getDeviceMode(db, row.device_id, user.id);
-  const resolved = await resolveAllowedProfile(db, state.profile_id);
+  const resolved = await resolveAllowedProfile(db, state.profile_id, { offMenu: showPsilocybin(env) });
   const doc = latestDoc(await loadRecentTelemetry(db, row.device_id));
   const caps = deviceCapabilities(doc, device.device_type || "shrooly_chamber");
   const knobs = chamberKnobs(doc);

@@ -230,8 +230,8 @@ test("kill switch returns 404 for GET, mode, run, and undo", async () => {
   assert.equal(undo.status, 404);
 });
 
-test("Off-menu profiles cannot enable Autopilot", async () => {
-  const ctx = env();
+test("Off-menu Autopilot follows off-menu visibility: refused when off-menu is hidden", async () => {
+  const ctx = env({ SHOW_PSILOCYBIN: "0" });
   const { token, user } = await register(ctx, "psi@example.com");
   await subscribe(ctx, token);
   await addDevice(ctx, user.id, "dev-psi");
@@ -252,6 +252,29 @@ test("Off-menu profiles cannot enable Autopilot", async () => {
   });
   assert.equal(refused.status, 400);
   assert.match(refused.data.error, /off-menu/i);
+});
+
+test("Off-menu Autopilot can be turned on when off-menu is visible", async () => {
+  const ctx = env({ SHOW_PSILOCYBIN: "1" });
+  const { token, user } = await register(ctx, "psi-on@example.com");
+  await subscribe(ctx, token);
+  await addDevice(ctx, user.id, "dev-psi-on");
+  await ctx.db.run(
+    "INSERT INTO profiles (id, document, author_id, published, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+    [
+      "psi-cube",
+      JSON.stringify({ id: "psi-cube", pack: "psilocybin", restricted: true, tags: ["psilocybin"], stages: [{ id: "colonization", temperature_c: 25, humidity_percent: 92 }] }),
+      user.id,
+      1,
+      nowIso(),
+      nowIso(),
+    ]
+  );
+  const on = await call(ctx, "POST", "/api/coach/autopilot/mode", {
+    token,
+    body: { device_id: "dev-psi-on", mode: "autopilot", profile_id: "psi-cube" },
+  });
+  assert.equal(on.status, 200, JSON.stringify(on.data));
 });
 
 test("Autopilot applies a stepped setpoint, logs it, and Undo restores the old value", async () => {
