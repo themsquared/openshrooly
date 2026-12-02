@@ -6,12 +6,12 @@
   mode: queued
   then:
   - lambda: |-
-      // Check if temperature control is enabled
-      if (!id(temperature_control_enabled).state) {
+      // Check if temperature control is enabled (and a grow is running)
+      if (!id(temperature_control_enabled).state || id(grow_idle)) {
         // Temperature control is disabled, turn off heat request
         if (id(heat_requested).state) {
           id(heat_requested).publish_state(false);
-          ESP_LOGI("temp_control", "Temperature control disabled - heat request OFF");
+          ESP_LOGI("temp_control", "Temperature control disabled or no grow - heat request OFF");
         }
         return;
       }

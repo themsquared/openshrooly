@@ -1,5 +1,12 @@
 
 globals:
+  # Stop grow. True only after someone picks Idle (screen, cloud or API), so a fresh install that
+  # boots on the default Idle keeps running its climate as before. Picking any other phase clears it.
+  - id: grow_idle
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+
   - id: menu_selection
     type: int
     restore_value: no
