@@ -1149,6 +1149,7 @@ for (const kind of ["shrooly", "lykyn"]) {
 
     const stop = await call(ctx, "POST", `/api/fleet/devices/${c.id}/apply`, { token, body: { action: "stop_grow", payload: { request_id: "stop-1" } } });
     assert.equal(stop.data.results[0].status, "queued", JSON.stringify(stop.data));
+    assert.equal(stop.data.results[0].climate_off, false, "older firmware gets the idle setpoints");
 
     // The page shows "no grow" and the idle settings at once.
     const d = await deviceView(c);
@@ -1201,6 +1202,59 @@ for (const kind of ["shrooly", "lykyn"]) {
     assert.notEqual((await coachPass(c)).skipped, "idle");
   });
 }
+
+// Climate-off firmware (grow.idle): Stop grow sends only the Idle phase; the chamber turns mist,
+// heat, fans and lights off itself and keeps its knobs for the next grow.
+for (const kind of ["shrooly_idle", "lykyn_idle"]) {
+  test(`${kind}: Stop grow on climate-off firmware sends Idle, the chamber turns off, Start new grow turns it back on`, async () => {
+    const { [kind]: c } = await world([kind]);
+    await growStage(c, "fruiting");
+    await cycle(c);
+    const knobsBefore = { ...c.knobs };
+    assert.ok(knobsBefore.light_hours > 0, "fruiting has lights on");
+
+    const stop = await apply(c, "stop_grow", { request_id: "stop-off" });
+    const res = result(stop);
+    assert.equal(res.status, "queued", JSON.stringify(stop.data));
+    assert.equal(res.climate_off, true);
+    assert.deepEqual(res.preview.sends[0].payload, { grow_phase: "Idle", translated_from: "stop_grow" });
+
+    await cycle(c);
+    assert.equal(c.appliedLog.at(-1).status, "applied", JSON.stringify(c.appliedLog.at(-1)));
+    assert.equal(c.knobs.grow_phase, "Idle");
+    assert.equal(c.climateOff, true, "mist, heat, fans and lights off");
+    assert.deepEqual({ ...c.knobs, grow_phase: knobsBefore.grow_phase }, knobsBefore, "knobs kept for the next grow");
+
+    const view = await deviceView(c);
+    assert.equal(view.idle?.status, "idle");
+    assert.equal(view.idle?.climate_off, true);
+    assert.match(view.idle.message, /Mist, heat, fans and lights are off/);
+
+    const start = await apply(c, "profile", { profile_id: profile.id, new_grow: true });
+    assert.equal(result(start).status, "queued", JSON.stringify(start.data));
+    await cycle(c);
+    assert.equal(CANON[c.knobs.grow_phase], "colonization");
+    assert.equal(c.climateOff, false, "a new grow turns the climate back on");
+    assertRecipe(c, "colonization");
+    assert.equal((await deviceView(c)).idle, null);
+  });
+}
+
+test("climate-off Shrooly already sitting on Idle also gets the idle setpoints", async () => {
+  // A fresh chamber boots on Idle with its climate running; the Idle phase alone would be no change.
+  const { shrooly_idle: c } = await world(["shrooly_idle"]);
+  await cycle(c);
+  assert.equal(c.knobs.grow_phase, "Idle");
+  const res = result(await apply(c, "stop_grow", {}));
+  assert.equal(res.status, "queued", JSON.stringify(res));
+  const sent = res.preview.sends[0].payload;
+  assert.equal(sent.grow_phase, "Idle");
+  assert.equal(sent.light_hours, 0);
+  assert.ok(sent.temperature_c != null && sent.humidity_percent != null, JSON.stringify(sent));
+  await cycle(c);
+  assert.equal(c.appliedLog.at(-1).status, "applied", JSON.stringify(c.appliedLog.at(-1)));
+  assert.equal(c.knobs.light_hours, 0);
+});
 
 test("alerts stay quiet for an idle chamber and still fire for one that is growing", async () => {
   const { shrooly, lykyn } = await world(["shrooly", "lykyn"]);

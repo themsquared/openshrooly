@@ -24,13 +24,13 @@ import {
   rememberDeviceProfile,
   setDeviceAutopilotMode,
 } from "./coach-autopilot.js";
-import { acceptedPhase, CANONICAL_STAGES, DEFAULT_DEVICE_TYPE, deviceAdapter, deviceTypeLabel, idleTargets, stageIdForPhase } from "./device-adapters.js";
+import { acceptedPhase, CANONICAL_STAGES, DEFAULT_DEVICE_TYPE, deviceAdapter, deviceTypeLabel, stageIdForPhase, stopGrowTargets } from "./device-adapters.js";
 import { fleetUiEnabled } from "./providers.js";
 import { isoSeconds, SQL as ALERT_SQL } from "./alerts/store.js";
 import { growStage, readRules } from "./alerts/rules.js";
 import { trackableProfile } from "./alerts/profiles.js";
 import { showPsilocybin } from "./review.js";
-import { IDLE_MESSAGE, knobsWithStart, latestStart, pendingStart, pendingStop, readingWithStart, recentStartProfiles, START_PENDING_MESSAGE, STOP_PENDING_MESSAGE } from "./grow-start.js";
+import { IDLE_CLIMATE_OFF_MESSAGE, IDLE_MESSAGE, knobsWithStart, latestStart, pendingStart, pendingStop, readingWithStart, recentStartProfiles, START_PENDING_MESSAGE, STOP_PENDING_MESSAGE } from "./grow-start.js";
 import {
   COMMAND_TTL_MS,
   commandIntent,
@@ -453,7 +453,18 @@ export async function enrichDevice(db, env, user, device, { now = Date.now(), co
       : null,
     recent_profiles: recentStartProfiles(commandRows),
     // No grow running (Stop grow). `status` is "stopping" until the chamber has taken the idle settings.
-    idle: tracked.idle_since ? { since: tracked.idle_since, status: stop ? "stopping" : "idle", message: stop ? STOP_PENDING_MESSAGE : IDLE_MESSAGE } : null,
+    // climate_off: the chamber reports grow.idle and shows Idle, so its own firmware has everything off.
+    idle: tracked.idle_since
+      ? (() => {
+          const climateOff = Boolean(caps.grow_idle && String(latestDoc?.grow_phase || "").toLowerCase() === "idle");
+          return {
+            since: tracked.idle_since,
+            status: stop ? "stopping" : "idle",
+            climate_off: climateOff,
+            message: stop ? STOP_PENDING_MESSAGE : climateOff ? IDLE_CLIMATE_OFF_MESSAGE : IDLE_MESSAGE,
+          };
+        })()
+      : null,
     last_start: latestStart(commandRows, { device, caps, now }),
     cert_expires_at: activeCert?.not_after || null,
     // When the chamber picked up its link (its first certificate). Until its first check-in the page counts from here.
@@ -854,7 +865,7 @@ async function stopGrow(db, user, device, payload = {}, now = Date.now()) {
   const samples = await loadRecentTelemetry(db, device.id, { now });
   const latestDoc = latestDocFrom(samples);
   const caps = deviceCapabilities(latestDoc, device.device_type || DEFAULT_DEVICE_TYPE);
-  const idle = idleTargets(device.device_type || DEFAULT_DEVICE_TYPE);
+  const { targets: idle, climateOff } = stopGrowTargets(device.device_type || DEFAULT_DEVICE_TYPE, caps, latestDoc?.grow_phase);
   const { payload: sendable, skipped } = supportedSetpoints(idle, caps, idle, { current: chamberKnobs(latestDoc) });
   if (!Object.keys(sendable).length) return { ...base, status: "failed", error: "This chamber can't be set to idle from here yet." };
 
@@ -881,6 +892,7 @@ async function stopGrow(db, user, device, payload = {}, now = Date.now()) {
     commands: [state],
     deduped: Boolean(dup),
     skipped,
+    climate_off: climateOff,
     message: STOP_PENDING_MESSAGE,
     preview: { action: "stop_grow", sends: [{ kind: "setpoints", payload: body }] },
   };

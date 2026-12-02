@@ -10,6 +10,8 @@ import { canonicalStage } from "./device-adapters.js";
 export const STOP_PENDING_MESSAGE =
   "This grow is stopping. The chamber goes idle at its next check-in, usually within 15 minutes.";
 export const IDLE_MESSAGE = "No grow is running. Tap Start new grow to start one.";
+/** Idle on firmware with grow.idle: the chamber itself has mist, heat, fans and lights off. */
+export const IDLE_CLIMATE_OFF_MESSAGE = "No grow is running. Mist, heat, fans and lights are off. Tap Start new grow to start one.";
 
 export const START_PENDING_MESSAGE =
   "Your new grow is still on its way to the chamber. Stage and day unlock once the chamber picks it up, usually within 15 minutes.";
