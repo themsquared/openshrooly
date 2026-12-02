@@ -57,6 +57,10 @@ const TYPES = {
     nativeName: { Colonization: "Colonizing" },
     whiteScale: "lux",
     knobRanges: {},
+    // Idle with today's firmware: the heater only heats, so its floor keeps it off. The humidifier
+    // still holds the 60% floor (the firmware has no humidifier-off from the cloud yet). Idle is
+    // the chamber's own "no grow" phase, shown on its screen.
+    idle: { temperature_c: 10, humidity_percent: 60, grow_phase: "Idle" },
   },
   lykyn_chamber: {
     label: "Lykyn Chamber",
@@ -65,6 +69,9 @@ const TYPES = {
     phases: ["Fruiting", "Pinning", "Colonization", "Custom"],
     nativeName: {},
     whiteScale: "percent",
+    // Idle with today's firmware: no heater; RH or temperature above target boosts the exchange fans.
+    // Temperature at the ceiling never boosts. Mist target at the floor keeps the mister off.
+    idle: { temperature_c: 32, humidity_percent: 30 },
     // White is 0-100%. Fan is 0-100% PWM; any stall floor lives in firmware.
     knobRanges: { air_exchange_speed: [0, 100, 1], white_intensity: [0, 100, 0.1] },
   },
@@ -98,6 +105,12 @@ export function canonicalStage(name) {
   if (!name) return null;
   const raw = String(name);
   return STAGE_ALIASES[raw.toLowerCase()] || null;
+}
+
+/** The one stage name people see for any phase string ("Colonizing" reads as "Colonization"). Unknown names pass through. */
+export function phaseLabel(name) {
+  if (!name) return "";
+  return canonicalStage(name) || String(name);
 }
 
 /**
@@ -181,5 +194,28 @@ export function deviceAdapter(source = {}) {
       /** Plain words for a knob value. Always percent of that chamber's maximum, to one decimal. */
       describe: (raw) => `white ${formatPercent(percent ? raw : whiteLuxToPercentFor(raw, cal))}%`,
     },
+  };
+}
+
+/**
+ * What a chamber is set to when its grow is stopped: lights off, fan at its least, heat and mist
+ * at the settings that keep them off on that chamber. Values outside a chamber's ranges are
+ * clamped later by supportedSetpoints, so 0 means "the least it takes".
+ */
+export function idleTargets(type) {
+  const t = TYPES[normalizeDeviceType(type) || DEFAULT_DEVICE_TYPE] || {};
+  const idle = t.idle || { temperature_c: 10, humidity_percent: 0 };
+  return {
+    temperature_c: idle.temperature_c,
+    humidity_percent: idle.humidity_percent,
+    air_exchange_speed: 0,
+    air_exchange_period_min: 100000,
+    air_exchange_run_sec: 0,
+    light_hours: 0,
+    white_intensity: 0,
+    color_r: 0,
+    color_g: 0,
+    color_b: 0,
+    ...(idle.grow_phase ? { grow_phase: idle.grow_phase } : {}),
   };
 }

@@ -120,8 +120,26 @@ export function updatePrefs(current, body) {
   return out;
 }
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Ended grows, newest first, at most 10: { profile_id, started_on, ended_on }. */
+function readPastGrows(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((g) => g && typeof g === "object")
+    .slice(0, 10)
+    .map((g) => ({
+      profile_id: g.profile_id ? String(g.profile_id).slice(0, 80) : null,
+      started_on: DATE_RE.test(String(g.started_on || "")) ? g.started_on : null,
+      ended_on: DATE_RE.test(String(g.ended_on || "")) ? g.ended_on : null,
+    }));
+}
+
 export function readRules(doc) {
   const out = clone(DEFAULT_RULES);
+  // Stop grow: when set, no grow is running. Coach and alerts stay quiet until the next start.
+  out.idle_since = null;
+  out.past_grows = [];
   let data = doc;
   if (typeof doc === "string") {
     try {
@@ -143,6 +161,8 @@ export function readRules(doc) {
     out.grow.profile_id = data.grow.profile_id ? String(data.grow.profile_id) : null;
     out.grow.started_on = /^\d{4}-\d{2}-\d{2}$/.test(String(data.grow.started_on || "")) ? data.grow.started_on : null;
   }
+  if (typeof data.idle_since === "string" && !Number.isNaN(Date.parse(data.idle_since))) out.idle_since = data.idle_since;
+  out.past_grows = readPastGrows(data.past_grows);
   return out;
 }
 

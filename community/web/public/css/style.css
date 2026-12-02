@@ -1558,6 +1558,72 @@ body[data-page="device"] #device-body { display: none !important; }
 }
 .grow-btn:disabled { opacity: 0.4; }
 .grow-btn:focus-visible { outline: 2px solid var(--sl-spore); outline-offset: 3px; }
+.stop-grow-btn {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--sl-line);
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sl-ink-dim);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.stop-grow-btn:focus-visible { outline: 2px solid var(--sl-spore); outline-offset: 3px; }
+.start-banner.is-idle .start-dot { background: var(--sl-ink-dim); }
+
+/* Start new grow: status banner and the variety picker sheet. */
+.start-banner {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.95rem;
+  border-radius: 14px;
+  border: 1px solid var(--sl-line);
+  background: var(--sl-bg-elev);
+}
+.start-banner p { margin: 0; line-height: 1.4; }
+.start-dot { flex: none; width: 10px; height: 10px; margin-top: 0.4rem; border-radius: 50%; background: var(--sl-ink-dim); }
+.start-banner.is-pending .start-dot { background: #e8b84a; animation: start-pulse 1.4s ease-in-out infinite; }
+.start-banner.is-applied .start-dot { background: var(--sl-spore); }
+.start-banner.is-failed .start-dot { background: #e5675a; }
+@keyframes start-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .start-banner.is-pending .start-dot { animation: none; } }
+.grow-picker {
+  width: min(100vw, 560px);
+  max-height: 88vh;
+  margin: auto auto 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  border: 1px solid var(--sl-line);
+  border-radius: 20px 20px 0 0;
+  background: var(--sl-bg-elev);
+  color: var(--sl-ink);
+  overflow: auto;
+}
+@media (min-width: 700px) { .grow-picker { margin: auto; border-radius: 20px; } }
+.grow-picker::backdrop { background: rgba(0, 0, 0, 0.55); }
+.picker-head { display: flex; align-items: center; justify-content: space-between; }
+.picker-head h2 { margin: 0; font-size: 1.25rem; }
+.picker-close, .picker-fav {
+  min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--sl-ink); font-size: 1.3rem;
+}
+.picker-fav.is-on { color: #e8b84a; }
+.picker-note { margin: 0.3rem 0 0.8rem; }
+.picker-search {
+  width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid var(--sl-line);
+  background: var(--sl-bg); color: var(--sl-ink); font-size: 1.05rem; padding: 0 0.9rem;
+}
+.picker-group { margin: 1rem 0 0.3rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sl-ink-dim); }
+.picker-list { list-style: none; margin: 0; padding: 0; }
+.picker-row { display: flex; align-items: center; border-bottom: 1px solid var(--sl-line); }
+.picker-pick {
+  flex: 1; min-width: 0; display: grid; gap: 0.1rem; justify-items: start; align-content: center; justify-content: stretch;
+  min-height: 56px; margin: 0; padding: 0.5rem 0.25rem; box-shadow: none;
+  border: 0; border-radius: 0; background: none; color: var(--sl-ink); text-align: left; font-size: 1.05rem;
+}
+.picker-name, .picker-sub { width: 100%; text-align: left; }
+.picker-pick:focus-visible, .picker-fav:focus-visible, .picker-close:focus-visible { outline: 2px solid var(--sl-spore); outline-offset: 2px; }
+.picker-sub { font-size: 0.85rem; }
 
 .coach-switch {
   display: flex;
