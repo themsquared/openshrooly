@@ -57,7 +57,7 @@ const TYPES = {
     nativeName: { Colonization: "Colonizing" },
     whiteScale: "lux",
     knobRanges: {},
-    // Idle with today's firmware: the heater only heats, so its floor keeps it off. The humidifier
+    // Idle on firmware without grow.idle (1.0.6 and older): the heater only heats, so its floor keeps it off. The humidifier
     // still holds the 60% floor (the firmware has no humidifier-off from the cloud yet). Idle is
     // the chamber's own "no grow" phase, shown on its screen.
     idle: { temperature_c: 10, humidity_percent: 60, grow_phase: "Idle" },
@@ -69,7 +69,7 @@ const TYPES = {
     phases: ["Fruiting", "Pinning", "Colonization", "Custom"],
     nativeName: {},
     whiteScale: "percent",
-    // Idle with today's firmware: no heater; RH or temperature above target boosts the exchange fans.
+    // Idle on firmware without grow.idle (0.2.0 and older): no heater; RH or temperature above target boosts the exchange fans.
     // Temperature at the ceiling never boosts. Mist target at the floor keeps the mister off.
     idle: { temperature_c: 32, humidity_percent: 30 },
     // White is 0-100%. Fan is 0-100% PWM; any stall floor lives in firmware.
@@ -148,6 +148,9 @@ export function deviceAdapter(source = {}) {
   const scale = reportedMax != null ? (reportedMax <= 100 ? "percent" : "lux") : type.whiteScale;
   const percent = scale === "percent";
   const cal = calibrationFor(TYPES[id] ? id : DEFAULT_DEVICE_TYPE);
+  // Firmware that reports grow.idle has an Idle phase that turns the climate off, even on a type
+  // whose older firmware had none (Lykyn).
+  const idlePhase = caps.grow_idle === true || (Array.isArray(caps.list) && caps.list.includes("grow.idle"));
 
   /** The phase string this chamber takes for a canonical stage, an alias or a native name. */
   function nativePhase(name) {
@@ -157,7 +160,7 @@ export function deviceAdapter(source = {}) {
     if (stage === "Custom") return type.phases.includes("Custom") ? "Custom" : null;
     if (stage) return type.nativeName[stage] || stage;
     const extra = EXTRA_PHASES[raw.toLowerCase()];
-    return extra && type.phases.includes(extra) ? extra : null;
+    return extra && (type.phases.includes(extra) || (extra === "Idle" && idlePhase)) ? extra : null;
   }
 
   return {
@@ -198,7 +201,20 @@ export function deviceAdapter(source = {}) {
 }
 
 /**
- * What a chamber is set to when its grow is stopped: lights off, fan at its least, heat and mist
+ * What Stop grow sends. Firmware that reports grow.idle only needs its Idle phase: the chamber
+ * turns mist, heat, fans and lights off itself and keeps its knobs for the next grow. Older
+ * firmware gets idleTargets below. A chamber already showing Idle gets both, since the firmware
+ * only acts on a phase change and a fresh chamber can sit on Idle with its climate still running.
+ */
+export function stopGrowTargets(type, caps = {}, reportedPhase = null) {
+  const fallback = idleTargets(type);
+  if (!(caps.grow_idle && caps.grow_phase && caps.multi)) return { targets: fallback, climateOff: false };
+  if (String(reportedPhase || "").toLowerCase() === "idle") return { targets: { ...fallback, grow_phase: "Idle" }, climateOff: true };
+  return { targets: { grow_phase: "Idle" }, climateOff: true };
+}
+
+/**
+ * What a chamber is set to when its grow is stopped on firmware without grow.idle: lights off, fan at its least, heat and mist
  * at the settings that keep them off on that chamber. Values outside a chamber's ranges are
  * clamped later by supportedSetpoints, so 0 means "the least it takes".
  */
