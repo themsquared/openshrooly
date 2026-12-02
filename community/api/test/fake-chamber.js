@@ -7,6 +7,8 @@
  *   lykyn    firmware 0.2.0, fan [33,100,1], percent light, phase names Colonization/Pinning/Fruiting, no grow day
  *   shrooly  firmware 1.0.6-sl.2, fan [15,100,5], lux light [0,4000], phases Idle/Colonizing/Pinning/Fruiting/Harvest, grow day
  *   generic  old firmware that only takes temperature and humidity
+ *   shrooly_idle, lykyn_idle  the climate-off firmware (1.0.7-sl.1, 0.2.1): reports grow.idle, and
+ *            picking Idle turns mist, heat, fans and lights off until another phase is picked
  *
  * The firmware refuses what it cannot take (out of range, off its step, unknown phase name) and
  * says so in an ack, so a command the cloud built wrongly shows up as a refusal, not as a pass.
@@ -96,6 +98,21 @@ const PERSONALITIES = {
   },
 };
 
+// Climate-off firmware: same chamber, plus grow.idle. Lykyn gains an Idle phase.
+PERSONALITIES.shrooly_idle = {
+  ...PERSONALITIES.shrooly,
+  firmware_version: "1.0.7-sl.1",
+  capabilities: [...PERSONALITIES.shrooly.capabilities, "grow.idle"],
+  climateOff: true,
+};
+PERSONALITIES.lykyn_idle = {
+  ...PERSONALITIES.lykyn_pwm,
+  firmware_version: "0.2.1",
+  capabilities: [...PERSONALITIES.lykyn_pwm.capabilities, "grow.idle"],
+  phases: [...PERSONALITIES.lykyn_pwm.phases, "Idle"],
+  climateOff: true,
+};
+
 const NUMERIC_KNOBS = [
   "air_exchange_speed",
   "air_exchange_period_min",
@@ -144,6 +161,8 @@ export class FakeChamber {
     this.lastAck = null;
     this.appliedLog = [];
     this.seenIds = [];
+    /** Climate-off firmware only: true once a phase change to Idle has turned everything off. */
+    this.climateOff = false;
   }
 
   /** Pair through the real endpoints: enroll, owner claim, CSR. */
@@ -272,11 +291,14 @@ export class FakeChamber {
       }
       if (payload.grow_phase != null) {
         if (!p.phases.includes(payload.grow_phase)) return this.refuse(command, `unknown phase ${payload.grow_phase}`);
+        // Like the firmware, the phase select only acts when the phase actually changes.
+        if (p.climateOff && payload.grow_phase !== this.knobs.grow_phase) next.climateOff = payload.grow_phase === "Idle";
         next.knobs.grow_phase = payload.grow_phase;
       }
     }
     this.targets = next.targets;
     this.knobs = next.knobs;
+    if (next.climateOff !== undefined) this.climateOff = next.climateOff;
     this.lastAck = { id: command.id, status: "applied" };
     this.appliedLog.push({ id: command.id, status: "applied", payload });
   }
