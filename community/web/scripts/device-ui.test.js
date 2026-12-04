@@ -857,3 +857,14 @@ test("idle: No grow running, Start new grow, Coach hidden, and every target and 
   assert.match(stopping, /next check-in/);
   assert.equal(idleBannerHtml(null), "");
 });
+
+test("a full tank gauge reads as Full, not 110%", async () => {
+  const { renderGauges } = await import("../public/js/device-ui.js");
+  const at = new Date().toISOString();
+  const dev = (reading) => ({ reading: { temperature: 21, humidity: 88, reading_at: at, age_seconds: 60, ...reading }, setpoints: {} });
+  const html = renderGauges(dev({ water_level: 110, water_state: "ok" }));
+  assert.match(html, />Full</);
+  assert.doesNotMatch(html, /110%/);
+  const mid = renderGauges(dev({ water_level: 64, water_state: "ok" }));
+  assert.match(mid, /64%/);
+});
