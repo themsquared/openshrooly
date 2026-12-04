@@ -11,6 +11,7 @@ import {
   decisionTitle,
   deciderText,
   modeText,
+  offerText,
   outcomeText,
   renderChamberCard,
   renderDecision,
@@ -184,4 +185,17 @@ test("/coach dashboard order: chambers, then recommendations, then the decisions
   assert.ok(at("coach-chambers") > 0);
   assert.ok(at("coach-chambers") < at("coach-recs"), "chambers before recommendations");
   assert.ok(at("coach-recs") < at("coach-feed"), "recommendations before decisions");
+});
+
+test("holiday offer line: short, names the code and end date, and hides itself after the end", () => {
+  const offer = { code: "HOLIDAY25", percent_off: 25, months: 3, ends_at: "2027-01-01T07:59:59Z", ends_label: "Dec 31" };
+  const on = offerText(offer, Date.parse("2026-12-10T12:00:00-08:00"));
+  assert.equal(on.line, "Holiday: 25% off with HOLIDAY25, ends Dec 31");
+  assert.match(on.detail, /first 3 months/);
+  assert.match(on.detail, /first year/);
+  assert.doesNotMatch(on.line + on.detail, DASHES);
+  assert.doesNotMatch(on.line + on.detail, /psilocybin|off-menu/i);
+  assert.equal(offerText(offer, Date.parse("2027-01-01T08:00:00Z")), null, "after the end date");
+  assert.equal(offerText(null), null, "server says no offer");
+  assert.equal(offerText({ ...offer, code: "" }), null);
 });

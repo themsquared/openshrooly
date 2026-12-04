@@ -604,3 +604,57 @@ test("a Coach refund is logged; access ends on the subscription cancel event, an
   const overview = await call(ctx, "GET", "/api/admin/overview", { token });
   assert.deepEqual(overview.data.refunds, { count: 2, unlocks_revoked: 1 });
 });
+
+// ---- Holiday offer: 25% off Grow Coach with HOLIDAY25 ----
+
+import { coachOffer, HOLIDAY_OFFER } from "../src/coach-offer.js";
+
+test("Coach checkout shows Stripe's promotion code box; one-time profile checkout does not", async () => {
+  const { ctx, stripe } = liveEnv({ env: { STRIPE_PRICE_MONTHLY: "price_m", STRIPE_PRICE_YEARLY: "price_y" } });
+  const { token } = await register(ctx, "promo-box@example.com");
+  for (const plan of ["monthly", "yearly"]) {
+    const res = await call(ctx, "POST", "/api/coach/subscribe", { token, body: { plan } });
+    assert.equal(res.status, 200, JSON.stringify(res.data));
+    const req = stripe.calls.at(-1);
+    assert.equal(req.form.get("allow_promotion_codes"), "true", `${plan} lets the buyer enter a code`);
+    // The base price is untouched: the code is applied by Stripe on its own page.
+    assert.equal(req.form.get("line_items[0][price]"), plan === "yearly" ? "price_y" : "price_m");
+    assert.equal(req.form.get("discounts[0][coupon]"), null);
+  }
+});
+
+test("holiday offer: ends Dec 31 2026 11:59 PM Pacific and hides itself after", () => {
+  assert.equal(HOLIDAY_OFFER.ends_at, "2027-01-01T07:59:59Z");
+  // Same instant in Pacific time (PST, UTC-8).
+  const pt = new Date(HOLIDAY_OFFER.ends_at).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour12: false });
+  assert.match(pt, /12\/31\/2026, 23:59:59/);
+  const before = Date.parse("2026-12-31T23:59:00-08:00");
+  const after = Date.parse("2027-01-01T00:00:00-08:00");
+  assert.deepEqual(
+    { code: coachOffer({}, before).code, percent_off: coachOffer({}, before).percent_off, months: coachOffer({}, before).months, ends_label: coachOffer({}, before).ends_label },
+    { code: "HOLIDAY25", percent_off: 25, months: 3, ends_label: "Dec 31" }
+  );
+  assert.equal(coachOffer({}, after), null);
+  assert.equal(coachOffer({}, Date.parse("2027-06-01T00:00:00Z")), null);
+  assert.equal(coachOffer({ COACH_OFFER_OFF: "1" }, before), null, "kill switch");
+});
+
+test("GET /api/coach carries the offer while it runs and null after the end date", async () => {
+  const { ctx } = liveEnv({ env: { STRIPE_PRICE_MONTHLY: "price_m", STRIPE_PRICE_YEARLY: "price_y", COACH_PUBLIC: "1" } });
+  const realNow = Date.now;
+  try {
+    Date.now = () => Date.parse("2026-12-10T12:00:00-08:00");
+    const live = await call(ctx, "GET", "/api/coach");
+    assert.equal(live.data.available, true);
+    assert.equal(live.data.offer.code, "HOLIDAY25");
+    assert.equal(live.data.offer.percent_off, 25);
+    // Base prices unchanged.
+    assert.deepEqual(live.data.product.plans.map((p) => p.amount_cents), [499, 4900]);
+    Date.now = () => Date.parse("2027-01-01T08:00:00Z");
+    const over = await call(ctx, "GET", "/api/coach");
+    assert.equal(over.data.offer, null);
+    assert.deepEqual(over.data.product.plans.map((p) => p.amount_cents), [499, 4900]);
+  } finally {
+    Date.now = realNow;
+  }
+});
