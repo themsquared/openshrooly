@@ -19,6 +19,7 @@ import { ValidationError, isPsilocybin, normalizeStoredProfileLight } from "./pr
 import { createModelProvider } from "./coach-models.js";
 import { startCheckout } from "./payments.js";
 import { coachPriceId } from "./stripe.js";
+import { coachOffer } from "./coach-offer.js";
 import {
   comingSoonBody,
   coachPublicEnabled,
@@ -434,6 +435,8 @@ export async function handleCoach(method, path, url, request, env) {
     return json({
       available: true,
       product: coachCatalog(env, request),
+      // Holiday promo while it runs, else null (see coach-offer.js). The page shows it near the price.
+      offer: coachOffer(env),
       entitled,
       // `beta` means free access (beta chamber or comp). `access` says which one, or "paid".
       beta: entitled && access.via !== "paid",
