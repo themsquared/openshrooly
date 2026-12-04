@@ -49,7 +49,7 @@ import { lightRecipeLine } from "./light-line.js";
 import { mountPhotoCheck } from "./coach-photo.js";
 import { mountFeed } from "./feed.js";
 import { bindShareButtons, shareButtonHtml, shareUrl, signupCtaHtml } from "./share.js";
-import { accessText, coachView, NO_DECISIONS, priceText, renderChamberCards, renderDecisions, renderRecommendations } from "./coach-page.js";
+import { accessText, coachView, NO_DECISIONS, offerText, priceText, renderChamberCards, renderDecisions, renderRecommendations } from "./coach-page.js";
 import { deviceOptions, fillHidden, linkedDevices, screenshotProblem } from "./feedback.js";
 import { ageText, keepLive, liveCache, loadDeviceList, loadDeviceSnapshot } from "./live.js";
 import {
@@ -1451,6 +1451,13 @@ async function renderCoach() {
   // Sales view: monthly or yearly, one button, three bullets, cancel anytime.
   const pickedPlan = renderCoachPlans(catalog.product);
   $("#subscribe-panel").classList.remove("hidden");
+  // Holiday offer, only while the server says it runs.
+  const offer = offerText(catalog.offer);
+  if (offer && $("#coach-offer")) {
+    $("#coach-offer .coach-offer-line").textContent = offer.line;
+    $("#coach-offer .coach-offer-detail").textContent = offer.detail;
+    $("#coach-offer").classList.remove("hidden");
+  }
   if (view === "signin") {
     if (betaLine && $("#coach-beta-note")) {
       $("#coach-beta-note").textContent = `${betaLine} Sign in to check.`;

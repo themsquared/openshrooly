@@ -99,8 +99,12 @@ export function createCheckoutSession(env, { ref, mode, userId, email, itemId, p
         : { quantity: 1, price_data: { currency: "usd", unit_amount: amountCents, product_data: { name } } },
     ],
   };
-  if (mode === "subscription") params.subscription_data = { metadata };
-  else params.payment_intent_data = { metadata };
+  if (mode === "subscription") {
+    params.subscription_data = { metadata };
+    // Shows the "Add promotion code" box on Stripe's page (Grow Coach holiday offer). Stripe checks the code:
+    // an unknown, expired or wrong-product code is refused there, and a code never changes a base price.
+    params.allow_promotion_codes = true;
+  } else params.payment_intent_data = { metadata };
   return stripePost(env, "/checkout/sessions", params, `checkout-${ref}`);
 }
 

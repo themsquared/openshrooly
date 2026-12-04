@@ -345,6 +345,21 @@ export function priceText(product = {}) {
   return `Grow Coach is ${dollars(monthly)} a month or ${dollars(yearly)} a year.`;
 }
 
+/**
+ * The holiday offer for the page, or null once it has ended. `offer` is the server's answer (null after the end date);
+ * the date is checked again here so a page left open overnight on Dec 31 does not keep showing it.
+ */
+export function offerText(offer, now = Date.now()) {
+  if (!offer || !offer.code || !(Number(offer.percent_off) > 0)) return null;
+  const ends = Date.parse(offer.ends_at || "");
+  if (Number.isFinite(ends) && now > ends) return null;
+  const months = Number(offer.months) || 3;
+  return {
+    line: `Holiday: ${offer.percent_off}% off with ${offer.code}, ends ${offer.ends_label || "Dec 31"}`,
+    detail: `Enter the code at checkout. Monthly plan: ${offer.percent_off}% off your first ${months} months. Yearly plan: ${offer.percent_off}% off your first year.`,
+  };
+}
+
 export const BETA_FREE = "Free during the beta";
 
 /** The line where the paywall would be, for someone who already has Coach. `until` is a formatted date. */
