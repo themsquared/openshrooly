@@ -4,6 +4,7 @@ import { speciesArt } from "./species-art.js";
 import { escapeHtml, safeDisplay } from "./safe-markdown.js";
 import { canonicalStage, DEFAULT_DEVICE_TYPE, deviceAdapter, deviceTypeLabel } from "./device-adapters.js";
 import { formatTemp, formatTempValue, tempDisplayField, tempUnit } from "./temp-unit.js";
+import { waterLevelText } from "./reading-chart.js";
 
 export { DEFAULT_DEVICE_TYPE, deviceTypeLabel };
 
@@ -320,7 +321,10 @@ export function renderGauges(device, { now = Date.now() } = {}) {
   const noticeHtml = notice
     ? `<p class="water-chip is-${notice.level}" role="status" id="water-notice">${escapeHtml(notice.text)}</p>`
     : "";
-  if (reports(device, "water_level")) extras.push(gauge("Water", device.reading.water_level, "%"));
+  if (reports(device, "water_level")) {
+    const text = waterLevelText(device.reading.water_level);
+    extras.push(text === "no reading" ? gauge("Water", null, "%") : gauge("Water", text, ""));
+  }
   const when = readingWhenLine(device, now);
   const waterNote = reports(device, "water_level") || !device?.reading ? "" : " This chamber does not report its water level.";
   return `${noticeHtml}<div class="device-gauges" aria-label="Live readings">
