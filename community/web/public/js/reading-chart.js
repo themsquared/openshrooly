@@ -20,7 +20,7 @@ export const SERIES = [
   { key: "temperature", setpoint: "temperature_setpoint", name: "Temperature", color: "#ff8a6a", main: true, band: ["temperature_min", "temperature_max"] },
   { key: "humidity", setpoint: "humidity_setpoint", name: "Humidity", unit: "%", color: "#5ee4ff", main: true, band: ["humidity_min", "humidity_max"], clamp: [0, 100] },
   { key: "fan_speed", setpoint: "fan_setpoint", name: "Fan", unit: "%", color: "#c9a7ff", step: true, clamp: [0, 100] },
-  { key: "water_level", name: "Water", unit: "%", color: "#8fb8ff", clamp: [0, 100] },
+  { key: "water_level", name: "Water", unit: "%", color: "#8fb8ff", clamp: [0, 100], fixedScale: [0, 100] },
   { key: "co2", name: "CO2", unit: "ppm", color: "#f5d76e" },
 ];
 
@@ -44,10 +44,19 @@ const ts = (iso) => {
 
 export { tempUnit, toUnit };
 
-/** Value text with its unit: "20.4 °C", "88%". */
+/** Tank level for the gauge and chart. The chamber can report up to 110% when the tank is overfull; 100 and above reads as Full. */
+export function waterLevelText(v) {
+  if (v == null || !Number.isFinite(Number(v))) return "no reading";
+  const n = Number(v);
+  if (n >= 100) return "Full";
+  return `${Math.round(n)}%`;
+}
+
+/** Value text with its unit: "20.4 °C", "88%", "Full". */
 export function valueText(series, v, unit = "C") {
   if (v == null) return "no reading";
   if (series.key === "temperature") return `${toUnit(v, unit).toFixed(1)} °${unit}`;
+  if (series.key === "water_level") return waterLevelText(v);
   if (series.unit === "ppm") return `${Math.round(v)} ppm`;
   return `${Math.round(v)}${series.unit}`;
 }
@@ -188,6 +197,75 @@ export function visibleSeries(points) {
   return SERIES.filter((s) => s.main || points.some((p) => num(p[s.key]) != null));
 }
 
+/** Y scale for one series. A fixedScale (tank level) stays 0-100. Clamped auto-scales never invert. */
+export function seriesScale(s, points, { unit = "C", targets = null } = {}) {
+  const conv = s.key === "temperature" ? (c) => toUnit(c, unit) : (c) => num(c);
+  if (s.fixedScale) {
+    const ticks = niceTicks(s.fixedScale[0], s.fixedScale[1], s.main ? 5 : 3).ticks.filter(
+      (t) => t >= s.fixedScale[0] && t <= s.fixedScale[1]
+    );
+    return { min: s.fixedScale[0], max: s.fixedScale[1], ticks, conv };
+  }
+  const values = [];
+  for (const pt of points) {
+    const a = conv(pt[s.key]);
+    if (a != null) values.push(a);
+    if (s.setpoint) {
+      const b = conv(pt[s.setpoint]);
+      if (b != null) values.push(b);
+    }
+  }
+  const band = s.band && targets ? [conv(targets[s.band[0]]), conv(targets[s.band[1]])] : null;
+  const hasBand = band && band[0] != null && band[1] != null && band[1] > band[0];
+  if (hasBand && values.length) values.push(band[0], band[1]);
+  let lo = values.length ? Math.min(...values) : s.key === "temperature" ? conv(15) : 60;
+  let hi = values.length ? Math.max(...values) : s.key === "temperature" ? conv(25) : 100;
+  const padV = Math.max((hi - lo) * 0.12, s.key === "temperature" ? 0.5 : 2);
+  lo -= padV;
+  hi += padV;
+  if (s.clamp) {
+    lo = Math.max(s.clamp[0], lo);
+    hi = Math.min(s.clamp[1], hi);
+    if (!(hi > lo)) {
+      lo = s.clamp[0];
+      hi = s.clamp[1];
+    }
+  }
+  const scale = niceTicks(lo, hi, s.main ? 5 : 3);
+  if (s.clamp) {
+    scale.min = Math.max(s.clamp[0], scale.min);
+    scale.max = Math.min(s.clamp[1], scale.max);
+    if (!(scale.max > scale.min)) {
+      scale.min = s.clamp[0];
+      scale.max = s.clamp[1];
+    }
+    scale.ticks = scale.ticks.filter((t) => t >= scale.min && t <= scale.max);
+    if (!scale.ticks.length) scale.ticks = [scale.min, scale.max];
+  }
+  return { min: scale.min, max: scale.max, ticks: scale.ticks, conv, band, hasBand };
+}
+
+/** Stacked panel geometry for the given series at this width. */
+export function panelLayout(series, { width = 360 } = {}) {
+  const wide = width >= 560;
+  const pad = { l: wide ? 44 : 36, r: 10 };
+  const strip = 26;
+  const panels = [];
+  let y = strip;
+  for (const s of series) {
+    const h = s.main ? (wide ? 150 : 112) : wide ? 64 : 52;
+    panels.push({ s, top: y + 16, h });
+    y += 16 + h + 10;
+  }
+  return { panels, pad, strip, width, height: y + 14, wide };
+}
+
+/** Y in the panel, with the value clipped to the scale so a line cannot leave the frame. */
+export function yOnPanel(val, scale, panel) {
+  const v = Math.min(scale.max, Math.max(scale.min, val));
+  return panel.top + panel.h - ((v - scale.min) / (scale.max - scale.min || 1)) * panel.h;
+}
+
 function el(name, attrs = {}) {
   const node = document.createElementNS(SVG_NS, name);
   for (const [k, v] of Object.entries(attrs)) if (v != null) node.setAttribute(k, String(v));
@@ -270,18 +348,8 @@ export function mountReadingChart(root, opts = {}) {
     for (const b of root.querySelectorAll("[data-unit]")) b.setAttribute("aria-pressed", String(b.dataset.unit === state.unit));
     $(".rc-msg").textContent = state.loading ? "Loading 7 days of readings..." : state.error;
     const width = Math.max(280, Math.round($(".rc-plot").clientWidth || 360));
-    const wide = width >= 560;
     const series = visibleSeries(v.points);
-    const pad = { l: wide ? 44 : 36, r: 10 };
-    const strip = 26;
-    const panels = [];
-    let y = strip;
-    for (const s of series) {
-      const h = s.main ? (wide ? 150 : 112) : wide ? 64 : 52;
-      panels.push({ s, top: y + 16, h });
-      y += 16 + h + 10;
-    }
-    const height = y + 14;
+    const { panels, pad, strip, height } = panelLayout(series, { width });
     const xOf = (t) => pad.l + ((t - v.t0) / (v.t1 - v.t0)) * (width - pad.l - pad.r);
     const tOf = (x) => v.t0 + ((x - pad.l) / (width - pad.l - pad.r)) * (v.t1 - v.t0);
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -324,45 +392,24 @@ export function mountReadingChart(root, opts = {}) {
     layout = { panels: [], xOf, tOf, width, height, pad, points: v.points, events: v.events, series, clusters: [] };
     for (const p of panels) {
       const s = p.s;
-      const conv = s.key === "temperature" ? (c) => toUnit(c, unitT) : (c) => num(c);
-      const values = [];
-      for (const pt of v.points) {
-        const a = conv(pt[s.key]);
-        if (a != null) values.push(a);
-        if (s.setpoint) {
-          const b = conv(pt[s.setpoint]);
-          if (b != null) values.push(b);
-        }
-      }
-      const band = s.band && targets ? [conv(targets[s.band[0]]), conv(targets[s.band[1]])] : null;
-      const hasBand = band && band[0] != null && band[1] != null && band[1] > band[0];
-      if (hasBand && values.length) values.push(band[0], band[1]);
-      let lo = values.length ? Math.min(...values) : s.key === "temperature" ? conv(15) : 60;
-      let hi = values.length ? Math.max(...values) : s.key === "temperature" ? conv(25) : 100;
-      const padV = Math.max((hi - lo) * 0.12, s.key === "temperature" ? 0.5 : 2);
-      lo -= padV;
-      hi += padV;
-      if (s.clamp) {
-        lo = Math.max(s.clamp[0], lo);
-        hi = Math.min(s.clamp[1], hi);
-      }
-      const scale = niceTicks(lo, hi, s.main ? 5 : 3);
-      if (s.clamp) {
-        scale.min = Math.max(s.clamp[0], scale.min);
-        scale.max = Math.min(s.clamp[1], scale.max);
-        scale.ticks = scale.ticks.filter((t) => t >= scale.min && t <= scale.max);
-      }
-      const yOf = (val) => p.top + p.h - ((val - scale.min) / (scale.max - scale.min || 1)) * p.h;
+      const scale = seriesScale(s, v.points, { unit: unitT, targets });
+      const conv = scale.conv;
+      const yOf = (val) => yOnPanel(val, scale, p);
       const g = el("g", { class: "rc-panel" });
       const unitLabel = s.key === "temperature" ? `°${unitT}` : s.unit;
       const title = el("text", { x: pad.l, y: p.top - 5, class: "rc-pt" });
-      title.textContent = `${s.name} (${unitLabel})`;
+      title.textContent = s.key === "water_level" ? s.name : `${s.name} (${unitLabel})`;
       g.append(title);
       g.append(el("rect", { x: pad.l, y: p.top, width: width - pad.l - pad.r, height: p.h, class: "rc-frame" }));
-      if (hasBand) {
-        const yb0 = yOf(Math.min(scale.max, band[1]));
-        const yb1 = yOf(Math.max(scale.min, band[0]));
-        g.append(el("rect", { x: pad.l, y: yb0, width: width - pad.l - pad.r, height: Math.max(1, yb1 - yb0), fill: s.color, "fill-opacity": 0.11, class: "rc-band" }));
+      const clipId = `${id}-clip-${s.key}`;
+      const clip = el("clipPath", { id: clipId });
+      clip.append(el("rect", { x: pad.l, y: p.top, width: width - pad.l - pad.r, height: p.h }));
+      defs.append(clip);
+      const plot = el("g", { class: "rc-plot-clip", "clip-path": `url(#${clipId})` });
+      if (scale.hasBand) {
+        const yb0 = yOf(scale.band[1]);
+        const yb1 = yOf(scale.band[0]);
+        plot.append(el("rect", { x: pad.l, y: yb0, width: width - pad.l - pad.r, height: Math.max(1, yb1 - yb0), fill: s.color, "fill-opacity": 0.11, class: "rc-band" }));
       }
       for (const tick of scale.ticks) {
         const yy = yOf(tick);
@@ -374,13 +421,14 @@ export function mountReadingChart(root, opts = {}) {
       const spDiffers = s.setpoint && v.points.some((pt) => num(pt[s.setpoint]) != null && num(pt[s.setpoint]) !== num(pt[s.key]));
       if (spDiffers) {
         for (const run of segments(v.points.map((pt) => ({ t: pt.t, v: conv(pt[s.setpoint]) })), "v", { gap, offline })) {
-          g.append(el("path", { d: pathFor(run, xOf, yOf, true), class: "rc-sp", stroke: s.color }));
+          plot.append(el("path", { d: pathFor(run, xOf, yOf, true), class: "rc-sp", stroke: s.color }));
         }
       }
       for (const run of segments(v.points.map((pt) => ({ t: pt.t, v: conv(pt[s.key]) })), "v", { gap, offline })) {
-        if (run.length === 1) g.append(el("circle", { cx: xOf(run[0].t), cy: yOf(run[0].v), r: 2, fill: s.color }));
-        else g.append(el("path", { d: pathFor(run, xOf, yOf, s.step), class: "rc-line", stroke: s.color }));
+        if (run.length === 1) plot.append(el("circle", { cx: xOf(run[0].t), cy: yOf(run[0].v), r: 2, fill: s.color }));
+        else plot.append(el("path", { d: pathFor(run, xOf, yOf, s.step), class: "rc-line", stroke: s.color }));
       }
+      g.append(plot);
       svg.append(g);
       layout.panels.push({ ...p, yOf, conv, scale });
     }

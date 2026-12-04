@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { niceTicks, segments, clusterEvents, visibleSeries, valueText, SERIES, nearestIndex, timeTicks, chartPoints } from "../public/js/reading-chart.js";
+import { niceTicks, segments, clusterEvents, visibleSeries, valueText, waterLevelText, seriesScale, panelLayout, yOnPanel, SERIES, nearestIndex, timeTicks, chartPoints } from "../public/js/reading-chart.js";
 
 const M = 60000;
 
@@ -42,4 +42,62 @@ test("nearest reading and time ticks", () => {
   const t0 = Date.parse("2026-10-25T23:00:00Z");
   const ticks = timeTicks(t0, t0 + 24 * 3600000, 330);
   assert.ok(ticks.length >= 5 && ticks.length <= 9);
+});
+
+function thingOneLike(n = 48, { waterLo = 102.7, waterHi = 110 } = {}) {
+  const t0 = Date.parse("2026-12-03T17:00:00Z");
+  return Array.from({ length: n }, (_, i) => ({
+    t: t0 + i * 30 * 60000,
+    temperature: 21.1,
+    temperature_setpoint: 25,
+    humidity: 79.6,
+    humidity_setpoint: 92,
+    fan_speed: 10,
+    water_level: waterLo + ((waterHi - waterLo) * i) / Math.max(1, n - 1),
+  }));
+}
+
+test("a full tank reads as Full, not 110%", () => {
+  const water = SERIES.find((s) => s.key === "water_level");
+  assert.equal(waterLevelText(110), "Full");
+  assert.equal(waterLevelText(100), "Full");
+  assert.equal(valueText(water, 110), "Full");
+  assert.equal(valueText(water, 79.6), "80%");
+  assert.equal(waterLevelText(0), "0%");
+});
+
+test("a full-tank series stays on a 0-100 water panel, even in °F", () => {
+  const points = thingOneLike();
+  const water = SERIES.find((s) => s.key === "water_level");
+  for (const unit of ["C", "F"]) {
+    const scale = seriesScale(water, points, { unit });
+    assert.equal(scale.min, 0);
+    assert.equal(scale.max, 100);
+    assert.ok(scale.max > scale.min);
+    const series = visibleSeries(points);
+    assert.ok(series.some((s) => s.key === "water_level"));
+    const { panels } = panelLayout(series, { width: 390 });
+    const temp = panels.find((p) => p.s.key === "temperature");
+    const tank = panels.find((p) => p.s.key === "water_level");
+    assert.ok(temp && tank);
+    const ys = points.map((pt) => yOnPanel(pt.water_level, scale, tank));
+    const lo = Math.min(...ys);
+    const hi = Math.max(...ys);
+    assert.ok(lo >= tank.top - 0.01, `water y ${lo} is above its panel top ${tank.top} in ${unit}`);
+    assert.ok(hi <= tank.top + tank.h + 0.01, `water y ${hi} is below its panel in ${unit}`);
+    assert.ok(hi <= temp.top || lo >= temp.top + temp.h, `water overlaps the temperature panel in ${unit}: y ${lo}-${hi} vs temp ${temp.top}-${temp.top + temp.h}`);
+    // A full tank sits at the top of the water panel, not up in temperature.
+    assert.ok(Math.abs(lo - tank.top) < 1, `full-tank line should sit at the top of the water panel in ${unit}, got ${lo} vs ${tank.top}`);
+  }
+});
+
+test("water still has its own panel when some readings are mid-tank", () => {
+  const points = thingOneLike(48, { waterLo: 57, waterHi: 110 });
+  const water = SERIES.find((s) => s.key === "water_level");
+  const scale = seriesScale(water, points, { unit: "F" });
+  const { panels } = panelLayout(visibleSeries(points), { width: 390 });
+  const tank = panels.find((p) => p.s.key === "water_level");
+  const ys = points.map((pt) => yOnPanel(pt.water_level, scale, tank));
+  assert.ok(Math.min(...ys) >= tank.top - 0.01);
+  assert.ok(Math.max(...ys) <= tank.top + tank.h + 0.01);
 });
