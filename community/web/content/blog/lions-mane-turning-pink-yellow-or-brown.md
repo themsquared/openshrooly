@@ -1,11 +1,11 @@
 ---
-title: Lion's mane turning pink, yellow or brown: what each color means
-h1: Why is my lion's mane turning pink, yellow or brown?
-description: Pink lion's mane is light stress, yellow is age or dry air, brown is bruising or warm storage. What each means and how to fix the next flush.
+title: Lion's mane turning yellow, pink or brown? What each color means
+h1: Why is my lion's mane turning yellow, pink or brown?
+description: Yellow lion's mane usually means age or dry air. Pink is light stress, brown is bruising or warm storage. What each color means and how to fix the next flush.
 date: 2026-11-11
-updated: 2026-11-11
+updated: 2026-12-07
 category: Troubleshooting
-answer: Pink on a young lion's mane is a stress color that depends on strain and light. A 2025 study saw it under 500 lux for 24 hours a day at 17 to 18 °C, and got white heads at 200 lux or less on a 12 hour cycle. Yellow means the head is aging or the air is too dry or drafty, so pick it now, because yellowing heads can taste bitter. Brown is browning from age, bruised spines or warm storage. At 21 °C (70 °F) harvested lion's mane changed color past the "considerable" line by day 4, while at 5 °C (41 °F) it stayed close to white for a week. A firm, fresh smelling head with a pink blush or a few yellow tips is a quality issue you can cook or trim. A slimy, sour smelling or moldy one goes in the compost.
+answer: Yellow means the head is aging or the air is too dry or drafty, so pick it now, because yellowing heads can taste bitter. Pink on a young lion's mane is a stress color that depends on strain and light. A 2025 study saw it under 500 lux for 24 hours a day at 17 to 18 °C, and got white heads at 200 lux or less on a 12 hour cycle. Brown is browning from age, bruised spines or warm storage. At 21 °C (70 °F) harvested lion's mane changed color past the "considerable" line by day 4, while at 5 °C (41 °F) it stayed close to white for a week. A firm, fresh smelling head with a pink blush or a few yellow tips is a quality issue you can cook or trim. A slimy, sour smelling or moldy one goes in the compost.
 species: lions-mane, lions-mane-dense-head
 related:
   - How to fruit a lion's mane grow kit | /blog/how-to-fruit-a-lions-mane-kit
