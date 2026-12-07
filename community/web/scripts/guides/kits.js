@@ -153,8 +153,9 @@ const notGrowing = {
     ["How long does it take to grow mushrooms?", "/guides/how-long-to-grow-mushrooms"],
     ["Mushroom contamination", "/guides/mushroom-contamination"],
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
+    ["Conditions for every species", "/grow"],
   ],
-  updated: UPDATED,
+  updated: "2026-12-07",
 };
 
 export const KIT_GUIDES = [howLong, notGrowing];

@@ -115,9 +115,10 @@ ${speciesTable(["pearl-oyster", "blue-oyster", "lions-mane", "pink-oyster"], "Go
   related: [
     ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
     ["Grow kit vs monotub vs smart chamber", "/guides/grow-kit-vs-monotub-vs-smart-chamber"],
+    ["Is this mold?", "/guides/mushroom-contamination"],
     ["Temperature and humidity for every species", "/grow"],
   ],
-  updated: UPDATED,
+  updated: "2026-12-07",
 };
 
 const BEGINNER = ["pearl-oyster", "blue-oyster", "pink-oyster", "golden-oyster", "elm-oyster", "lions-mane"];
@@ -202,9 +203,10 @@ const easiest = {
   related: [
     ["How to grow mushrooms at home", "/guides/grow-mushrooms-at-home"],
     ["Grow kit vs monotub vs smart chamber", "/guides/grow-kit-vs-monotub-vs-smart-chamber"],
+    ["Is this mold?", "/guides/mushroom-contamination"],
     ["All species and their conditions", "/grow"],
   ],
-  updated: UPDATED,
+  updated: "2026-12-07",
 };
 
 const compare = {
