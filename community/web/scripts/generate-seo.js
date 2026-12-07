@@ -865,6 +865,7 @@ export function renderGuideProfilePage(profile, profiles = []) {
       <p class="lede answer-first">${escapeHtml(directAnswer(profile))}</p>
       ${profile.summary ? `<p>${escapeHtml(profile.summary)}</p>` : ""}
       <p class="actions"><a class="button" href="${tools}" rel="nofollow">Use this profile on your chamber</a></p>
+      <p>These profiles run on a Shrooly chamber with OpenShrooly, and on other <a href="/chambers">supported chambers</a>. If the old Shrooly app stopped working, read <a href="/what-happened-to-shrooly">what happened to Shrooly</a>.</p>
       <h2>What conditions does ${name} need at each stage?</h2>
       ${conditionsTable(profile)}
       <h2>How long does ${name} take to grow?</h2>
@@ -882,7 +883,11 @@ export function renderGuideProfilePage(profile, profiles = []) {
         related.length
           ? `<h2>Related grow guides</h2><ul class="faq-links">${related
               .map((p) => `<li><a href="/profiles/${escapeHtml(p.id)}">How to grow ${escapeHtml(p.name)}</a></li>`)
-              .join("")}${guides.map((g) => `<li><a href="/guides/${g.slug}">${escapeHtml(g.h1)}</a></li>`).join("")}<li><a href="/grow">Mushroom growing temperature and humidity chart for all species</a></li></ul>`
+              .join("")}${guides.map((g) => `<li><a href="/guides/${g.slug}">${escapeHtml(g.h1)}</a></li>`).join("")}${
+              guides.some((g) => g.slug === "mushroom-contamination")
+                ? ""
+                : `<li><a href="/guides/mushroom-contamination">Is my mushroom block contaminated?</a></li>`
+            }<li><a href="/grow">Mushroom growing temperature and humidity chart for all species</a></li></ul>`
           : ""
       }
       <p class="actions"><a class="button" href="${tools}" rel="nofollow">Download, rate, or report a grow</a></p>
@@ -945,7 +950,7 @@ export function renderProfilePage(profile, profiles = []) {
       ${paid ? `<p class="muted">Temperatures, humidity, and notes unlock after purchase. It is a one-time purchase, and the profile stays in your account for good.</p>` : ""}
       ${renderLightRecipe(profile)}
       ${cta}
-      ${psi ? microscopySection() : ""}
+      ${psi ? microscopySection() : `<p>This profile runs on a Shrooly chamber with OpenShrooly, and on other <a href="/chambers">supported chambers</a>. If the old Shrooly app stopped working, read <a href="/what-happened-to-shrooly">what happened to Shrooly</a>.</p>`}
       ${isPaid(profile) ? "" : renderSources(profile)}
     </article>`;
   return shell({
@@ -1104,6 +1109,7 @@ export function renderHubPage(profiles) {
       ${hubTempSection(profiles)}
       ${chefLineTeaser(profiles)}
       <p>Growing in a Shrooly or another chamber? See the <a href="/chambers">supported chambers</a>, or read <a href="/what-happened-to-shrooly">what happened to Shrooly</a> if your app stopped working.</p>
+      <p>If you see green, black, pink, or slimy patches on a block, read <a href="/guides/mushroom-contamination">how to tell mold from healthy mycelium</a>.</p>
       ${guides}
       ${toolsList}
       <h2>Common questions</h2>
@@ -1114,7 +1120,7 @@ export function renderHubPage(profiles) {
 
 const HUB_UPDATED = { value: TODAY };
 /** Bump when the /grow template itself changes, so the page date moves even if no profile did. */
-const HUB_TEMPLATE_UPDATED = "2026-11-28";
+const HUB_TEMPLATE_UPDATED = "2026-12-07";
 
 /** The conditions table lists one row per free profile. Chef's line methods have their own page. */
 function hubRows(profiles) {

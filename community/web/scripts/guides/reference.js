@@ -114,9 +114,10 @@ const glossary = {
     ["How to grow mushrooms at home", "/guides/grow-mushrooms-at-home"],
     ["Humidity and fresh air for mushrooms", "/guides/humidity-and-fresh-air"],
     ["Mushrooms not pinning", "/guides/mushrooms-not-pinning"],
+    ["Is this mold?", "/guides/mushroom-contamination"],
     ["Conditions for every species", "/grow"],
   ],
-  updated: UPDATED,
+  updated: "2026-12-07",
 };
 
 const OPEN = '<a href="https://openshrooly.com/" rel="noopener">OpenShrooly</a>';
