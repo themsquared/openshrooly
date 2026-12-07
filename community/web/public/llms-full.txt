@@ -1503,7 +1503,7 @@ A: Shroom Labs builds on OpenShrooly, the open source firmware started by Graham
 ## How to grow mushrooms at home
 
 URL: https://shroomlabs.io/guides/grow-mushrooms-at-home
-Updated: 2026-10-26
+Updated: 2026-12-07
 
 The easiest way to grow mushrooms at home is to start with an oyster or lion's mane kit or a colonized block, keep it at 85 to 95% humidity with regular fresh air, give it indirect light, and keep the room cool. Most kits start forming mushrooms one to two weeks after you open them. When that works, a fruiting chamber makes every grow repeatable.
 
@@ -1611,7 +1611,7 @@ A: Growing culinary mushrooms is safe for most people. Oysters release a lot of 
 ## What is the easiest mushroom to grow at home?
 
 URL: https://shroomlabs.io/guides/easiest-mushrooms-to-grow
-Updated: 2026-10-26
+Updated: 2026-12-07
 
 Oyster mushrooms are the easiest mushroom to grow at home. Pearl and blue oyster colonize fast, shrug off small mistakes, and run about 29 and 25 days in their profiles from the start of colonization to the end of the first harvest window. Lion's mane is a close second and just as good in a kit.
 
@@ -1769,7 +1769,7 @@ A: A box with a humidifier, fan, lights, and sensors that holds the conditions a
 ## How much humidity and fresh air do mushrooms need?
 
 URL: https://shroomlabs.io/guides/humidity-and-fresh-air
-Updated: 2026-10-26
+Updated: 2026-12-07
 
 Most culinary mushrooms need 86 to 95% humidity while pins form and 82 to 93% while they fruit, plus regular fresh air to clear the carbon dioxide they breathe out. Too little humidity gives dry, cracked caps and stalled pins. Too little fresh air gives long stems and small caps. The two pull against each other, so the goal is steady humidity with gentle, regular air changes.
 
@@ -2067,9 +2067,13 @@ A: Edges that curl up and go wavy usually mean the mushrooms are past their best
 ## Is my mushroom block contaminated?
 
 URL: https://shroomlabs.io/guides/mushroom-contamination
-Updated: 2026-10-26
+Updated: 2026-12-07
 
-Healthy mycelium is white, sometimes with yellow or amber drops. Contamination usually shows as color: green, blue-green, black, pink, or orange patches, or wet, slimy spots that smell sour. If you see colored mold, bag the block, take it outside without opening it, and clean the area. Do not eat mushrooms from a moldy block.
+Yes. Green, blue-green, black, pink, or orange patches, or wet slimy spots that smell sour, are mold. Bag the block, take it outside without opening it, and clean the area. Do not eat mushrooms from it. White cottony growth and yellow or amber drops are normal mycelium, not mold.
+
+### Is this mold?
+
+Yes, if the patch is green, blue-green, black, pink, or orange, or it is wet, slimy, and smells sour. That is contamination, not the mushroom. Bag the block, take it outside without opening it, and clean the area. Do not eat mushrooms from a moldy block. White, cottony or rope-like growth that smells earthy, and yellow or amber drops, are healthy mycelium.
 
 ### Is it mold or mycelium?
 
@@ -2145,6 +2149,9 @@ A block that has fruited two or three times has less food left and weaker defens
 
 ### FAQ
 
+Q: Is this mold?
+A: Yes, if you see green, blue-green, black, pink, or orange patches, or wet slimy spots that smell sour. White cottony growth and yellow or amber drops are normal mycelium. Bag a moldy block, take it outside without opening it, and do not eat from it.
+
 Q: Can you eat mushrooms from a contaminated block?
 A: It is safest not to. Mold can spread into the mushrooms before you can see it. Grow a new block instead.
 
@@ -2171,7 +2178,7 @@ A: Usually mycelium reaching for fresh air, not mold. It goes away when you add 
 ## Mushroom growing terms, explained plainly
 
 URL: https://shroomlabs.io/guides/mushroom-growing-glossary
-Updated: 2026-10-26
+Updated: 2026-12-07
 
 Mushroom growing has its own words, but the ideas are simple. Mycelium is the living network that eats the food you give it. Spawn is mycelium grown on grain, used to seed a bigger batch of substrate, which is the food. Colonization is the mycelium filling that food. Pinning is when tiny mushrooms appear. A flush is one wave of mushrooms. Below are the terms you will meet most, grouped by when you meet them.
 
@@ -2389,7 +2396,7 @@ A: Shiitake colonizes for about 42 days, then needs about 21 days to form a brow
 ## Mushroom grow kit not growing? Check these causes
 
 URL: https://shroomlabs.io/guides/mushroom-grow-kit-not-growing
-Updated: 2026-10-27
+Updated: 2026-12-07
 
 Most grow kits that do nothing have one of five problems: the block is not fully colonized, the room is too warm or too cold, the air is too dry, there is too little fresh air, or the kit was not opened where it needs to be. Work through the checklist below in order. A healthy kit usually pins within one to two weeks once all five are right.
 

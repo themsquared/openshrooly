@@ -105,9 +105,10 @@ ${table("Humidity and fresh air by species, from their profiles", ["Mushroom", "
     ["Mushrooms not pinning", "/guides/mushrooms-not-pinning"],
     ["Long, leggy mushroom stems", "/guides/leggy-mushroom-stems"],
     ["Dry or cracked mushroom caps", "/guides/dry-cracked-mushroom-caps"],
+    ["Is this mold?", "/guides/mushroom-contamination"],
     ["Conditions for every species", "/grow"],
   ],
-  updated: UPDATED,
+  updated: "2026-12-07",
 };
 
 const pinning = {
@@ -333,10 +334,14 @@ const contamination = {
   title: "Mold on a mushroom block? Contamination signs and what to do",
   h1: "Is my mushroom block contaminated?",
   eyebrow: "Grow problems",
-  description: "Moldy mushroom block? Tell contamination from healthy mycelium: green, black, pink, and gray mold, wet bacterial spots, and what to do with the block.",
+  description: "Is this mold? Green, black, pink, or orange patches, or wet sour spots, are contamination. White growth and amber drops are fine. Do not eat from a moldy block.",
   answer:
-    "Healthy mycelium is white, sometimes with yellow or amber drops. Contamination usually shows as color: green, blue-green, black, pink, or orange patches, or wet, slimy spots that smell sour. If you see colored mold, bag the block, take it outside without opening it, and clean the area. Do not eat mushrooms from a moldy block.",
+    "Yes. Green, blue-green, black, pink, or orange patches, or wet slimy spots that smell sour, are mold. Bag the block, take it outside without opening it, and clean the area. Do not eat mushrooms from it. White cottony growth and yellow or amber drops are normal mycelium, not mold.",
   sections: [
+    {
+      h2: "Is this mold?",
+      html: "<p>Yes, if the patch is green, blue-green, black, pink, or orange, or it is wet, slimy, and smells sour. That is contamination, not the mushroom. Bag the block, take it outside without opening it, and clean the area. Do not eat mushrooms from a moldy block. White, cottony or rope-like growth that smells earthy, and yellow or amber drops, are healthy mycelium.</p>",
+    },
     {
       h2: "Is it mold or mycelium?",
       html: "<ul><li><strong>Mycelium:</strong> white, cottony or rope-like, smells earthy or like fresh mushrooms.</li><li><strong>Yellow or amber drops:</strong> normal liquid from the mycelium. Not mold.</li><li><strong>Fuzzy white growth on stems:</strong> usually mycelium reaching for air. Add fresh air.</li><li><strong>Colored patches or powder:</strong> mold.</li><li><strong>Wet, sour, or slimy patches:</strong> bacteria.</li></ul>",
@@ -390,6 +395,10 @@ const contamination = {
   ],
   faq: [
     {
+      q: "Is this mold?",
+      a: "Yes, if you see green, blue-green, black, pink, or orange patches, or wet slimy spots that smell sour. White cottony growth and yellow or amber drops are normal mycelium. Bag a moldy block, take it outside without opening it, and do not eat from it.",
+    },
+    {
       q: "Can you eat mushrooms from a contaminated block?",
       a: "It is safest not to. Mold can spread into the mushrooms before you can see it. Grow a new block instead.",
     },
@@ -424,7 +433,7 @@ const contamination = {
     ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
     ["Conditions for every species", "/grow"],
   ],
-  updated: UPDATED,
+  updated: "2026-12-07",
 };
 
 export const PROBLEM_GUIDES = [humidity, pinning, leggy, dry, contamination];
