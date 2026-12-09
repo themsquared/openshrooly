@@ -6,7 +6,50 @@
     <atom:link href="https://shroomlabs.io/blog/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Mushroom growing notes from Shroom Labs: species guides, fixes for common problems, chamber builds and harvest tips, with cited numbers.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 07 Dec 2026 15:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 09 Dec 2026 15:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Can you grow mushrooms in winter?</title>
+      <link>https://shroomlabs.io/blog/growing-mushrooms-in-winter</link>
+      <guid isPermaLink="true">https://shroomlabs.io/blog/growing-mushrooms-in-winter</guid>
+      <pubDate>Wed, 09 Dec 2026 15:00:00 GMT</pubDate>
+      <category>Seasonal</category>
+      <description>Yes. Winter suits cool species like blue oyster, enoki and shiitake. Keep colonization warm, fruit at 55 to 64 F, and hold 85 to 95 percent humidity.</description>
+      <content:encoded><![CDATA[<p>Yes, winter is a good time to grow mushrooms indoors, as long as you pick cool species and fix the dry air. Colonize at about 72 to 75 F (22 to 24 C) in the dark, then fruit blue oyster at 57 to 64 F (14 to 18 C), enoki at 59 F (15 C) or cooler, and shiitake at about 61 F (16 C) after a cold shock. All three want 85 to 95 percent humidity, while a heated house sits near 30 to 50 percent. Close that gap with a humid enclosure, not by humidifying the room.</p>
+<h2 id="is-winter-a-good-time-to-grow-mushrooms-indoors">Is winter a good time to grow mushrooms indoors?</h2>
+      <p>Yes. Most of the popular cultivated species fruit in the cool range, so a cold room is less of a problem than a hot one. The trouble in winter is not the temperature. It is the air. Heated houses run dry, and mushrooms need near-saturated air around the fruit.</p>
+      <p>Here is what the three best winter species ask for. Chamber numbers come from the Shroom Labs profiles. The extension figures are in the Sources list.</p>
+      <div class="table-wrap"><table class="conditions-table"><thead><tr><th scope="col">Species</th><th scope="col">Colonize (dark)</th><th scope="col">Fruit temperature</th><th scope="col">Fruit humidity</th><th scope="col">Light</th></tr></thead><tbody><tr><th scope="row">Blue oyster</th><td>72 F (22 C), about 12 days</td><td>57 to 59 F (14 to 15 C)</td><td>87 to 94%</td><td>12 hours a day</td></tr><tr><th scope="row">Enoki</th><td>72 F (22 C), about 18 days</td><td>59 to 61 F (15 to 16 C), cooler is better</td><td>93 to 95%</td><td>Little to none</td></tr><tr><th scope="row">Shiitake</th><td>75 F (24 C), about 42 days, then a brown skin</td><td>61 F (16 C) after a cold shock</td><td>85%</td><td>12 hours a day</td></tr></tbody></table></div>
+      <p>Fresh-air needs differ. Oysters want plenty of it, enoki wants very little, and shiitake wants a lot once it has been shocked. The <a href="https://shroomlabs.io/tools/fresh-air-planner">fresh air planner</a> turns that into a fan schedule.</p>
+      <h2 id="why-is-the-air-so-dry-in-winter">Why is the air so dry in winter?</h2>
+      <p>Cold outdoor air holds very little water. When a furnace warms it to room temperature, the same water makes a much lower relative humidity. The EPA suggests keeping a home between 30 and 50 percent relative humidity to avoid mold, and below 60 percent at most. Oyster mushrooms fruit at 85 to 92 percent. That is a gap of 35 points or more.</p>
+      <p>Two things follow from that:</p>
+      <ul><li>A dry room pulls water out of the cap and the substrate surface. Pins dry out and stop, and caps crack at the edges.</li><li>You cannot fix it by running a humidifier in the room. You would need to hold the whole house above the level the EPA warns about, and you would get condensation on windows and walls.</li></ul>
+      <h2 id="how-do-you-hold-85-to-95-percent-humidity-in-a-dry-house">How do you hold 85 to 95 percent humidity in a dry house?</h2>
+      <p>Humidify a small enclosure, not a room. A fruiting chamber, a tent or a clear tub with holes holds a small volume of air, so a little mist keeps it saturated. The room around it can stay at 30 to 40 percent without hurting the mushrooms.</p>
+      <p>The catch is that every fresh-air exchange lets dry room air in. So fresh air has to be paced, not maxed out. See the <a href="https://shroomlabs.io/guides/humidity-and-fresh-air">humidity and fresh air guide</a> for how to balance the two.</p>
+      <h2 id="how-to-grow-mushrooms-through-the-winter">How to grow mushrooms through the winter</h2>
+      <ol><li>Pick a cool species: blue oyster for the easiest start, enoki if you have a cold spot, shiitake if you are patient.</li><li>Colonize in the dark at 72 to 75 F (22 to 24 C). Keep the substrate itself under 104 F (40 C), because oyster mycelium dies above that for two days.</li><li>Move to fruiting when the substrate is fully colonized. For shiitake, wait for the brown skin, then chill the block at 41 to 50 F (5 to 10 C) for 12 to 24 hours.</li><li>Fruit in a small humid enclosure at 55 to 64 F (13 to 18 C), at 85 to 95 percent humidity. Check it with a hygrometer, not by feel.</li><li>Give oysters and shiitake 12 hours of light a day. Give enoki as little as you can if you want long stems.</li><li>Harvest before the cap edges flatten, then rest the block and repeat.</li></ol>
+      <p>Use the <a href="https://shroomlabs.io/tools/grow-timeline">grow timeline calculator</a> to see when each stage lands for your start date.</p>
+      <h2 id="is-a-heat-mat-safe-for-mushrooms">Is a heat mat safe for mushrooms?</h2>
+      <p>A heat mat can help during colonization, when the substrate wants 72 to 75 F and your room is colder. It does not help during fruiting, because the cool air is what these species want.</p>
+      <p>Rules that keep it safe:</p>
+      <ul><li>Plug it into a thermostat with a probe on the substrate, not the air. A mat with no control keeps heating.</li><li>Never let substrate pass 104 F (40 C). The extension guide lists thermal death above that.</li><li>Put the mat on a hard, non-flammable surface. Do not put it on carpet, and do not cover it with insulation or blankets.</li><li>Follow the maker's manual. Do not cover the cord, and unplug it if the cord or mat is damaged.</li><li>Take the mat out before fruiting starts. Warm mushrooms elongate and fade. Blue oysters lose their color above 64 F.</li></ul>
+      <h2 id="what-goes-wrong-in-winter">What goes wrong in winter?</h2>
+      <ul><li><strong>Dry, cracked caps.</strong> The enclosure is leaking humidity. Seal gaps, mist the walls instead of the mushrooms, and cut back the fan.</li><li><strong>Slow colonization.</strong> The substrate is too cold. Mycelium grows fastest warm, and the profiles call for 72 to 75 F. Warm it with a thermostat-controlled mat or move it to a warmer shelf.</li><li><strong>Leggy stems.</strong> Too little fresh air or too little light. Oysters and shiitake need both. Only enoki is meant to be leggy.</li><li><strong>Water pooling and mold.</strong> The enclosure is cold and wet with no airflow. Add short fan bursts, and see the <a href="https://shroomlabs.io/guides/mushroom-contamination">contamination guide</a>.</li></ul>
+      <h2 id="faq">FAQ</h2>
+      <h3>What is the best mushroom to grow in winter?</h3>
+      <p>Blue oyster. It fruits at 57 to 59 F in the Shroom Labs profile and 55 to 64 F in extension guidance, and the profile has it colonizing in about 12 days and going from pins to harvest in about 13.</p>
+      <h3>Can I grow mushrooms in a cold basement or garage?</h3>
+      <p>Yes for fruiting, if the room stays above freezing and you can keep a small enclosure humid. Colonization needs warmth, so start the block indoors and move it later. Enoki is the one species that wants a cold room, at or under 59 F.</p>
+      <h3>What humidity do mushrooms need in winter?</h3>
+      <p>The same as in summer: 85 to 95 percent in the enclosure. Pins form at 94 to 95 percent for oyster and enoki. The room can stay at 30 to 50 percent.</p>
+      <h3>Should I run a humidifier in the room?</h3>
+      <p>No. Humidify the enclosure. Holding a whole room at 85 percent in winter wets the walls and windows, and the EPA warns against indoor humidity above 60 percent.</p>
+      <h3>Do mushrooms grow slower in winter?</h3>
+      <p>Colonization slows if the substrate is cold, so keep it at 72 to 75 F. Fruiting is a cool-room job and does not need heat.</p>
+      <h2 id="sources">Sources</h2>
+      <ul><li>Shroom Labs profiles: <a href="https://shroomlabs.io/profiles/blue-oyster">blue oyster</a>, <a href="https://shroomlabs.io/profiles/enoki">enoki</a> and <a href="https://shroomlabs.io/profiles/shiitake">shiitake</a>, stage temperature, humidity, light and duration values</li><li><a href="https://www.epa.gov/mold/brief-guide-mold-moisture-and-your-home" rel="noopener">U.S. EPA, A Brief Guide to Mold, Moisture, and Your Home</a></li><li><a href="https://ucanr.edu/sites/default/files/2012-05/144812.pdf" rel="noopener">UC Cooperative Extension, Cultivating Mushrooms on Small Farms (oyster spawn run, pinhead and cropping parameters)</a></li><li><a href="https://plantpath.psu.edu/about/facilities/mushroom/resources/specialty-mushrooms/production-technology" rel="noopener">Penn State Plant Pathology, Specialty mushroom production technology (Flammulina velutipes)</a></li><li><a href="https://cfaes.osu.edu/fact-sheet/shiitake-mushroom-production-fruiting-harvesting-and-storage" rel="noopener">Ohio State CFAES, Shiitake mushroom production: fruiting, harvesting and storage</a></li><li><a href="https://pubs.extension.wsu.edu/product/a-hobbyist-guide-to-growing-shiitake-mushrooms-on-logs-for-woodland-owners/" rel="noopener">Washington State University Extension, A Hobbyist Guide to Growing Shiitake Mushrooms on Logs</a></li></ul>]]></content:encoded>
+    </item>
     <item>
       <title>Golden Teacher vs Penis Envy: what is documented and what growers report</title>
       <link>https://shroomlabs.io/blog/golden-teacher-vs-penis-envy-documented-traits</link>
