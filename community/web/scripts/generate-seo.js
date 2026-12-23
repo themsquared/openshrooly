@@ -1109,7 +1109,7 @@ export function renderHubPage(profiles) {
       ${hubTempSection(profiles)}
       ${chefLineTeaser(profiles)}
       <p>Growing in a Shrooly or another chamber? See the <a href="/chambers">supported chambers</a>, or read <a href="/what-happened-to-shrooly">what happened to Shrooly</a> if your app stopped working.</p>
-      <p>If you see green, black, pink, or slimy patches on a block, read <a href="/guides/mushroom-contamination">how to tell mold from healthy mycelium</a>.</p>
+      <p>If you see green, black, pink, or slimy patches on a block, read <a href="/guides/mushroom-contamination">how to tell mold from healthy mycelium</a>, or tap through the <a href="/tools/diagnose">mushroom symptom diagnoser</a>.</p>
       ${guides}
       ${toolsList}
       <h2>Common questions</h2>
@@ -1120,7 +1120,7 @@ export function renderHubPage(profiles) {
 
 const HUB_UPDATED = { value: TODAY };
 /** Bump when the /grow template itself changes, so the page date moves even if no profile did. */
-const HUB_TEMPLATE_UPDATED = "2026-12-07";
+const HUB_TEMPLATE_UPDATED = "2026-12-23";
 
 /** The conditions table lists one row per free profile. Chef's line methods have their own page. */
 function hubRows(profiles) {
@@ -1345,13 +1345,14 @@ export function renderToolPage(tool) {
       ...(tool.app
         ? [
             {
-              "@type": "SoftwareApplication",
+              "@type": tool.app.type || "SoftwareApplication",
               "@id": `${url}#app`,
               name: tool.h1,
               url,
               description: tool.answer,
               applicationCategory: tool.app.applicationCategory,
               operatingSystem: tool.app.operatingSystem,
+              ...(tool.app.browserRequirements ? { browserRequirements: tool.app.browserRequirements } : {}),
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               publisher: ORG_REF,
@@ -1390,7 +1391,7 @@ export function renderToolPage(tool) {
 /** /tools: every free grow tool on one page. */
 export function renderToolsHub() {
   const url = `${SITE}/tools`;
-  const answer = "Free mushroom growing calculators: scale a substrate recipe and spawn, get dated stages for a grow profile, and check your chamber's fresh air.";
+  const answer = "Free mushroom growing calculators and a symptom diagnoser: scale substrate, date each stage, check fresh air, or tap through mold, gnats, and stalled kits.";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -1772,7 +1773,7 @@ ${GUIDES.map((g) => `- [${g.h1}](${SITE}/guides/${g.slug}): ${g.answer}`).join("
 
 ## Free grow tools
 
-- [Free mushroom growing tools](${SITE}/tools): every free calculator on one page.
+- [Free mushroom growing tools](${SITE}/tools): every free calculator and the symptom diagnoser on one page.
 - [Shroom Labs grow log](${SITE}/grow-log): ${GROW_LOG.answer}
 ${TOOL_PAGES.map((t) => `- [${t.h1}](${SITE}${t.path}): ${t.answer}`).join("\n")}
 
