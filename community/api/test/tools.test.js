@@ -29,12 +29,32 @@ test("tool pages work without script: a form, a worked example, FAQ, and no inli
   for (const t of TOOL_PAGES) {
     const html = read(`tools/${t.slug}.html`);
     assert.match(html, /<form [^>]*id="tool-form"/);
-    assert.match(html, /<div id="tool-result" class="tool-result" aria-live="polite">[\s\S]*?<table/);
+    if (t.slug === "diagnose") {
+      assert.match(html, /class="dx-glance"/);
+      assert.match(html, /id="dx-actions"[^>]*\bhidden\b/);
+      assert.match(html, /id="dx-copy"/);
+      assert.match(html, /Copy result link/);
+      assert.doesNotMatch(html, /<table class="dx-table/);
+    } else {
+      assert.match(html, /<div id="tool-result" class="tool-result" aria-live="polite">[\s\S]*?<table/);
+    }
     assert.match(html, /"@type":"FAQPage"|"@type": "FAQPage"/);
     assert.match(html, /<script type="module" src="\/js\/tools.js"><\/script>/);
     for (const [, body] of html.matchAll(/<script(?![^>]*\ssrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) assert.equal(body.trim(), "", `${t.slug} inline script`);
     assert.doesNotMatch(html.slice(html.indexOf("<main"), html.indexOf("</main>")), /[\u2013\u2014\u2192\u2190]/, t.slug);
   }
+});
+
+test("the symptom diagnoser is a WebApplication with breadcrumbs, FAQ, and a canonical URL", () => {
+  const html = read("tools/diagnose.html");
+  assert.match(html, /<link rel="canonical" href="https:\/\/shroomlabs\.io\/tools\/diagnose">/);
+  assert.match(html, /"@type":"WebApplication"/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  assert.match(html, /data-tool="diagnose"/);
+  assert.match(html, /href="\/coach"/);
+  assert.ok(read("grow.html").includes('href="/tools/diagnose"'));
+  assert.ok(read("tools.html").includes('href="/tools/diagnose"'));
 });
 
 test("every species page links both tools with its species preset", () => {

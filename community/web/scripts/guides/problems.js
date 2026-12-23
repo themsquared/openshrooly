@@ -102,6 +102,7 @@ ${table("Humidity and fresh air by species, from their profiles", ["Mushroom", "
     },
   ],
   related: [
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Mushrooms not pinning", "/guides/mushrooms-not-pinning"],
     ["Long, leggy mushroom stems", "/guides/leggy-mushroom-stems"],
     ["Dry or cracked mushroom caps", "/guides/dry-cracked-mushroom-caps"],
@@ -174,6 +175,7 @@ ${table("Colonization and pinning conditions, from their profiles", ["Mushroom",
     },
   ],
   related: [
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Humidity and fresh air for mushrooms", "/guides/humidity-and-fresh-air"],
     ["Mushroom contamination", "/guides/mushroom-contamination"],
     ["How to grow mushrooms at home", "/guides/grow-mushrooms-at-home"],
@@ -243,6 +245,7 @@ const leggy = {
     },
   ],
   related: [
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Humidity and fresh air for mushrooms", "/guides/humidity-and-fresh-air"],
     ["Dry or cracked mushroom caps", "/guides/dry-cracked-mushroom-caps"],
     ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
@@ -321,6 +324,7 @@ const dry = {
     },
   ],
   related: [
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Humidity and fresh air for mushrooms", "/guides/humidity-and-fresh-air"],
     ["Long, leggy mushroom stems", "/guides/leggy-mushroom-stems"],
     ["How to grow mushrooms at home", "/guides/grow-mushrooms-at-home"],
@@ -428,6 +432,7 @@ const contamination = {
     },
   ],
   related: [
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Mushrooms not pinning", "/guides/mushrooms-not-pinning"],
     ["Humidity and fresh air for mushrooms", "/guides/humidity-and-fresh-air"],
     ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
