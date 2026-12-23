@@ -4,6 +4,9 @@ import { INDEXED_PROFILES } from "./indexed-profiles.js";
 import { isOffMenu, packLabel } from "./pack.js";
 import { speciesArt } from "./species-art.js";
 
+/** First-visit home grid: a handful of cards, then See all. */
+export const HOME_PREVIEW_COUNT = 6;
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -63,4 +66,40 @@ export function renderProfileCard(p, index = 0) {
 
 export function renderProfileCards(profiles) {
   return profiles.map((p, index) => renderProfileCard(p, index)).join("");
+}
+
+export function isChefProfile(p) {
+  return (p?.tags || []).includes("chef");
+}
+
+function byName(a, b) {
+  return String(a?.name || "").localeCompare(String(b?.name || ""), "en");
+}
+
+/** Culinary first (A to Z), Chef's line after. Off-menu is only included when offMenu is true. */
+export function sortLibraryProfiles(list = [], { chefOnly = false, offMenu = false } = {}) {
+  const rows = (list || []).filter(Boolean);
+  if (offMenu) return rows.filter(isOffMenu).sort(byName);
+  const culinary = rows.filter((p) => !isOffMenu(p));
+  if (chefOnly) return culinary.filter(isChefProfile).sort(byName);
+  return [...culinary.filter((p) => !isChefProfile(p)).sort(byName), ...culinary.filter(isChefProfile).sort(byName)];
+}
+
+export function toCardProfile(p) {
+  return {
+    id: p.id,
+    name: p.name,
+    species: p.species,
+    strain: p.strain || "",
+    pack: p.pack,
+    pack_label: p.pack_label || packLabel(p.pack),
+    tags: p.tags || [],
+    pricing: p.pricing,
+    summary: p.summary || "",
+    stage_list: p.stage_list || (p.stages || []).map((s) => ({ id: s.id, name: s.name, duration_days: s.duration_days })),
+  };
+}
+
+export function homePreviewProfiles(list = [], n = HOME_PREVIEW_COUNT) {
+  return sortLibraryProfiles(list).slice(0, n).map(toCardProfile);
 }
