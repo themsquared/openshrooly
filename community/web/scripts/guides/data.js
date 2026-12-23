@@ -5,14 +5,17 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SUBSTRATES } from "../../public/js/substrate-math.js";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "../../../../data/profiles/culinary");
+const SUBSTRATE_IDS = new Set(SUBSTRATES.flatMap((s) => s.species));
+const LEVELS = ["beginner", "intermediate", "advanced"];
 
 const PROFILES = Object.fromEntries(
   readdirSync(DIR)
     .filter((f) => f.endsWith(".json"))
     .map((f) => JSON.parse(readFileSync(join(DIR, f), "utf8")))
-    .filter((p) => p.pricing?.kind !== "paid")
+    .filter((p) => p.pricing?.kind !== "paid" && p.pack !== "psilocybin" && !p.restricted)
     .map((p) => [p.id, p])
 );
 
@@ -74,14 +77,41 @@ export function lightHoursFor(p, s) {
   return Number(s.light?.duration_hours ?? 0);
 }
 
-/** The free species in the compact shape the two tools use in the browser. */
+function fruitingOf(p) {
+  return p.stages.find((s) => s.id === "fruiting") || p.stages[p.stages.length - 1];
+}
+
+/** The free culinary species in the compact shape the tools use in the browser. Finder fields come from the same profiles. */
 export function toolSpecies() {
   return FREE_IDS.map((id) => {
     const p = profile(id);
+    const tags = p.tags || [];
+    const fruit = fruitingOf(p);
+    const fruitC = Number(fruit.temperature_c);
+    const hyst = Number(fruit.temperature_hysteresis || 0);
+    const rh = Number(fruit.humidity_percent);
+    const rhHyst = Number(fruit.humidity_hysteresis || 0);
     return {
       id,
       name: p.name,
       latin: p.species || "",
+      tags,
+      summary: p.summary || "",
+      days: p.stages.reduce((sum, s) => sum + Number(s.duration_days || 0), 0),
+      difficulty: LEVELS.find((t) => tags.includes(t)) || "",
+      fruitC,
+      fruitMinC: Number(fruit.temperature_warning_min_c ?? fruitC - hyst),
+      fruitMaxC: Number(fruit.temperature_warning_max_c ?? fruitC + hyst),
+      fruitRh: rh,
+      fruitRhMin: rh - rhHyst,
+      fruitRhMax: rh + rhHyst,
+      outdoor: tags.includes("outdoor"),
+      compost: tags.includes("compost"),
+      oyster: tags.includes("oyster"),
+      medicinal: tags.includes("medicinal"),
+      culinary: tags.includes("culinary"),
+      woodlover: tags.includes("woodlover"),
+      hasSubstrate: SUBSTRATE_IDS.has(id),
       stages: p.stages.map((s) => ({
         id: s.id,
         name: s.name,
