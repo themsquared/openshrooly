@@ -4167,7 +4167,7 @@ Use this table to separate benign exudate from a bacterial problem before you ch
 | Yellow lesions turning golden or chocolate brown on wet caps or pins, 2 to 3 mm deep | Bacterial blotch (Pseudomonas tolaasii) from standing surface moisture | Stop misting directly, drop humidity below 85% for 2 to 3 hours and raise airflow |
 | Yellow liquid next to green, grey or black fuzzy patches | Mold plus mycelium releasing defensive metabolites | Discard sealed; see the mushroom contamination guide |
 
-If your block smells sour, fermented or foul, trust your nose over your eyes. Clean mycelium smells like fresh button mushrooms or damp forest soil. A bad smell means bacteria are already digesting the substrate.
+If your block smells sour, fermented or foul, trust your nose over your eyes. Clean mycelium smells like fresh button mushrooms or damp forest soil. A bad smell means bacteria are already digesting the substrate. If the table still leaves you unsure, tap through the mushroom symptom diagnoser.
 
 ### What the amber droplets actually are
 
@@ -4363,7 +4363,7 @@ Throw it out if:
 - Pins keep aborting and stems are tunneled through.
 - Flies keep emerging from the block itself week after week, which means generations are breeding inside it.
 
-When in doubt, bag the block before you open it to look, so you do not release a cloud of adults onto your other kits. For other problems, start with is my block contaminated and why a kit is not growing.
+When in doubt, bag the block before you open it to look, so you do not release a cloud of adults onto your other kits. For other problems, start with is my block contaminated, why a kit is not growing, or tap through the mushroom symptom diagnoser.
 
 ### FAQ
 
@@ -4682,6 +4682,7 @@ Rules that keep it safe:
 - Slow colonization. The substrate is too cold. Mycelium grows fastest warm, and the profiles call for 72 to 75 F. Warm it with a thermostat-controlled mat or move it to a warmer shelf.
 - Leggy stems. Too little fresh air or too little light. Oysters and shiitake need both. Only enoki is meant to be leggy.
 - Water pooling and mold. The enclosure is cold and wet with no airflow. Add short fan bursts, and see the contamination guide.
+- The species hates the cold. Pink oyster and other tropical mushrooms stall in a winter house. The species finder ranks cool-room options instead.
 
 ### FAQ
 
@@ -4795,7 +4796,7 @@ If two weeks go by with nothing, work through mushroom grow kit not growing. It 
 
 ### After the first week
 
-Once pins show, things move fast. Our pearl oyster profile goes from pins to the end of the first harvest in 10 days and blue oyster in 9. Pick oysters as the caps flatten but before the edges flip up. How to fruit an oyster mushroom kit and how to fruit a lion's mane kit cover the rest day by day, and when to harvest mushrooms shows what ready looks like.
+Once pins show, things move fast. Our pearl oyster profile goes from pins to the end of the first harvest in 10 days and blue oyster in 9. Pick oysters as the caps flatten but before the edges flip up. How to fruit an oyster mushroom kit and how to fruit a lion's mane kit cover the rest day by day, and when to harvest mushrooms shows what ready looks like. If the block looks odd instead of pinning, tap through the mushroom symptom diagnoser.
 
 After the first harvest, let the block rest and set it up again for a second flush. UC ANR spaces oyster flushes about 10 days apart (UC ANR). Each one is usually smaller than the last.
 
@@ -5479,7 +5480,7 @@ The difference matters, at least on shiitake. In that Japanese study, bags infec
 
 ### What should you do with a block that has green mold?
 
-Bag it and get it out. The steps for safe removal and cleanup are in the contamination guide, and we will not repeat them here. Three points that are specific to green mold:
+Bag it and get it out. The steps for safe removal and cleanup are in the contamination guide, and we will not repeat them here. If you are still not sure the patch is mold, tap through the mushroom symptom diagnoser. Three points that are specific to green mold:
 
 - Do not scrape it off. The white stage you cannot see is often bigger than the green you can. Penn State calls out people and equipment as the main way green mold moves around a farm. A spoon that touched the patch is now carrying it.
 - Do not save the fruit for dinner. The UF guide says partially contaminated bags may still give one flush. That is a farm yield note, not a food safety pass. On a home kit, mushrooms from a moldy block are not worth the risk.
@@ -5596,6 +5597,8 @@ That matters more than any other choice you make. A small chamber or a tote on a
 - Normal to warm room, about 18 to 24 °C (64 to 75 °F): golden oyster, kept indoors.
 - Warm room or summer with no air conditioning, 24 °C (75 °F) and up: pink oyster.
 - First grow ever: blue oyster, unless your room is warm. Then pink.
+
+If you want a ranked pick from room temperature, experience, and setup, use the species finder.
 
 ### How do blue, pink and golden oyster compare side by side?
 
@@ -5845,7 +5848,7 @@ Most stalled shiitake blocks are one of these:
 - It is in the dark or sealed in a tote with no air.
 - It was soaked again right after a harvest with no rest.
 
-Mushroom grow kit not growing walks through each of these causes in order.
+Mushroom grow kit not growing walks through each of these causes in order. If the block looks moldy, slimy, or stalled in a way this list does not cover, tap through the mushroom symptom diagnoser.
 
 ### FAQ
 
@@ -6110,7 +6113,7 @@ Lion's mane should be white. Every other color is the mushroom telling you somet
 | Brown all over, after picking | In the fridge or on the counter | Storage browning | Store colder and use sooner |
 | Brown, dry, crusty tips | On the block | Very dry air | Raise humidity |
 
-The rest of this post walks through each one with the numbers behind it.
+The rest of this post walks through each one with the numbers behind it. If the color does not match a row, tap through the mushroom symptom diagnoser.
 
 ### Why is my lion's mane turning pink?
 
@@ -6982,7 +6985,7 @@ Our profile expects knobs within the 5 day pinning stage. If there is nothing a 
 - It sits in the dark, or in bright light all day and night.
 - The cut dried out or was never made.
 
-Mushroom grow kit not growing walks through each cause in order.
+Mushroom grow kit not growing walks through each cause in order. If you are looking at a color, smell, or patch you cannot place, tap through the mushroom symptom diagnoser.
 
 ### FAQ
 
@@ -7102,7 +7105,7 @@ After the first harvest, pull off any stem bits left in the cut and let the bloc
 
 ### If your oyster kit is not fruiting
 
-Give it two weeks from the day you open it. If nothing has happened by then, the cause is almost always one of the same few things: the block was not fully colonized, the room is too warm, the cut dried out, there is too little fresh air, or it sits in a dark cupboard. Mushroom grow kit not growing walks through them in order, and why your mushrooms are not pinning covers fruiting triggers in more depth.
+Give it two weeks from the day you open it. If nothing has happened by then, the cause is almost always one of the same few things: the block was not fully colonized, the room is too warm, the cut dried out, there is too little fresh air, or it sits in a dark cupboard. Mushroom grow kit not growing walks through them in order, why your mushrooms are not pinning covers fruiting triggers in more depth, and the mushroom symptom diagnoser turns what you see into a next step.
 
 ### FAQ
 

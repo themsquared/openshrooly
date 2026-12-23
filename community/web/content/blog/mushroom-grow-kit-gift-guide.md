@@ -8,6 +8,8 @@ category: Seasonal
 answer: Start it within a few days if you can. A kit is a block of living mycelium, and it keeps aging on the shelf. If you have to wait, keep the bag closed and put it in the fridge at about 4 °C (39 °F). Penn State counts one day of mycelium growth at 23 °C (73 °F) as about one week at 4 °C, so the fridge slows it roughly 7 times. Never freeze it, and keep it under 27 °C (81 °F), where heat starts to damage mycelium. Pink oyster is the exception and should not go in the fridge at all, since it stopped growing at 10 °C (50 °F) in a lab test. Once you open it, keep oysters at 15 to 18 °C (59 to 64 °F) with damp air, fresh air and room light. Pins usually show in 4 to 5 days and the first harvest is done in about 2 weeks.
 related:
   - Mushroom grow kit not growing | /guides/mushroom-grow-kit-not-growing
+  - Mushroom symptom diagnoser | /tools/diagnose
+  - Species finder | /tools/species-finder
   - Easiest mushrooms to grow at home | /guides/easiest-mushrooms-to-grow
   - Grow timeline calculator | /tools/grow-timeline
   - How to fruit an oyster mushroom kit | /blog/how-to-fruit-an-oyster-mushroom-kit
@@ -88,7 +90,7 @@ If two weeks go by with nothing, work through [mushroom grow kit not growing](/g
 
 ## After the first week
 
-Once pins show, things move fast. Our pearl oyster profile goes from pins to the end of the first harvest in 10 days and blue oyster in 9. Pick oysters as the caps flatten but before the edges flip up. [How to fruit an oyster mushroom kit](/blog/how-to-fruit-an-oyster-mushroom-kit) and [how to fruit a lion's mane kit](/blog/how-to-fruit-a-lions-mane-kit) cover the rest day by day, and [when to harvest mushrooms](/blog/when-to-harvest-mushrooms) shows what ready looks like.
+Once pins show, things move fast. Our pearl oyster profile goes from pins to the end of the first harvest in 10 days and blue oyster in 9. Pick oysters as the caps flatten but before the edges flip up. [How to fruit an oyster mushroom kit](/blog/how-to-fruit-an-oyster-mushroom-kit) and [how to fruit a lion's mane kit](/blog/how-to-fruit-a-lions-mane-kit) cover the rest day by day, and [when to harvest mushrooms](/blog/when-to-harvest-mushrooms) shows what ready looks like. If the block looks odd instead of pinning, tap through the [mushroom symptom diagnoser](/tools/diagnose).
 
 After the first harvest, let the block rest and set it up again for a second flush. UC ANR spaces oyster flushes about 10 days apart ([UC ANR](https://ucanr.edu/sites/default/files/2012-05/144772.pdf)). Each one is usually smaller than the last.
 
