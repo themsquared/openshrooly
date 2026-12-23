@@ -9,10 +9,23 @@ import { difficultyLabel, rhRangeText, tempRangeText } from "./species-finder-ma
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export const table = (caption, heads, rows) =>
-  `<div class="table-wrap"><table class="conditions-table tool-table"><caption>${caption}</caption><thead><tr>${heads
+export const table = (caption, heads, rows, { desktop = false } = {}) =>
+  `<div class="table-wrap${desktop ? " tool-desktop" : ""}"><table class="conditions-table tool-table"><caption>${caption}</caption><thead><tr>${heads
     .map((h) => `<th scope="col">${h}</th>`)
     .join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+
+export function stackCards(items) {
+  return `<div class="tool-stack">${items
+    .map(
+      (item) =>
+        `<article class="tool-stack-card${item.kicker ? " tool-stack-harvest" : ""}">${
+          item.kicker ? `<p class="tool-stack-kicker">${item.kicker}</p>` : ""
+        }<h3>${item.title}</h3><p class="tool-stack-when">${item.when}</p>${
+          item.detail ? `<p>${item.detail}</p>` : ""
+        }${item.note ? `<p class="muted">${item.note}</p>` : ""}</article>`
+    )
+    .join("")}</div>`;
+}
 
 /** Result block for the timeline. Without a start date it shows day numbers. Shared with the browser. */
 export function timelineResult(species, plan, { fromKit = false } = {}) {
@@ -25,8 +38,23 @@ export function timelineResult(species, plan, { fromKit = false } = {}) {
   );
   const h = plan.harvest;
   const when = dates ? span(h) : `day ${h.from} to day ${h.to}`;
+  const cards = [
+    ...plan.rows.map((r) => ({
+      title: esc(r.name),
+      when: fmt(r),
+      detail: `${r.days} ${Number(r.days) === 1 ? "day" : "days"} · ${tempText(r.c)} · ${r.rh}%`,
+      note: `${fanLine(r)} · ${lightLine(r)}`,
+    })),
+    {
+      kicker: "Harvest",
+      title: "Expected harvest",
+      when,
+      note: "Pick each cluster when it is ready.",
+    },
+  ];
   return `<p class="tool-summary"><strong>${esc(species.name)}: about ${plan.total} days${fromKit ? " from a colonized kit" : ""}.</strong> First harvest window: ${when}.</p>
-${table(`${esc(species.name)} grow timeline`, ["Stage", dates ? "Dates" : "Days", "Length (days)", "Temperature", "Humidity", "Fresh air", "Light"], rows)}
+${stackCards(cards)}
+${table(`${esc(species.name)} grow timeline`, ["Stage", dates ? "Dates" : "Days", "Length (days)", "Temperature", "Humidity", "Fresh air", "Light"], rows, { desktop: true })}
 <p class="muted">Numbers from the free <a href="/profiles/${species.id}">${esc(species.name)} grow profile</a>. Mushrooms run on their own clock, so move to the next stage when you see the signs, not only when the date comes.</p>`;
 }
 
@@ -69,6 +97,12 @@ export function substrateResult(plan, species = []) {
   const rows = plan.dry.map(
     (d) => `<tr><th scope="row">${esc(d.name)}</th><td>${g(d.g)}${d.liters ? `, about ${d.liters.toFixed(1)} L` : ""}</td><td>${d.wet ? "Wet, as collected" : "Dry, as bought"}</td></tr>`
   );
+  const notes = [
+    ...plan.dry.map((d) => ({ title: esc(d.name), when: `${g(d.g)}${d.liters ? `, about ${d.liters.toFixed(1)} L` : ""}`, note: d.wet ? "Wet, as collected" : "Dry, as bought" })),
+    { title: "Gypsum", when: plan.gypsum > 0 ? g(plan.gypsum) : "None", note: plan.gypsum > 0 ? "Dry" : "Not used in this recipe" },
+    { title: "Water to field capacity", when: waterText(plan.water), note: plan.water > 0 ? "Hold back about a tenth, then squeeze test" : "Add none" },
+    { title: "Grain spawn", when: g(plan.spawn), note: `${plan.spawnPercent}% of the wet substrate` },
+  ];
   rows.push(`<tr><th scope="row">Gypsum</th><td>${plan.gypsum > 0 ? g(plan.gypsum) : "None"}</td><td>${plan.gypsum > 0 ? "Dry" : "Not used in this recipe"}</td></tr>`);
   rows.push(`<tr><th scope="row">Water to field capacity</th><td>${waterText(plan.water)}</td><td>${plan.water > 0 ? "Hold back about a tenth, then squeeze test" : "Add none"}</td></tr>`);
   rows.push(`<tr><th scope="row">Grain spawn</th><td>${g(plan.spawn)}</td><td>${plan.spawnPercent}% of the wet substrate</td></tr>`);
@@ -76,7 +110,8 @@ export function substrateResult(plan, species = []) {
   const links = sub.species.filter((id) => names.has(id)).map((id) => `<a href="/profiles/${id}">${esc(names.get(id))}</a>`);
   const range = sub.spawn.low === sub.spawn.high ? `${sub.spawn.low}%` : `${sub.spawn.low} to ${sub.spawn.high}%`;
   return `<p class="tool-summary"><strong>${esc(sub.short)}: ${g(plan.wet)} of wet substrate plus ${g(plan.spawn)} of spawn, ${g(plan.total)} in all.</strong></p>
-${table(`${esc(sub.short)} amounts`, ["Ingredient", "Amount", "Notes"], rows)}
+${stackCards(notes)}
+${table(`${esc(sub.short)} amounts`, ["Ingredient", "Amount", "Notes"], rows, { desktop: true })}
 <p>${esc(sub.prep)} ${esc(sub.note)} Common spawn rate for this substrate: ${range}.</p>
 ${links.length ? `<p>Grow profiles that use it: ${links.join(", ")}.</p>` : ""}
 <p class="muted">Field capacity means a hard squeeze gives a few drops, not a stream. Weights are scaled from the published recipes in the sources below.</p>`;

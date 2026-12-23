@@ -3,8 +3,9 @@
  * JavaScript and crawlers see real numbers. js/tools.js takes over the form in the browser.
  */
 import { airChanges, chamberLiters, flowLpm, REFERENCE_ACH, round, timeline } from "../../public/js/tool-math.js";
-import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, finderResult, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
+import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, finderResult, stackCards, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
+import { AIR_PRESETS, DATE_PRESETS, SUBSTRATE_PRESETS } from "../../public/js/tool-state.js";
 import { DEFAULT_FILTERS, livePreviewText, rankSpecies, TEMP_BANDS } from "../../public/js/species-finder-math.js";
 import { link, toolSpecies } from "../guides/data.js";
 
@@ -24,6 +25,21 @@ function speciesSelect(id, selected) {
   return `<select id="${id}" name="species">${SPECIES.map((s) => `<option value="${s.id}"${s.id === selected ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>`;
 }
 
+function pills(name, legend, options, selected) {
+  return `<fieldset class="finder-pills"><legend>${esc(legend)}</legend>${options
+    .map(
+      ([value, label]) =>
+        `<label class="finder-pill"><input type="radio" name="${name}" value="${esc(value)}"${value === selected ? " checked" : ""}> ${esc(label)}</label>`
+    )
+    .join("")}</fieldset>`;
+}
+
+function presetButtons(presets, attr, legend) {
+  return `<fieldset class="finder-pills tool-presets"><legend>${esc(legend)}</legend>${presets
+    .map((p) => `<button type="button" class="finder-pill tool-preset" ${attr}="${esc(p.id)}">${esc(p.label)}</button>`)
+    .join("")}</fieldset>`;
+}
+
 /* ---------- grow timeline ---------- */
 
 const exampleSpecies = byId("pearl-oyster");
@@ -36,19 +52,20 @@ const growTimeline = {
   script: "/js/tools.js",
   title: "Mushroom grow timeline calculator: dates for every stage",
   h1: "Mushroom grow timeline calculator",
+  short: "Grow timeline",
+  sub: "Start date in. Harvest dates on your calendar.",
+  best: "Best for: kits and first blocks.",
   description: "Pick a mushroom and a start date to get the date each stage begins, its temperature, humidity, and light, and your harvest window. Add it to your calendar.",
+  lede: "Pick a mushroom and a start date. Get every stage on the calendar, plus a file for your phone.",
   answer: `Pick a mushroom and the day you start, and this calculator lists the date each stage begins, the temperature, humidity, fresh air, and light to use, and your first harvest window. Totals run from ${allTotals[0][1]} days for ${allTotals[0][0].name.toLowerCase()} to ${allTotals[allTotals.length - 1][1]} days for ${allTotals[allTotals.length - 1][0].name.toLowerCase()}. You can save every stage to your calendar as an .ics file.`,
   form: () => `<form class="tool-form card" id="tool-form" data-tool="grow-timeline" novalidate>
   <label for="tl-species">Mushroom</label>
   ${speciesSelect("tl-species", exampleSpecies.id)}
   <label for="tl-start">Start date</label>
   <input id="tl-start" name="start" type="date" required>
-  <fieldset class="tool-choice">
-    <legend>Starting from</legend>
-    <label class="toggle"><input type="radio" name="from" value="spawn" checked> A fresh block or bag (colonization ahead)</label>
-    <label class="toggle"><input type="radio" name="from" value="kit"> A fully colonized kit or block</label>
-  </fieldset>
-  <div class="tool-actions"><button type="submit" class="button">Show my dates</button><button type="button" class="button secondary" id="tl-ics" disabled>Add to calendar (.ics)</button></div>
+  ${presetButtons(DATE_PRESETS, "data-date-preset", "Jump to")}
+  ${pills("from", "Starting from", [["spawn", "Fresh block"], ["kit", "Colonized kit"]], "spawn")}
+  <div class="tool-actions"><button type="submit" class="button">Show my dates</button><button type="button" class="button secondary" id="tl-ics" disabled>Add to calendar (.ics)</button><button type="button" class="button secondary" id="tool-copy">Copy link</button></div>
 </form>`,
   result: () => timelineResult(exampleSpecies, examplePlan),
   sections: [
@@ -122,9 +139,14 @@ const freshAir = {
   script: "/js/tools.js",
   title: "Mushroom fresh air calculator: air changes per hour for your chamber",
   h1: "Mushroom fresh air and humidity planner",
+  short: "Fresh air planner",
+  sub: "Chamber size plus fan flow, in air changes.",
+  best: "Best for: monotubs, tents, and smart chambers.",
   description: "Enter your grow chamber size and fan flow to get air changes per hour, next to the humidity and fan cycle your mushroom needs. Works in cm or inches.",
+  lede: "Enter your chamber and fan. See air changes per hour next to the humidity your mushroom wants.",
   answer: `Enter your chamber size and fan flow, and this planner works out how many times an hour your fan replaces the air in the chamber, next to the humidity and fan cycle your mushroom's profile uses. Oyster growing rooms are commonly run at about ${REFERENCE_ACH.low} to ${REFERENCE_ACH.high} fresh air changes an hour while fruiting, so you get a number to compare against.`,
   form: () => `<form class="tool-form card" id="tool-form" data-tool="fresh-air-planner" novalidate>
+  ${presetButtons(AIR_PRESETS, "data-air-preset", "Chamber")}
   <div class="tool-grid">
     <div><label for="fa-species">Mushroom</label>${speciesSelect("fa-species", exampleSpecies.id)}</div>
     <div><label for="fa-stage">Stage</label><select id="fa-stage" name="stage">${exampleSpecies.stages
@@ -137,17 +159,18 @@ const freshAir = {
       <div><label for="fa-w">Width</label><input id="fa-w" name="w" type="number" inputmode="decimal" min="0" step="any" value="${EX.w}"></div>
       <div><label for="fa-h">Height</label><input id="fa-h" name="h" type="number" inputmode="decimal" min="0" step="any" value="${EX.h}"></div>
     </div>
-    <label for="fa-unit">Units</label><select id="fa-unit" name="unit"><option value="cm" selected>cm</option><option value="in">inches</option></select>
+    ${pills("unit", "Size units", [["cm", "cm"], ["in", "inches"]], EX.unit)}
   </fieldset>
   <div class="tool-grid">
     <div><label for="fa-flow">Fan flow</label><input id="fa-flow" name="flow" type="number" inputmode="decimal" min="0" step="any" value="${EX.flow}"></div>
     <div><label for="fa-flow-unit">Flow units</label><select id="fa-flow-unit" name="flowUnit"><option value="cfm" selected>CFM</option><option value="m3h">m³/h</option><option value="lpm">L/min</option></select></div>
   </div>
   <div class="tool-grid">
-    <div><label for="fa-run">Fan runs for (seconds)</label><input id="fa-run" name="run" type="number" inputmode="numeric" min="0" step="1" value="${exFruit.fan.run}"></div>
+    <div><label for="fa-run">Fan on (seconds)</label><input id="fa-run" name="run" type="number" inputmode="numeric" min="0" step="1" value="${exFruit.fan.run}"></div>
     <div><label for="fa-every">Every (minutes)</label><input id="fa-every" name="every" type="number" inputmode="numeric" min="0" step="1" value="${exFruit.fan.every}"></div>
   </div>
-  <p class="muted tool-note">The fan cycle fills in from the profile when you change the mushroom or stage. Use the flow printed on your fan's label or spec sheet.</p>
+  <div class="tool-actions"><button type="button" class="button secondary" id="tool-copy">Copy link</button></div>
+  <p class="muted tool-note">Fan cycle fills in from the profile. Use the flow on your fan's label.</p>
 </form>`,
   result: () => airResult(exampleSpecies, exFruit, exLiters, exAir),
   sections: [
@@ -217,10 +240,20 @@ export const SUBSTRATE_SOURCES = {
 
 const exSub = byIdSubstrate("cvg");
 const exPlan = substratePlan(exSub, batchWet(exSub), exSub.spawn.default);
-const recipeRows = SUBSTRATES.map((s) => {
+const recipeShare = (s) => {
   const total = batchWet(s);
   const dry = s.dry.map((d) => `${Math.round((d.g / total) * 100)}% ${d.name.toLowerCase()}`).join(", ");
-  return `<tr><th scope="row">${esc(s.short)}</th><td>${dry}${s.gypsum ? `, ${Math.round((s.gypsum / total) * 100)}% gypsum` : ""}${s.water ? `, ${Math.round((s.water / total) * 100)}% water` : ""}</td><td>${s.spawn.low === s.spawn.high ? s.spawn.low : `${s.spawn.low} to ${s.spawn.high}`}%</td><td>${s.species.map((id) => link(id)).join(", ")}</td></tr>`;
+  const extra = `${s.gypsum ? `, ${Math.round((s.gypsum / total) * 100)}% gypsum` : ""}${s.water ? `, ${Math.round((s.water / total) * 100)}% water` : ""}`;
+  const spawn = s.spawn.low === s.spawn.high ? `${s.spawn.low}%` : `${s.spawn.low} to ${s.spawn.high}%`;
+  return { dry: `${dry}${extra}`, spawn };
+};
+const recipeRows = SUBSTRATES.map((s) => {
+  const share = recipeShare(s);
+  return `<tr><th scope="row">${esc(s.short)}</th><td>${share.dry}</td><td>${share.spawn}</td><td>${s.species.map((id) => link(id)).join(", ")}</td></tr>`;
+});
+const recipeCardItems = SUBSTRATES.map((s) => {
+  const share = recipeShare(s);
+  return { title: esc(s.short), when: share.dry, detail: `Spawn ${share.spawn}`, note: s.species.map((id) => link(id)).join(", ") };
 });
 
 const substrateCalc = {
@@ -229,19 +262,20 @@ const substrateCalc = {
   sources: SUBSTRATE_SOURCES,
   title: "Free mushroom substrate calculator: CVG, Master's Mix, sawdust, straw",
   h1: "Mushroom substrate and spawn calculator",
+  short: "Substrate calculator",
+  sub: "Scale coir, water, and spawn to your tub.",
+  best: "Best for: CVG, Master's Mix, and straw.",
   description: "Free mushroom substrate and CVG calculator. Enter a tub size or wet weight and get ingredients, water to field capacity, gypsum, and spawn for any recipe.",
+  lede: "Pick a recipe and a tub size. Get every ingredient, the water, and the spawn to mix in.",
   answer: `This free mushroom substrate calculator, including a CVG calculator, scales a published recipe to your batch. Pick a substrate, enter your container size or the wet weight you want, and set a spawn rate. It lists each dry ingredient, the water to reach field capacity, the gypsum, and the grain spawn to mix in. One standard CVG batch, a 650 g coir brick, makes about ${gramsText(batchWet(exSub))} of wet substrate.`,
   form: () => `<form class="tool-form card" id="tool-form" data-tool="substrate-calculator" novalidate>
   <label for="sc-sub">Substrate</label>
   <select id="sc-sub" name="substrate">${SUBSTRATES.map((s) => `<option value="${s.id}"${s.id === exSub.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
-  <fieldset class="tool-choice">
-    <legend>Size by</legend>
-    <label class="toggle"><input type="radio" name="by" value="weight" checked> Target wet substrate weight</label>
-    <label class="toggle"><input type="radio" name="by" value="container"> Container or tub size</label>
-  </fieldset>
+  ${presetButtons(SUBSTRATE_PRESETS, "data-sub-preset", "Common batches")}
+  ${pills("by", "Size by", [["weight", "Wet weight"], ["container", "Tub size"]], "weight")}
   <div class="tool-grid" data-by="weight">
     <div><label for="sc-wet">Wet substrate weight</label><input id="sc-wet" name="wet" type="number" inputmode="decimal" min="0" step="any" value="${(batchWet(exSub) / 1000).toFixed(2)}"></div>
-    <div><label for="sc-wet-unit">Units</label><select id="sc-wet-unit" name="wetUnit"><option value="kg" selected>kg</option><option value="lb">lb</option></select></div>
+    <div>${pills("wetUnit", "Weight units", [["kg", "kg"], ["lb", "lb"]], "kg")}</div>
   </div>
   <div class="tool-grid three" data-by="container" hidden>
     <div><label for="sc-vol">Container size</label><input id="sc-vol" name="vol" type="number" inputmode="decimal" min="0" step="any" value="60"></div>
@@ -250,7 +284,8 @@ const substrateCalc = {
   </div>
   <label for="sc-spawn">Spawn rate (% of wet substrate)</label>
   <input id="sc-spawn" name="spawn" type="number" inputmode="decimal" min="0" max="100" step="any" value="${exSub.spawn.default}">
-  <p class="muted tool-note">Container sizing uses a rough packed density for each substrate. A monotub is usually filled 10 to 13 cm (4 to 5 in) deep, about a quarter of a 60 L tub. Weigh your first batch and switch to weight.</p>
+  <div class="tool-actions"><button type="button" class="button" id="sc-copy-recipe">Copy recipe</button><button type="button" class="button secondary" id="tool-copy">Copy link</button></div>
+  <p class="muted tool-note">A monotub is usually filled 10 to 13 cm (4 to 5 in) deep, about a quarter of a 60 L tub. Weigh your first batch.</p>
 </form>`,
   result: () => substrateResult(exPlan, SPECIES),
   app: { applicationCategory: "LifestyleApplication", operatingSystem: "Any device with a web browser" },
@@ -268,7 +303,8 @@ const substrateCalc = {
     {
       h2: "How does the substrate calculator work?",
       html: `<p>Each substrate starts from one published batch, listed in the sources. The calculator scales every ingredient by the same factor so the batch weighs what you asked for when wet. Spawn is added on top as a percent of the wet substrate weight.</p>
-${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spawn rate", "Grow profiles"], recipeRows)}`,
+${stackCards(recipeCardItems)}
+${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spawn rate", "Grow profiles"], recipeRows, { desktop: true })}`,
     },
     {
       h2: "CVG calculator: how much do I need for a 60 L monotub?",
@@ -328,6 +364,9 @@ const speciesFinder = {
   split: true,
   title: "What mushroom should I grow? Species finder for your room",
   h1: "What mushroom should I grow?",
+  short: "Species finder",
+  sub: "Rank a mushroom for your room.",
+  best: "Best for: picking a first grow.",
   description: "Pick your room temperature, experience, setup, and goal to rank public culinary mushroom species from Shroom Labs grow profiles.",
   lede: `Tap your room, experience, and setup. We rank ${SPECIES.length} public culinary mushrooms for you.`,
   answer: `Answer four questions and this finder ranks ${SPECIES.length} public culinary grow profiles for your room, experience, setup, and goal. ${finderFast.name} is the fastest here at about ${finderFast.days} days. ${finderSlow.name} is the longest at about ${finderSlow.days} days. ${finderBeginner.length} species are tagged as a first grow.`,
@@ -440,6 +479,9 @@ const diagnose = {
   script: "/js/tools.js",
   title: "Mushroom grow symptom diagnoser: mold, gnats, stalled kits",
   h1: "Mushroom grow symptom diagnoser",
+  short: "Symptom diagnoser",
+  sub: "Tap what you see. Get the next step.",
+  best: "Best for: mold, stalls, and gnats.",
   description: "Tap your grow stage and what you see. Get a plain-English cause, what to do next, and a link to the full guide. Built for a phone.",
   answer: "Tap your grow stage, then what you see. Two or three taps later you get a likely cause, how urgent it is, and what to do next.",
   form: () => diagnoseFormHtml(),
