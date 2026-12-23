@@ -10,6 +10,7 @@ species: pearl-oyster, button-cremini
 related:
   - Pearl oyster grow profile | /profiles/pearl-oyster
   - Button / cremini grow profile | /profiles/button-cremini
+  - Species finder | /tools/species-finder
   - Grow mushrooms at home | /guides/grow-mushrooms-at-home
   - Grow hub | /grow
   - How to fruit an oyster mushroom kit | /blog/how-to-fruit-an-oyster-mushroom-kit
