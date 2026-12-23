@@ -89,7 +89,7 @@ function choice(name, item) {
 /** Step 1 of the diagnoser, server rendered so the page works without script. JS reveals later steps. */
 export function diagnoseFormHtml() {
   return `<form class="tool-form card dx-form" id="tool-form" data-tool="diagnose" novalidate>
-  <p class="dx-progress muted" id="dx-progress" hidden>Step 1 of 3</p>
+  <p class="dx-progress muted" id="dx-progress">Step 1 of 3</p>
   <fieldset data-dx-step="stage">
     <legend>What stage is your grow in?</legend>
     <div class="dx-choices">${STAGES.map((s) => choice("stage", s)).join("")}</div>
@@ -103,23 +103,33 @@ export function diagnoseFormHtml() {
     <p class="muted dx-check-hint" id="dx-check-hint"></p>
     <div class="dx-choices" id="dx-check"></div>
   </fieldset>
-  <div class="tool-actions">
+  <div class="tool-actions dx-actions" id="dx-actions" hidden>
+    <button type="button" class="button" id="dx-copy" hidden>Copy result link</button>
     <button type="button" class="button secondary" id="dx-back" hidden>Back</button>
     <button type="button" class="button secondary" id="dx-reset" hidden>Start over</button>
   </div>
-  <p class="muted tool-note">Two or three taps. No account needed. You can copy the result link to send it to someone.</p>
 </form>`;
 }
 
 export function diagnoseOverviewHtml() {
-  const rows = SYMPTOMS.map((s) => {
+  const items = SYMPTOMS.map((s) => {
     const outcome = OUTCOMES[s.defaultOutcome];
     const urgency = URGENCY[outcome.urgency];
-    return `<tr><th scope="row">${esc(s.label)}</th><td>${esc(urgency.label)}</td><td>${esc(outcome.cause)}</td></tr>`;
+    return `<article class="dx-glance-item" data-urgency="${esc(urgency.id)}">
+<p class="dx-badge">${esc(urgency.label)}</p>
+<h3>${esc(s.label)}</h3>
+<p>${esc(outcome.cause)}</p>
+</article>`;
   });
-  return `<p class="tool-summary"><strong>Pick a stage, then what you see.</strong> The usual first stop is a colored patch, yellow beads, gnats, a kit that will not pin, skinny stems, cracked caps, white fuzz, a lion's mane that changed color, or slime.</p>
-<div class="table-wrap"><table class="dx-table tool-table"><caption>Common grow symptoms at a glance</caption><thead><tr><th scope="col">What you see</th><th scope="col">Urgency</th><th scope="col">Likely cause</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
-<p class="muted">This table is the starting point. The taps above narrow it with one extra check when that check actually changes what you should do.</p>`;
+  return `<div class="dx-glance">${items.join("")}</div>`;
+}
+
+export function diagnoseActionsHtml() {
+  return `<div class="tool-actions dx-actions">
+<button type="button" class="button" id="dx-copy">Copy result link</button>
+<button type="button" class="button secondary" id="dx-back">Back</button>
+<button type="button" class="button secondary" id="dx-reset">Start over</button>
+</div>`;
 }
 
 export function diagnoseResultHtml(outcome) {
@@ -127,7 +137,7 @@ export function diagnoseResultHtml(outcome) {
   const urgency = URGENCY[outcome.urgency];
   const steps = outcome.steps.map((s) => `<li>${esc(s)}</li>`).join("");
   const links = outcome.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("");
-  return `<article class="dx-result" data-urgency="${esc(urgency.id)}">
+  return `<article class="dx-result" data-urgency="${esc(urgency.id)}" tabindex="-1">
 <p class="dx-badge">${esc(urgency.label)}</p>
 <p class="tool-summary"><strong>${esc(outcome.cause)}</strong></p>
 <h3>How to be sure</h3>
@@ -136,7 +146,8 @@ export function diagnoseResultHtml(outcome) {
 <ol>${steps}</ol>
 <h3>Read more</h3>
 <ul class="faq-links">${links}</ul>
-</article>`;
+</article>
+${diagnoseActionsHtml()}`;
 }
 
 /** Symptom radios for a stage. Used by the browser when the visitor picks a stage. */

@@ -15,7 +15,7 @@ import {
   serializeDiagnoseState,
   symptomsForStage,
 } from "../public/js/diagnose.js";
-import { diagnoseFormHtml, diagnoseOverviewHtml, diagnoseResultHtml } from "../public/js/tool-render.js";
+import { diagnoseActionsHtml, diagnoseFormHtml, diagnoseOverviewHtml, diagnoseResultHtml } from "../public/js/tool-render.js";
 
 const PUBLIC = join(import.meta.dirname, "..", "public");
 const DASH = /[\u2013\u2014\u2190-\u21ff]/;
@@ -81,11 +81,42 @@ test("every diagnoser link exists on disk, and copy has no dashes or arrows", ()
     assert.ok(existsSync(file), href);
   }
   for (const s of diagnoseCopyStrings()) assert.doesNotMatch(s, DASH, s.slice(0, 80));
-  assert.doesNotMatch(diagnoseFormHtml() + diagnoseOverviewHtml(), DASH);
+  assert.doesNotMatch(diagnoseFormHtml() + diagnoseOverviewHtml() + diagnoseActionsHtml(), DASH);
   const html = diagnoseResultHtml(resolveDiagnosis({ stage: "fruiting", see: "spots", check: "wipes" }));
   assert.match(html, /dx-badge/);
   assert.match(html, /Toss it safely/);
   assert.doesNotMatch(html, /<script/);
+});
+
+test("step 1 ships with Back, Start over, and Copy hidden on the actions bar", () => {
+  const form = diagnoseFormHtml();
+  assert.match(form, /id="dx-actions"[^>]*\bhidden\b/);
+  assert.match(form, /id="dx-back"[^>]*\bhidden\b/);
+  assert.match(form, /id="dx-reset"[^>]*\bhidden\b/);
+  assert.match(form, /id="dx-copy"[^>]*\bhidden\b/);
+  assert.doesNotMatch(form, /You can copy the result link/);
+  const css = readFileSync(join(PUBLIC, "css/style.css"), "utf8");
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
+
+test("the result card comes first, then Copy link, Back, and Start over", () => {
+  const html = diagnoseResultHtml(resolveDiagnosis({ stage: "fruiting", see: "spots", check: "wipes" }));
+  const resultAt = html.indexOf('class="dx-result"');
+  const actionsAt = html.indexOf("Copy result link");
+  const backAt = html.indexOf(">Back<");
+  assert.ok(resultAt >= 0 && actionsAt > resultAt);
+  assert.ok(backAt > actionsAt);
+  assert.ok(html.indexOf("Start over") > backAt);
+  assert.match(html, /id="dx-copy"/);
+});
+
+test("the glance section is stacked cards, not a squeezed table", () => {
+  const html = diagnoseOverviewHtml();
+  assert.match(html, /class="dx-glance"/);
+  assert.match(html, /class="dx-glance-item"/);
+  assert.match(html, /class="dx-badge"/);
+  assert.doesNotMatch(html, /<table/);
+  assert.equal((html.match(/dx-glance-item/g) || []).length, SYMPTOMS.length);
 });
 
 test("the browser script never assigns innerHTML in the diagnoser", () => {
@@ -96,4 +127,9 @@ test("the browser script never assigns innerHTML in the diagnoser", () => {
   assert.doesNotMatch(chunk, /\.innerHTML\s*=/);
   assert.match(chunk, /replaceChildren/);
   assert.match(chunk, /textContent/);
+  assert.match(chunk, /history\.pushState/);
+  assert.match(chunk, /popstate/);
+  assert.match(chunk, /clipboard\.writeText/);
+  assert.match(chunk, /Link copied/);
+  assert.match(chunk, /putActions\(out\)/);
 });

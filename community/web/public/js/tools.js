@@ -5,8 +5,6 @@ import { airChanges, buildIcs, chamberLiters, flowLpm, isoDay, timeline } from "
 import { airResult, substrateResult, timelineResult } from "./tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan } from "./substrate-math.js";
 import {
-  OUTCOMES,
-  SYMPTOMS,
   URGENCY,
   diagnoseStep,
   parseDiagnoseState,
@@ -164,6 +162,8 @@ function el(tag, attrs = {}, ...kids) {
 
 function diagnoser() {
   const progress = document.getElementById("dx-progress");
+  const actions = document.getElementById("dx-actions");
+  const copy = document.getElementById("dx-copy");
   const back = document.getElementById("dx-back");
   const reset = document.getElementById("dx-reset");
   const seeBox = document.getElementById("dx-see");
@@ -171,6 +171,9 @@ function diagnoser() {
   const checkLegend = document.getElementById("dx-check-legend");
   const checkHint = document.getElementById("dx-check-hint");
   let lastSee = "";
+  let dxStack = 0;
+  let applying = false;
+  let copyTimer = 0;
 
   function radios(name) {
     return [...form.querySelectorAll(`input[name="${name}"]`)];
@@ -213,114 +216,171 @@ function diagnoser() {
     }
   }
 
-  function mountOverview() {
-    const rows = SYMPTOMS.map((s) => {
-      const outcome = OUTCOMES[s.defaultOutcome];
-      return el(
-        "tr",
-        {},
-        el("th", { scope: "row" }, s.label),
-        el("td", {}, URGENCY[outcome.urgency].label),
-        el("td", {}, outcome.cause)
-      );
-    });
-    const wrap = el(
-      "div",
-      { className: "table-wrap" },
-      el(
-        "table",
-        { className: "dx-table tool-table" },
-        el("caption", {}, "Common grow symptoms at a glance"),
-        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "What you see"), el("th", { scope: "col" }, "Urgency"), el("th", { scope: "col" }, "Likely cause"))),
-        el("tbody", {}, ...rows)
-      )
-    );
-    out.replaceChildren(
-      el("p", { className: "tool-summary" }, el("strong", {}, "Pick a stage, then what you see."), " The usual first stop is a colored patch, yellow beads, gnats, a kit that will not pin, skinny stems, cracked caps, white fuzz, a lion's mane that changed color, or slime."),
-      wrap,
-      el("p", { className: "muted" }, "This table is the starting point. The taps above narrow it with one extra check when that check actually changes what you should do.")
-    );
+  function putActions(parent) {
+    if (actions.parentElement !== parent) parent.append(actions);
   }
 
   function mountResult(outcome) {
     const urgency = URGENCY[outcome.urgency];
     const links = outcome.links.map((l) => el("li", {}, el("a", { href: l.href }, l.label)));
-    out.replaceChildren(
-      el(
-        "article",
-        { className: "dx-result", "data-urgency": urgency.id },
-        el("p", { className: "dx-badge" }, urgency.label),
-        el("p", { className: "tool-summary" }, el("strong", {}, outcome.cause)),
-        el("h3", {}, "How to be sure"),
-        el("p", {}, outcome.sure),
-        el("h3", {}, "Do this next"),
-        el("ol", {}, ...outcome.steps.map((s) => el("li", {}, s))),
-        el("h3", {}, "Read more"),
-        el("ul", { className: "faq-links" }, ...links)
-      )
+    const card = el(
+      "article",
+      { className: "dx-result", "data-urgency": urgency.id, tabindex: "-1" },
+      el("p", { className: "dx-badge" }, urgency.label),
+      el("p", { className: "tool-summary" }, el("strong", {}, outcome.cause)),
+      el("h3", {}, "How to be sure"),
+      el("p", {}, outcome.sure),
+      el("h3", {}, "Do this next"),
+      el("ol", {}, ...outcome.steps.map((s) => el("li", {}, s))),
+      el("h3", {}, "Read more"),
+      el("ul", { className: "faq-links" }, ...links)
     );
+    out.replaceChildren(card);
+    putActions(out);
   }
 
-  function syncUrl(state) {
-    const next = `${location.pathname}${serializeDiagnoseState(state, location.search)}${location.hash}`;
+  function urlFor(state) {
+    return `${location.pathname}${serializeDiagnoseState(state, location.search)}${location.hash}`;
+  }
+
+  function syncUrl(state, mode) {
+    const next = urlFor(state);
     const current = `${location.pathname}${location.search}${location.hash}`;
-    if (next !== current) history.replaceState(null, "", next);
+    if (next === current) return;
+    if (mode === "push") {
+      history.pushState({ dx: true }, "", next);
+      dxStack += 1;
+    } else {
+      history.replaceState(history.state, "", next);
+    }
   }
 
-  function apply({ fromUrl = false, interacted = false } = {}) {
-    let state = fromUrl ? parseDiagnoseState(location.search) : readState();
-    if (fromUrl) {
-      setRadio("stage", state.stage);
-    }
-    filterSee(state.stage);
-    if (fromUrl) setRadio("see", state.see);
-    state = parseDiagnoseState({
-      stage: radios("stage").find((i) => i.checked)?.value || "",
-      see: radios("see").find((i) => i.checked)?.value || "",
-      check: "",
-    });
-    const symptom = symptomById(state.see);
-    if (symptom?.id !== lastSee) {
-      fillCheck(symptom);
-      lastSee = symptom?.id || "";
-    }
-    if (fromUrl) setRadio("check", parseDiagnoseState(location.search).check);
-    state = readState();
-    const step = diagnoseStep(state);
-    for (const field of form.querySelectorAll("[data-dx-step]")) {
-      field.hidden = step === "result" || field.dataset.dxStep !== step;
-    }
-    const outcome = step === "result" ? resolveDiagnosis(state) : null;
-    if (outcome) mountResult(outcome);
-    else mountOverview();
-    const hasCheck = Boolean(symptom?.check);
-    const total = !state.see || hasCheck ? 3 : 2;
-    const n = step === "stage" ? 1 : step === "see" ? 2 : 3;
-    progress.hidden = false;
-    progress.textContent = step === "result" ? "Your result" : `Step ${n} of ${total}`;
-    back.hidden = step === "stage";
-    reset.hidden = step === "stage";
-    syncUrl(state);
-    if (interacted) track("tool_use", state.see || state.stage || "diagnose");
+  function reveal(node) {
+    if (!node) return;
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
   }
 
-  form.addEventListener("submit", (e) => e.preventDefault());
-  form.addEventListener("change", () => apply({ interacted: true }));
-  back.addEventListener("click", () => {
+  function apply({ fromUrl = false, interacted = false, historyMode = "replace", scroll = false } = {}) {
+    if (applying) return;
+    applying = true;
+    try {
+      let state = fromUrl ? parseDiagnoseState(location.search) : readState();
+      if (fromUrl) setRadio("stage", state.stage);
+      filterSee(state.stage);
+      if (fromUrl) setRadio("see", state.see);
+      const symptomPreview = symptomById(radios("see").find((i) => i.checked)?.value || "");
+      if (symptomPreview?.id !== lastSee) {
+        fillCheck(symptomPreview);
+        lastSee = symptomPreview?.id || "";
+      }
+      if (fromUrl) setRadio("check", parseDiagnoseState(location.search).check);
+      state = readState();
+      const step = diagnoseStep(state);
+      for (const field of form.querySelectorAll("[data-dx-step]")) {
+        field.hidden = step === "result" || field.dataset.dxStep !== step;
+      }
+      const outcome = step === "result" ? resolveDiagnosis(state) : null;
+      const onResult = Boolean(outcome);
+      form.hidden = onResult;
+      out.hidden = !onResult;
+      if (onResult) {
+        mountResult(outcome);
+        copy.hidden = false;
+        back.hidden = false;
+        reset.hidden = false;
+        actions.hidden = false;
+      } else {
+        putActions(form);
+        out.replaceChildren();
+        copy.hidden = true;
+        copy.textContent = "Copy result link";
+        copy.classList.remove("is-copied");
+        back.hidden = step === "stage";
+        reset.hidden = step === "stage";
+        actions.hidden = step === "stage";
+      }
+      const hasCheck = Boolean(symptomById(state.see)?.check);
+      const total = !state.see || hasCheck ? 3 : 2;
+      const n = step === "stage" ? 1 : step === "see" ? 2 : 3;
+      progress.hidden = onResult;
+      progress.textContent = `Step ${n} of ${total}`;
+      if (!fromUrl) syncUrl(state, historyMode);
+      if (interacted) track("tool_use", state.see || state.stage || "diagnose");
+      if (onResult && (scroll || fromUrl || interacted)) {
+        const card = out.querySelector(".dx-result");
+        card?.focus({ preventScroll: true });
+        reveal(card);
+      } else if (scroll || interacted) {
+        const field = form.querySelector("[data-dx-step]:not([hidden])") || form;
+        reveal(field);
+      }
+    } finally {
+      applying = false;
+    }
+  }
+
+  function stepBack() {
     const state = readState();
     const step = diagnoseStep(state);
     if (step === "result" && symptomById(state.see)?.check) setRadio("check", "");
     else if (step === "result" || step === "check") setRadio("see", "");
     else if (step === "see") setRadio("stage", "");
-    apply({ interacted: true });
+    apply({ interacted: true, historyMode: "replace", scroll: true });
+  }
+
+  function fallbackCopy(text) {
+    const ta = el("textarea", { readonly: true });
+    ta.value = text;
+    ta.style.cssText = "position:fixed;left:-9999px;top:0";
+    document.body.append(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } finally {
+      ta.remove();
+    }
+  }
+
+  function markCopied() {
+    copy.textContent = "Link copied";
+    copy.classList.add("is-copied");
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copy.textContent = "Copy result link";
+      copy.classList.remove("is-copied");
+    }, 2000);
+  }
+
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("change", () => apply({ interacted: true, historyMode: "push", scroll: true }));
+  back.addEventListener("click", () => {
+    if (dxStack > 0) history.back();
+    else stepBack();
   });
   reset.addEventListener("click", () => {
     for (const name of ["stage", "see", "check"]) setRadio(name, "");
     lastSee = "";
     fillCheck(null);
-    apply({ interacted: true });
+    apply({ interacted: true, historyMode: "push", scroll: true });
   });
-  apply({ fromUrl: true });
+  copy.addEventListener("click", () => {
+    const text = location.href;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+        fallbackCopy(text);
+        markCopied();
+      });
+    } else {
+      fallbackCopy(text);
+      markCopied();
+    }
+  });
+  addEventListener("popstate", () => {
+    dxStack = Math.max(0, dxStack - 1);
+    apply({ fromUrl: true, scroll: true });
+  });
+  apply({ fromUrl: true, scroll: diagnoseStep(parseDiagnoseState(location.search)) === "result" });
 }
 
 if (form && out) {

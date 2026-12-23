@@ -29,7 +29,15 @@ test("tool pages work without script: a form, a worked example, FAQ, and no inli
   for (const t of TOOL_PAGES) {
     const html = read(`tools/${t.slug}.html`);
     assert.match(html, /<form [^>]*id="tool-form"/);
-    assert.match(html, /<div id="tool-result" class="tool-result" aria-live="polite">[\s\S]*?<table/);
+    if (t.slug === "diagnose") {
+      assert.match(html, /class="dx-glance"/);
+      assert.match(html, /id="dx-actions"[^>]*\bhidden\b/);
+      assert.match(html, /id="dx-copy"/);
+      assert.match(html, /Copy result link/);
+      assert.doesNotMatch(html, /<table class="dx-table/);
+    } else {
+      assert.match(html, /<div id="tool-result" class="tool-result" aria-live="polite">[\s\S]*?<table/);
+    }
     assert.match(html, /"@type":"FAQPage"|"@type": "FAQPage"/);
     assert.match(html, /<script type="module" src="\/js\/tools.js"><\/script>/);
     for (const [, body] of html.matchAll(/<script(?![^>]*\ssrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) assert.equal(body.trim(), "", `${t.slug} inline script`);

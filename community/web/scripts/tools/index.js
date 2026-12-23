@@ -3,9 +3,8 @@
  * JavaScript and crawlers see real numbers. js/tools.js takes over the form in the browser.
  */
 import { airChanges, chamberLiters, flowLpm, REFERENCE_ACH, round, timeline } from "../../public/js/tool-math.js";
-import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, diagnoseResultHtml, esc, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
+import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
-import { resolveDiagnosis } from "../../public/js/diagnose.js";
 import { link, toolSpecies } from "../guides/data.js";
 
 export const TOOLS_UPDATED = "2026-12-23";
@@ -311,18 +310,15 @@ ${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spa
 
 /* ---------- symptom diagnoser ---------- */
 
-const exampleDiagnosis = resolveDiagnosis({ stage: "fruiting", see: "spots", check: "wipes" });
-
 const diagnose = {
   slug: "diagnose",
   script: "/js/tools.js",
   title: "Mushroom grow symptom diagnoser: mold, gnats, stalled kits",
   h1: "Mushroom grow symptom diagnoser",
   description: "Tap your grow stage and what you see. Get a plain-English cause, what to do next, and a link to the full guide. Built for a phone.",
-  answer:
-    "Tap the stage of your grow, then what you see or smell. Two or three taps later you get a likely cause, how urgent it is, a quick way to be sure, and the next steps. It covers green or black mold, yellow liquid, gnats, a kit that will not pin, skinny stems, cracked caps, white fuzz, lion's mane that changed color, and slime.",
+  answer: "Tap your grow stage, then what you see. Two or three taps later you get a likely cause, how urgent it is, and what to do next.",
   form: () => diagnoseFormHtml(),
-  result: () => `${diagnoseOverviewHtml()}${diagnoseResultHtml(exampleDiagnosis)}`,
+  result: () => "",
   app: {
     type: "WebApplication",
     applicationCategory: "LifestyleApplication",
@@ -342,24 +338,12 @@ const diagnose = {
   sections: [
     {
       h2: "What can this diagnoser tell me?",
-      html: `<p>It maps the problems that stall a home grow to the guides and posts we already published. It will not look at a photo. It will not name a mold species from a phone picture. It will tell you whether to wait, change the air or humidity, or bag the block and start over.</p>
-<p>Start here if you see green, blue, or black spots, yellow beads on white mycelium, tiny flies, a kit that does nothing, long skinny stems, dry or cracked caps, white fuzz on the stems, ${link("lions-mane")} that turned pink, yellow, or brown, or a slimy sour block.</p>`,
+      html: `<p>It maps a stall, a color, or a smell to the guides we already published. It will not look at a photo or name a mold from a picture. It will tell you whether to wait, change the air or humidity, or bag the block and start over.</p>`,
     },
     {
-      h2: "Is green on my block mold?",
-      html: `<p>Usually yes, if it is powdery or wipes off on a cotton swab. Healthy mycelium stays white, or turns an even brown on ${link("shiitake")} or blue-gray on ${link("blue-oyster")} pins. Trichoderma, the usual green mold, often starts as a dense white patch and goes green as it makes spores. Bag a moldy block, take it outside without opening it, and do not eat from it. Read <a href="/guides/mushroom-contamination">mushroom contamination</a> and <a href="/blog/green-mold-on-mushroom-substrate">green mold on mushroom substrate</a>.</p>`,
-    },
-    {
-      h2: "Why is there yellow liquid on the mycelium?",
-      html: `<p>Clear amber beads on white mycelium are usually metabolites, liquid the fungus pushes out as it matures or warms up. A clean earthy smell means you can blot the pools and move a finished block into fruiting. Cloudy slime or a sour, sweet, or rotten smell is bacteria. Trust your nose over your eyes. The full split is in <a href="/blog/yellow-liquid-on-mycelium">yellow liquid on mycelium</a>.</p>`,
-    },
-    {
-      h2: "Why will my kit not pin?",
-      html: `<p>Either the block is not fully colonized yet, or nothing has told it to fruit. Pins form when a white, firm block gets cooler air, more fresh air, higher humidity, and light. Give those a week. Check dates with the <a href="/tools/grow-timeline">grow timeline calculator</a>, then work through <a href="/guides/mushroom-grow-kit-not-growing">grow kit not growing</a> and <a href="/guides/mushrooms-not-pinning">mushrooms not pinning</a>.</p>`,
-    },
-    {
-      h2: "Why are the stems long and the caps tiny?",
-      html: `<p>Too little fresh air, almost always. The mushrooms stretch to reach oxygen. Add air changes, then keep humidity up so the extra air does not dry the caps. Pale caps that lean toward a window are a light problem instead. Size a fan with the <a href="/tools/fresh-air-planner">fresh air planner</a>, and read <a href="/guides/leggy-mushroom-stems">leggy mushroom stems</a>.</p>`,
+      h2: "Common grow symptoms at a glance",
+      html: `${diagnoseOverviewHtml()}
+<p class="muted">Tap through the tool if two causes could fit. One extra check, like a smell or a cotton swab, is what splits them.</p>`,
     },
     {
       h2: "Can a chamber help me watch this?",
