@@ -1561,7 +1561,7 @@ body:has(.finder-page) .site-header { background: var(--sl-bg); }
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--sl-line-strong);
   border-radius: 12px;
-  background: var(--sl-bg);
+  background: var(--sl-bg-elev);
   color: var(--sl-ink);
   text-decoration: none;
   font-weight: 700;
@@ -1572,13 +1572,19 @@ body:has(.finder-page) .site-header { background: var(--sl-bg); }
   overflow-wrap: break-word;
   isolation: isolate;
 }
-.finder-live::before {
+/* Mask the gaps above and below the sticky bar without painting over the bar itself. */
+.finder-live::before,
+.finder-live::after {
   content: "";
   position: absolute;
-  inset: -0.4rem -1.2rem -2.6rem;
+  left: -1.2rem;
+  right: -1.2rem;
   background: var(--sl-bg);
   z-index: -1;
+  pointer-events: none;
 }
+.finder-live::before { bottom: 100%; height: 0.5rem; }
+.finder-live::after { top: 100%; height: 0.5rem; }
 .finder-page #tool-result { scroll-margin-top: 5.25rem; }
 .finder-pills {
   display: flex;
