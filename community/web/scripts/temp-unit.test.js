@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cToF, defaultTempUnit, formatTemp, formatTempValue, fromDisplayTemp, fToC, setTempUnit, tempDisplayField, tempUnit, toDisplayTemp } from "../public/js/temp-unit.js";
+import { applyTemps, bindTempUnitToggle, cToF, defaultTempUnit, formatTemp, formatTempValue, fromDisplayTemp, fToC, setTempUnit, tempDisplayField, tempUnit, toDisplayTemp, UNIT_KEY } from "../public/js/temp-unit.js";
 
 test("default is F for a US locale, C otherwise", () => {
   assert.equal(defaultTempUnit("en-US"), "F");
@@ -54,4 +54,76 @@ test("setTempUnit persists F and C on the shared key", () => {
   setTempUnit("C");
   assert.equal(tempUnit(), "C");
   delete globalThis.localStorage;
+});
+
+function fakeTempRoot(celsius, startText) {
+  const temp = {
+    getAttribute: (k) => (k === "data-temp-c" ? String(celsius) : k === "data-temp-style" ? null : null),
+    textContent: startText,
+  };
+  const pressed = {};
+  const button = (unit) => ({
+    getAttribute: (k) => (k === "data-temp-unit" ? unit : null),
+    setAttribute: (k, v) => {
+      pressed[unit] = { [k]: v };
+    },
+    pressed,
+  });
+  const fBtn = button("F");
+  const cBtn = button("C");
+  return {
+    root: {
+      querySelectorAll(sel) {
+        if (sel === "[data-temp-c]") return [temp];
+        if (sel === "[data-temp-unit]") return [fBtn, cBtn];
+        return [];
+      },
+    },
+    temp,
+    pressed,
+  };
+}
+
+test("applyTemps rewrites every data-temp-c node for F and C with no reload", () => {
+  const { root, temp, pressed } = fakeTempRoot(17, "17 °C (63 °F)");
+  applyTemps(root, "F");
+  assert.equal(temp.textContent, "63 °F");
+  assert.equal(pressed.F["aria-pressed"], "true");
+  assert.equal(pressed.C["aria-pressed"], "false");
+  applyTemps(root, "C");
+  assert.equal(temp.textContent, "17 °C");
+  assert.equal(pressed.F["aria-pressed"], "false");
+  assert.equal(pressed.C["aria-pressed"], "true");
+});
+
+test("bindTempUnitToggle paints from localStorage and updates on click", () => {
+  const store = { [UNIT_KEY]: "C" };
+  globalThis.localStorage = {
+    getItem: (k) => (Object.hasOwn(store, k) ? store[k] : null),
+    setItem: (k, v) => {
+      store[k] = String(v);
+    },
+  };
+  const { root, temp, pressed } = fakeTempRoot(24, "24 °C (75 °F)");
+  const listeners = [];
+  root.addEventListener = (type, fn) => listeners.push([type, fn]);
+  root.contains = () => true;
+  const winListeners = [];
+  const prev = globalThis.addEventListener;
+  globalThis.addEventListener = (type, fn) => winListeners.push([type, fn]);
+  try {
+    bindTempUnitToggle(root);
+    assert.equal(temp.textContent, "24 °C");
+    assert.equal(pressed.C["aria-pressed"], "true");
+    const click = listeners.find(([type]) => type === "click")[1];
+    click({ target: { closest: () => ({ getAttribute: (k) => (k === "data-temp-unit" ? "F" : null) }) } });
+    assert.equal(store[UNIT_KEY], "F");
+    const paint = winListeners.find(([type]) => type === "sl-temp-unit")[1];
+    paint();
+    assert.equal(temp.textContent, "75 °F");
+    assert.equal(pressed.F["aria-pressed"], "true");
+  } finally {
+    globalThis.addEventListener = prev;
+    delete globalThis.localStorage;
+  }
 });

@@ -143,7 +143,7 @@ const freshAir = {
   sub: "Chamber size plus fan flow, in air changes.",
   best: "Best for: monotubs, tents, and smart chambers.",
   description: "Enter your grow chamber size and fan flow to get air changes per hour, next to the humidity and fan cycle your mushroom needs. Works in cm or inches.",
-  lede: "Enter your chamber and fan. See air changes per hour next to the humidity that mushroom wants.",
+  lede: "Enter your chamber and fan. See air changes per hour next to the humidity your mushroom wants.",
   answer: `Enter your chamber size and fan flow, and this planner works out how many times an hour your fan replaces the air in the chamber, next to the humidity and fan cycle your mushroom's profile uses. Oyster growing rooms are commonly run at about ${REFERENCE_ACH.low} to ${REFERENCE_ACH.high} fresh air changes an hour while fruiting, so you get a number to compare against.`,
   form: () => `<form class="tool-form card" id="tool-form" data-tool="fresh-air-planner" novalidate>
   ${presetButtons(AIR_PRESETS, "data-air-preset", "Chamber")}

@@ -198,3 +198,18 @@ test("tabular zero glyphs in both digit fonts have ink", () => {
     assert.ok(statSync(path).size >= min, `${name} is ${statSync(path).size} bytes; empty zero.tf was smaller than ${min}`);
   }
 });
+
+test("a 1-day stage card says 1 day, not 1 days", () => {
+  const shiitake = SPECIES.find((s) => s.id === "shiitake");
+  const html = timelineResult(shiitake, timeline(shiitake, { start: "2026-12-23", fromKit: false }));
+  assert.match(html, /1 day · /);
+  assert.doesNotMatch(html, /\b1 days\b/);
+  const pearl = SPECIES.find((s) => s.id === "pearl-oyster");
+  assert.match(timelineResult(pearl, timeline(pearl, { start: "2026-12-23", fromKit: false })), /\d+ days · /);
+});
+
+test("profile ?species= links still preselect the substrate recipe", () => {
+  const tools = readFileSync(join(PUBLIC, "js", "tools.js"), "utf8");
+  assert.match(tools, /params\.get\("species"\)/);
+  assert.match(tools, /SUBSTRATES\.find\(\(s\) => s\.species\.includes\(speciesWant\)\)/);
+});

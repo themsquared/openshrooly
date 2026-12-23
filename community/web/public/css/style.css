@@ -848,6 +848,140 @@ button.nav-toggle {
 .profile-page-art { padding: 0; margin-bottom: 1.4rem; }
 .profile-page-art img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
 .profile-page-art .species-photo img { aspect-ratio: auto; object-fit: contain; background: #0c1410; }
+
+.profile-glance { margin: 0.55rem 0 0; }
+.profile-glance-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0 0 0.45rem;
+}
+.profile-glance-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sl-ink-dim);
+}
+.profile-stats { grid-template-columns: 1fr 1fr; gap: 0.45rem; margin: 0; }
+.profile-stats div { padding: 0.5rem 0.6rem; min-width: 0; }
+.profile-stats dd {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+  font-variant-numeric: normal;
+}
+.profile-stats .stat-extra {
+  margin: 0.2rem 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sl-ink-dim);
+}
+.profile-temp-toggle { flex: none; }
+.profile-temp-toggle button { min-height: 44px; min-width: 44px; padding: 0.35rem 0.75rem; }
+.profile-page > .actions { margin-top: 0.7rem; }
+.profile-page > .actions > .button { min-height: 48px; }
+
+.plan-grow { margin: 0.75rem 0 0; }
+.plan-grow-label {
+  margin: 0 0 0.4rem;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sl-ink-dim);
+}
+.plan-grow-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.plan-grow-actions .button {
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  white-space: normal;
+  line-height: 1.2;
+  padding: 0.55rem 0.5rem;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.stage-cards {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.2rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.stage-card {
+  margin: 0;
+  padding: 0.75rem 0.8rem 0.85rem;
+  border: 1px solid var(--sl-line);
+  border-radius: 14px;
+  background: var(--sl-bg-elev);
+  min-width: 0;
+}
+.stage-card h3 {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  margin: 0 0 0.55rem;
+}
+.stage-card-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem 0.65rem;
+  margin: 0;
+}
+.stage-card-stats div { min-width: 0; }
+.stage-card-stats dt {
+  font-size: 12px;
+  color: var(--sl-ink-dim);
+  font-weight: 700;
+}
+.stage-card-stats dd {
+  margin: 0.1rem 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.stage-card-air { grid-column: 1 / -1; }
+.stage-card-air dd { overflow-wrap: break-word; }
+.stage-card-notes { margin: 0.55rem 0 0; color: var(--sl-ink-dim); font-size: 0.92rem; }
+
+@media (max-width: 719px) {
+  .stage-conditions-table { display: none; }
+}
+@media (min-width: 720px) {
+  .stage-cards { display: none; }
+  .plan-grow-actions { grid-template-columns: repeat(4, 1fr); }
+  .profile-stats { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 640px) {
+  body[data-page="profiles"] main { padding: 0.75rem 1rem 3.2rem; }
+  body[data-page="profiles"] .crumbs ol { margin-bottom: 0.4rem; }
+  body[data-page="profiles"] .profile-page p.eyebrow { margin-bottom: 0.3rem; }
+  body[data-page="profiles"] .profile-page h1 {
+    font-size: 1.85rem;
+    line-height: 1.08;
+    margin: 0.1rem 0 0.2rem;
+  }
+  body[data-page="profiles"] .updated { margin-bottom: 0.4rem; }
+  body[data-page="profiles"] .profile-page-art { margin-bottom: 0.55rem; }
+  body[data-page="profiles"] .profile-page-art img {
+    aspect-ratio: 2.15 / 1;
+    object-fit: cover;
+  }
+  body[data-page="profiles"] .profile-page-art .species-photo img {
+    aspect-ratio: 2.15 / 1;
+    object-fit: cover;
+  }
+  body[data-page="profiles"] .profile-page > .actions > .button {
+    width: 100%;
+    justify-content: center;
+  }
+}
 #reports img { max-width: 100%; height: auto; }
 .profile-page .grow-timeline p { margin: 0.35rem 0 0; color: var(--sl-ink-dim); }
 .light-recipe { margin: 1.6rem 0 0; }
@@ -1625,6 +1759,12 @@ button.tool-preset.is-on,
   .tool-hub-grid { grid-template-columns: 1fr 1fr; }
   .tool-stack { display: none; }
   .tool-desktop { display: block; }
+}
+@media (min-width: 720px) { .profile-stats { grid-template-columns: 1fr 1fr; } }
+.profile-stats dd,
+.stage-card-stats dd {
+  /* Atkinson's tabular 0 is blank at these sizes, so 90% would read as 9%. */
+  font-variant-numeric: normal;
 }
 
 .dx-form { margin-top: 0.85rem; scroll-margin-top: 4.75rem; }

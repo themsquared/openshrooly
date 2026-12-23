@@ -9,6 +9,7 @@ answer: Healthy mycelium is white and stays white, or turns an even brown on a s
 species: pearl-oyster, shiitake, blue-oyster, pink-oyster
 related:
   - Is my mushroom block contaminated? | /guides/mushroom-contamination
+  - Mushroom symptom diagnoser | /tools/diagnose
   - Mushroom grow kit not growing? | /guides/mushroom-grow-kit-not-growing
   - Grow feed | /feed
   - How to fruit a shiitake block | /blog/how-to-fruit-a-shiitake-block
@@ -71,7 +72,7 @@ The difference matters, at least on shiitake. In that Japanese study, bags infec
 
 ## What should you do with a block that has green mold?
 
-Bag it and get it out. The steps for safe removal and cleanup are in the [contamination guide](/guides/mushroom-contamination), and we will not repeat them here. Three points that are specific to green mold:
+Bag it and get it out. The steps for safe removal and cleanup are in the [contamination guide](/guides/mushroom-contamination), and we will not repeat them here. If you are still not sure the patch is mold, tap through the [mushroom symptom diagnoser](/tools/diagnose). Three points that are specific to green mold:
 
 - **Do not scrape it off.** The white stage you cannot see is often bigger than the green you can. Penn State calls out people and equipment as the main way green mold moves around a farm. A spoon that touched the patch is now carrying it.
 - **Do not save the fruit for dinner.** The UF guide says partially contaminated bags may still give one flush. That is a farm yield note, not a food safety pass. On a home kit, mushrooms from a moldy block are not worth the risk.

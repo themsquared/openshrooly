@@ -42,7 +42,7 @@ export function timelineResult(species, plan, { fromKit = false } = {}) {
     ...plan.rows.map((r) => ({
       title: esc(r.name),
       when: fmt(r),
-      detail: `${r.days} days · ${tempText(r.c)} · ${r.rh}%`,
+      detail: `${r.days} ${Number(r.days) === 1 ? "day" : "days"} · ${tempText(r.c)} · ${r.rh}%`,
       note: `${fanLine(r)} · ${lightLine(r)}`,
     })),
     {

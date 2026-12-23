@@ -3188,7 +3188,7 @@ A: Long stems, small caps, and oyster clusters that look like coral or trumpets.
 
 URL: https://shroomlabs.io/profiles/beech-shimeji
 Species: Hypsizygus tessulatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Beech / Buna Shimeji (Hypsizygus tessulatus), also called brown beech mushroom or buna shimeji, takes about 40 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 90% humidity with moderate fresh air and 12 h of light a day. Clustered beech mushroom. Cool, humid, and a little less fresh air than oysters.
 
@@ -3221,7 +3221,7 @@ A: Moderate fresh air: fan runs 25 s every 18 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/black-oyster
 Species: Pleurotus ostreatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Black Oyster (Pleurotus ostreatus) takes about 28 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 16 °C (61 °F) and 88% humidity with plenty of fresh air and 12 h of light a day. Dark-capped oyster strain. Cool fruiting and plenty of fresh air keep caps dark and stems short.
 
@@ -3261,7 +3261,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/blue-oyster
 Species: Pleurotus ostreatus var. columbinus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Blue Oyster (Pleurotus ostreatus var. columbinus), also called Pleurotus columbinus, takes about 25 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 14 °C (57 °F) and 87% humidity with plenty of fresh air and 12 h of light a day. Cool-preferring oyster. Deep color holds better below 18 °C.
 
@@ -3301,7 +3301,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/button-cremini
 Species: Agaricus bisporus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Button / Cremini (Agaricus bisporus), also called white button or cremini, takes about 36 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 16 °C (61 °F) and 88% humidity with moderate fresh air and no light. Compost + casing species. Low light, cool fruiting, casing required.
 
@@ -3341,7 +3341,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/chestnut
 Species: Pholiota adiposa
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Chestnut Mushroom (Pholiota adiposa), also called fat Pholiota, takes about 34 days to grow at home, from spawn to the end of the first harvest. Colonize at 23 °C (73 °F) in the dark, then fruit at 15 °C (59 °F) and 92% humidity with moderate fresh air and 12 h of light a day. Clustered woodlover. Cool fruiting and high humidity keep caps glossy.
 
@@ -3374,7 +3374,7 @@ A: Moderate fresh air: fan runs 30 s every 15 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/cordyceps-militaris
 Species: Cordyceps militaris
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Cordyceps militaris, also called scarlet caterpillar club, takes about 57 days to grow at home, from spawn to the end of the first harvest. Colonize at 20 °C (68 °F) in the dark, then fruit at 18 °C (64 °F) and 84% humidity with moderate fresh air and 12 h of light a day. Grown on supplemented grain/rice, not logs. Wants 12/12 light once orange initials show.
 
@@ -3414,7 +3414,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/elm-oyster
 Species: Hypsizygus ulmarius
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Elm Oyster (Hypsizygus ulmarius), also called elm leech, takes about 31 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 86% humidity with moderate fresh air and 12 h of light a day. Not a true Pleurotus. Cooler fruiting, meaty single fruits more than oyster clusters.
 
@@ -3450,7 +3450,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/enoki
 Species: Flammulina velutipes
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Enoki (Flammulina velutipes), also called enokitake or golden needle mushroom, takes about 43 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 93% humidity with little fresh air and no light. Needs cold fruiting and little fresh air for supermarket-long stems.
 
@@ -3490,7 +3490,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/golden-enoki
 Species: Flammulina velutipes
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Golden Enoki (Flammulina velutipes) takes about 39 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 92% humidity with moderate fresh air and 12 h of light a day. Golden Enoki is the wild-type, gold-capped form of enoki. Same species as white enoki, grown with more light and air for shorter stems and amber caps.
 
@@ -3530,7 +3530,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/golden-oyster
 Species: Pleurotus citrinopileatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Golden Oyster (Pleurotus citrinopileatus), also called yellow oyster or tamogitake, takes about 24 days to grow at home, from spawn to the end of the first harvest. Colonize at 25 °C (77 °F) in the dark, then fruit at 21 °C (70 °F) and 87% humidity with plenty of fresh air and 12 h of light a day. Warm oyster with dense golden clusters. Needs plenty of fresh air to keep stems short.
 
@@ -3563,7 +3563,7 @@ A: Plenty of fresh air: fan runs 40 s every 10 min while fruiting. Colonization 
 
 URL: https://shroomlabs.io/profiles/king-oyster
 Species: Pleurotus eryngii
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 King Oyster (Pleurotus eryngii), also called king trumpet or French horn mushroom, takes about 38 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 82% humidity with moderate fresh air and 12 h of light a day. Thick-stem oyster. Cooler, slightly drier, and less fresh air than cluster oysters.
 
@@ -3600,7 +3600,7 @@ A: Moderate fresh air: fan runs 25 s every 25 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/lions-mane
 Species: Hericium erinaceus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Lion's Mane (Hericium erinaceus), also called bearded tooth or pom pom mushroom, takes about 33 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 17 °C (63 °F) and 90% humidity with moderate fresh air and 12 h of light a day. Tooth fungus. Moderate fresh air, since too much air yellows the spines.
 
@@ -3640,7 +3640,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/maitake
 Species: Grifola frondosa
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Maitake (Grifola frondosa), also called hen of the woods or sheep's head, takes about 54 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 16 °C (61 °F) and 88% humidity with moderate fresh air and 12 h of light a day. Slow woodlover. Primordia look like brains; do not dry them out.
 
@@ -3676,7 +3676,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/morel
 Species: Morchella importuna
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Morel (Morchella importuna) takes about 45 days to grow at home, from spawn to the end of the first harvest. Colonize at 20 °C (68 °F) in the dark, then fruit at 15 °C (59 °F) and 88% humidity with moderate fresh air and 12 h of light a day. Prized spring mushroom. Usually grown outdoors in beds, so this is a best-effort chamber climate, not a proven indoor recipe.
 
@@ -3716,7 +3716,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/nameko
 Species: Pholiota microspora
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Nameko (Pholiota microspora), also called butterscotch mushroom, takes about 39 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 14 °C (57 °F) and 93% humidity with moderate fresh air and 12 h of light a day. Cool, very wet fruiting. The slime coat is normal.
 
@@ -3749,7 +3749,7 @@ A: Moderate fresh air: fan runs 25 s every 18 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/pearl-oyster
 Species: Pleurotus ostreatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Pearl Oyster (Pleurotus ostreatus), also called oyster mushroom or hiratake, takes about 29 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 16 °C (61 °F) and 88% humidity with moderate fresh air and 12 h of light a day. Forgiving beginner oyster. Fast, lots of fresh air, cool-to-room fruiting.
 
@@ -3789,7 +3789,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/pink-oyster
 Species: Pleurotus djamor
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Pink Oyster (Pleurotus djamor), also called flamingo oyster or salmon oyster, takes about 20 days to grow at home, from spawn to the end of the first harvest. Colonize at 27 °C (81 °F) in the dark, then fruit at 24 °C (75 °F) and 86% humidity with plenty of fresh air and 12 h of light a day. Tropical oyster. Wants warmth; stalls and fades in a cold room.
 
@@ -3829,7 +3829,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/pioppino
 Species: Cyclocybe aegerita
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Pioppino (Cyclocybe aegerita), also called black poplar mushroom or Agrocybe aegerita, takes about 31 days to grow at home, from spawn to the end of the first harvest. Colonize at 25 °C (77 °F) in the dark, then fruit at 16 °C (61 °F) and 86% humidity with moderate fresh air and 12 h of light a day. Black poplar mushroom. Cool fruiting; keep the surface less wet than oysters.
 
@@ -3862,7 +3862,7 @@ A: Moderate fresh air: fan runs 30 s every 15 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/reishi
 Species: Ganoderma lucidum
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Reishi (Ganoderma lucidum), also called lingzhi or varnished conk, takes about 77 days to grow at home, from spawn to the end of the first harvest. Colonize at 27 °C (81 °F) in the dark, then fruit at 23 °C (73 °F) and 85% humidity with moderate fresh air and 12 h of light a day. Antlers under high CO2, then consoles when fresh air increases.
 
@@ -3902,7 +3902,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/shiitake
 Species: Lentinula edodes
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Shiitake (Lentinula edodes), also called black forest mushroom or xiang gu, takes about 74 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 16 °C (61 °F) and 85% humidity with moderate fresh air and 12 h of light a day. Needs a full colonize + browning rest, then a cold shock before fruiting.
 
@@ -3910,7 +3910,7 @@ Shiitake (Lentinula edodes), also called black forest mushroom or xiang gu, take
 
 - Colonization: 42 days, 24 °C (75 °F), 88% humidity, little fresh air: fan runs 15 s every 60 min, light dark. Wait for full white, then browning: do not fruit early.
 - Browning / skin: 21 days, 21 °C (70 °F), 80% humidity, little fresh air: fan runs 20 s every 45 min, light 12 h a day, white 4.75%, blue 80%. Block forms a protective brown skin. Keep it a bit drier.
-- Cold shock (off-device): 1 days, 16 °C (61 °F), 90% humidity, little fresh air: fan runs 15 s every 60 min, light dark. The chamber can't get fridge cold. Shock 12 to 24 h at 5 to 10 °C, then apply fruiting.
+- Cold shock (off-device): 1 day, 16 °C (61 °F), 90% humidity, little fresh air: fan runs 15 s every 60 min, light dark. The chamber can't get fridge cold. Shock 12 to 24 h at 5 to 10 °C, then apply fruiting.
 - Fruiting: 10 days, 16 °C (61 °F), 85% humidity, moderate fresh air: fan runs 35 s every 12 min, light 12 h a day, white 2.3%, blue 80%.
 
 ### Notes
@@ -3940,7 +3940,7 @@ A: Moderate fresh air: fan runs 35 s every 12 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/turkey-tail
 Species: Trametes versicolor
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Turkey Tail (Trametes versicolor), also called Coriolus versicolor or yun zhi, takes about 78 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 20 °C (68 °F) and 86% humidity with moderate fresh air and 12 h of light a day. Thin polypore. Long fruiting, lots of fresh air, not a thick-fleshed edible.
 
@@ -3973,7 +3973,7 @@ A: Moderate fresh air: fan runs 30 s every 12 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/wine-cap
 Species: Stropharia rugosoannulata
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Wine Cap (Stropharia rugosoannulata), also called garden giant or king stropharia, takes about 40 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 17 °C (63 °F) and 85% humidity with moderate fresh air and 12 h of light a day. Best as an outdoor bed mushroom. Indoor profile is a climate approximation only.
 
@@ -4013,7 +4013,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/wood-ear
 Species: Auricularia auricula-judae
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Wood Ear (Auricularia auricula-judae), also called jelly ear or black fungus, takes about 38 days to grow at home, from spawn to the end of the first harvest. Colonize at 26 °C (79 °F) in the dark, then fruit at 24 °C (75 °F) and 92% humidity with moderate fresh air and 12 h of light a day. Warm, wet jelly fungus. High humidity matters more than light intensity.
 
@@ -4046,7 +4046,7 @@ A: Moderate fresh air: fan runs 25 s every 16 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/yellow-oyster
 Species: Pleurotus citrinopileatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Yellow Oyster (Pleurotus citrinopileatus) takes about 24 days to grow at home, from spawn to the end of the first harvest. Colonize at 25 °C (77 °F) in the dark, then fruit at 21 °C (70 °F) and 87% humidity with plenty of fresh air and 12 h of light a day. Yellow Oyster is the common trade name for Golden Oyster. Same species, same warm climate, needs lots of fresh air.
 
@@ -4221,7 +4221,7 @@ Use this table to separate benign exudate from a bacterial problem before you ch
 | Yellow lesions turning golden or chocolate brown on wet caps or pins, 2 to 3 mm deep | Bacterial blotch (Pseudomonas tolaasii) from standing surface moisture | Stop misting directly, drop humidity below 85% for 2 to 3 hours and raise airflow |
 | Yellow liquid next to green, grey or black fuzzy patches | Mold plus mycelium releasing defensive metabolites | Discard sealed; see the mushroom contamination guide |
 
-If your block smells sour, fermented or foul, trust your nose over your eyes. Clean mycelium smells like fresh button mushrooms or damp forest soil. A bad smell means bacteria are already digesting the substrate.
+If your block smells sour, fermented or foul, trust your nose over your eyes. Clean mycelium smells like fresh button mushrooms or damp forest soil. A bad smell means bacteria are already digesting the substrate. If the table still leaves you unsure, tap through the mushroom symptom diagnoser.
 
 ### What the amber droplets actually are
 
@@ -4417,7 +4417,7 @@ Throw it out if:
 - Pins keep aborting and stems are tunneled through.
 - Flies keep emerging from the block itself week after week, which means generations are breeding inside it.
 
-When in doubt, bag the block before you open it to look, so you do not release a cloud of adults onto your other kits. For other problems, start with is my block contaminated and why a kit is not growing.
+When in doubt, bag the block before you open it to look, so you do not release a cloud of adults onto your other kits. For other problems, start with is my block contaminated, why a kit is not growing, or tap through the mushroom symptom diagnoser.
 
 ### FAQ
 
@@ -4736,6 +4736,7 @@ Rules that keep it safe:
 - Slow colonization. The substrate is too cold. Mycelium grows fastest warm, and the profiles call for 72 to 75 F. Warm it with a thermostat-controlled mat or move it to a warmer shelf.
 - Leggy stems. Too little fresh air or too little light. Oysters and shiitake need both. Only enoki is meant to be leggy.
 - Water pooling and mold. The enclosure is cold and wet with no airflow. Add short fan bursts, and see the contamination guide.
+- The species hates the cold. Pink oyster and other tropical mushrooms stall in a winter house. The species finder ranks cool-room options instead.
 
 ### FAQ
 
@@ -4849,7 +4850,7 @@ If two weeks go by with nothing, work through mushroom grow kit not growing. It 
 
 ### After the first week
 
-Once pins show, things move fast. Our pearl oyster profile goes from pins to the end of the first harvest in 10 days and blue oyster in 9. Pick oysters as the caps flatten but before the edges flip up. How to fruit an oyster mushroom kit and how to fruit a lion's mane kit cover the rest day by day, and when to harvest mushrooms shows what ready looks like.
+Once pins show, things move fast. Our pearl oyster profile goes from pins to the end of the first harvest in 10 days and blue oyster in 9. Pick oysters as the caps flatten but before the edges flip up. How to fruit an oyster mushroom kit and how to fruit a lion's mane kit cover the rest day by day, and when to harvest mushrooms shows what ready looks like. If the block looks odd instead of pinning, tap through the mushroom symptom diagnoser.
 
 After the first harvest, let the block rest and set it up again for a second flush. UC ANR spaces oyster flushes about 10 days apart (UC ANR). Each one is usually smaller than the last.
 
@@ -5533,7 +5534,7 @@ The difference matters, at least on shiitake. In that Japanese study, bags infec
 
 ### What should you do with a block that has green mold?
 
-Bag it and get it out. The steps for safe removal and cleanup are in the contamination guide, and we will not repeat them here. Three points that are specific to green mold:
+Bag it and get it out. The steps for safe removal and cleanup are in the contamination guide, and we will not repeat them here. If you are still not sure the patch is mold, tap through the mushroom symptom diagnoser. Three points that are specific to green mold:
 
 - Do not scrape it off. The white stage you cannot see is often bigger than the green you can. Penn State calls out people and equipment as the main way green mold moves around a farm. A spoon that touched the patch is now carrying it.
 - Do not save the fruit for dinner. The UF guide says partially contaminated bags may still give one flush. That is a farm yield note, not a food safety pass. On a home kit, mushrooms from a moldy block are not worth the risk.
@@ -5650,6 +5651,8 @@ That matters more than any other choice you make. A small chamber or a tote on a
 - Normal to warm room, about 18 to 24 °C (64 to 75 °F): golden oyster, kept indoors.
 - Warm room or summer with no air conditioning, 24 °C (75 °F) and up: pink oyster.
 - First grow ever: blue oyster, unless your room is warm. Then pink.
+
+If you want a ranked pick from room temperature, experience, and setup, use the species finder.
 
 ### How do blue, pink and golden oyster compare side by side?
 
@@ -5899,7 +5902,7 @@ Most stalled shiitake blocks are one of these:
 - It is in the dark or sealed in a tote with no air.
 - It was soaked again right after a harvest with no rest.
 
-Mushroom grow kit not growing walks through each of these causes in order.
+Mushroom grow kit not growing walks through each of these causes in order. If the block looks moldy, slimy, or stalled in a way this list does not cover, tap through the mushroom symptom diagnoser.
 
 ### FAQ
 
@@ -6164,7 +6167,7 @@ Lion's mane should be white. Every other color is the mushroom telling you somet
 | Brown all over, after picking | In the fridge or on the counter | Storage browning | Store colder and use sooner |
 | Brown, dry, crusty tips | On the block | Very dry air | Raise humidity |
 
-The rest of this post walks through each one with the numbers behind it.
+The rest of this post walks through each one with the numbers behind it. If the color does not match a row, tap through the mushroom symptom diagnoser.
 
 ### Why is my lion's mane turning pink?
 
@@ -7036,7 +7039,7 @@ Our profile expects knobs within the 5 day pinning stage. If there is nothing a 
 - It sits in the dark, or in bright light all day and night.
 - The cut dried out or was never made.
 
-Mushroom grow kit not growing walks through each cause in order.
+Mushroom grow kit not growing walks through each cause in order. If you are looking at a color, smell, or patch you cannot place, tap through the mushroom symptom diagnoser.
 
 ### FAQ
 
@@ -7156,7 +7159,7 @@ After the first harvest, pull off any stem bits left in the cut and let the bloc
 
 ### If your oyster kit is not fruiting
 
-Give it two weeks from the day you open it. If nothing has happened by then, the cause is almost always one of the same few things: the block was not fully colonized, the room is too warm, the cut dried out, there is too little fresh air, or it sits in a dark cupboard. Mushroom grow kit not growing walks through them in order, and why your mushrooms are not pinning covers fruiting triggers in more depth.
+Give it two weeks from the day you open it. If nothing has happened by then, the cause is almost always one of the same few things: the block was not fully colonized, the room is too warm, the cut dried out, there is too little fresh air, or it sits in a dark cupboard. Mushroom grow kit not growing walks through them in order, why your mushrooms are not pinning covers fruiting triggers in more depth, and the mushroom symptom diagnoser turns what you see into a next step.
 
 ### FAQ
 

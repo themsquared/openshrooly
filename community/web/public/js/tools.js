@@ -3,7 +3,7 @@ import "./lite.js";
 import { SPECIES } from "./tool-species.js";
 import { airChanges, buildIcs, chamberLiters, flowLpm, isoDay, timeline } from "./tool-math.js";
 import { airResult, substrateResult, timelineResult } from "./tool-render.js";
-import { byIdSubstrate, containerWetGrams, substratePlan } from "./substrate-math.js";
+import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan } from "./substrate-math.js";
 import {
   applyAirPreset,
   applySubstratePreset,
@@ -303,7 +303,18 @@ function substrateCalculator() {
     }
   }
 
-  applyState(parseSubstrateState(params));
+  // Profile pages link here as ?species=<id> (#321). Pick that species' first recipe unless ?substrate= is set.
+  const initial = parseSubstrateState(params);
+  const want = params.get("substrate");
+  if (!(want && SUBSTRATES.some((s) => s.id === want))) {
+    const speciesWant = params.get("species");
+    const match = SUBSTRATES.find((s) => s.species.includes(speciesWant));
+    if (match) {
+      initial.substrate = match.id;
+      if (params.get("spawn") == null) initial.spawn = byIdSubstrate(match.id).spawn.default;
+    }
+  }
+  applyState(initial);
   form.addEventListener("submit", (e) => e.preventDefault());
   form.addEventListener("input", (e) => {
     if (e.target === el.substrate) el.spawn.value = byIdSubstrate(el.substrate.value).spawn.default;
