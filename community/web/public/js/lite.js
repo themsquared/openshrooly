@@ -3,6 +3,7 @@ import { bindMobileNav, setCoachNav } from "./chrome.js";
 import { api, isSignedIn } from "./api.js";
 import { bindBlogFilters } from "./blog-filter.js";
 import { bindShareButtons, shareButtonHtml, shareUrl, signupCtaHtml } from "./share.js";
+import { bindTempUnitToggle } from "./temp-unit.js";
 
 bindMobileNav();
 const nav = document.getElementById("session-nav");
@@ -38,3 +39,5 @@ const wanted = new URLSearchParams(location.search).get("topic");
 if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
 
 bindBlogFilters();
+
+if (document.querySelector(".profile-temp-toggle, [data-temp-c]")) bindTempUnitToggle(document);
