@@ -331,8 +331,8 @@ const speciesFinder = {
   description: "Pick your room temperature, experience, setup, and goal to rank public culinary mushroom species from Shroom Labs grow profiles.",
   lede: `Tap your room, experience, and setup. We rank ${SPECIES.length} public culinary mushrooms for you.`,
   answer: `Answer four questions and this finder ranks ${SPECIES.length} public culinary grow profiles for your room, experience, setup, and goal. ${finderFast.name} is the fastest here at about ${finderFast.days} days. ${finderSlow.name} is the longest at about ${finderSlow.days} days. ${finderBeginner.length} species are tagged as a first grow.`,
-  form: () => `<form class="tool-form card finder-form" id="tool-form" data-tool="species-finder" novalidate>
-  <a class="finder-live" id="sf-live" href="#tool-result">${esc(livePreviewText(finderExample))}</a>
+  form: () => `<a class="finder-live" id="sf-live" href="#tool-result">${esc(livePreviewText(finderExample))}</a>
+<form class="tool-form card finder-form" id="tool-form" data-tool="species-finder" novalidate>
   <fieldset class="finder-pills">
     <legend>Room temperature</legend>
     ${radio("temp", "cool", TEMP_BANDS.cool.pill, DEFAULT_FILTERS.temp)}
