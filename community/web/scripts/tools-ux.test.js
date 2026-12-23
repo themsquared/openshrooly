@@ -1,8 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
 import { SPECIES, TOOL_PAGES } from "./tools/index.js";
 import { timelineResult, substrateResult } from "../public/js/tool-render.js";
 import { timeline, buildIcs } from "../public/js/tool-math.js";
@@ -185,35 +184,17 @@ test("tool-state and digit font builder never assign innerHTML", () => {
 });
 
 test("tabular zero glyphs in both digit fonts have ink", () => {
-  const py = `
-from fontTools.ttLib import TTFont
-import sys
-ok = True
-for name in sys.argv[1:]:
-    f = TTFont(name)
-    glyf = f["glyf"]
-    gsub = f["GSUB"].table
-    dest = None
-    for rec in gsub.FeatureList.FeatureRecord:
-        if rec.FeatureTag != "tnum":
-            continue
-        for li in rec.Feature.LookupListIndex:
-            for st in gsub.LookupList.Lookup[li].SubTable:
-                dest = st.mapping.get("zero")
-    g = glyf[dest]
-    if g.numberOfContours == 0:
-        print(name, dest, "empty")
-        ok = False
-    else:
-        print(name, dest, "contours", g.numberOfContours)
-raise SystemExit(0 if ok else 1)
-`;
-  const result = spawnSync(
-    "python3",
-    ["-c", py, join(PUBLIC, "fonts", "sl-digits-400.woff2"), join(PUBLIC, "fonts", "sl-digits-700.woff2")],
-    { encoding: "utf8" }
-  );
-  assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /sl-digits-400\.woff2 \S+ contours [1-9]/);
-  assert.match(result.stdout, /sl-digits-700\.woff2 \S+ contours [1-9]/);
+  // Empty tabular zero (the live Chromium bug) produced 3528-byte regular and
+  // 3500-byte bold WOFF2 files. CI has no fontTools; digit-font.test.js checks
+  // rendered ink. These floors catch a rebuild that writes an empty zero.tf.
+  const files = [
+    ["sl-digits-400.woff2", 3536],
+    ["sl-digits-700.woff2", 3510],
+  ];
+  for (const [name, min] of files) {
+    const path = join(PUBLIC, "fonts", name);
+    const buf = readFileSync(path);
+    assert.equal(buf.toString("ascii", 0, 4), "wOF2", name);
+    assert.ok(statSync(path).size >= min, `${name} is ${statSync(path).size} bytes; empty zero.tf was smaller than ${min}`);
+  }
 });
