@@ -3134,7 +3134,7 @@ A: Long stems, small caps, and oyster clusters that look like coral or trumpets.
 
 URL: https://shroomlabs.io/profiles/beech-shimeji
 Species: Hypsizygus tessulatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Beech / Buna Shimeji (Hypsizygus tessulatus), also called brown beech mushroom or buna shimeji, takes about 40 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 90% humidity with moderate fresh air and 12 h of light a day. Clustered beech mushroom. Cool, humid, and a little less fresh air than oysters.
 
@@ -3167,7 +3167,7 @@ A: Moderate fresh air: fan runs 25 s every 18 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/black-oyster
 Species: Pleurotus ostreatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Black Oyster (Pleurotus ostreatus) takes about 28 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 16 °C (61 °F) and 88% humidity with plenty of fresh air and 12 h of light a day. Dark-capped oyster strain. Cool fruiting and plenty of fresh air keep caps dark and stems short.
 
@@ -3207,7 +3207,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/blue-oyster
 Species: Pleurotus ostreatus var. columbinus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Blue Oyster (Pleurotus ostreatus var. columbinus), also called Pleurotus columbinus, takes about 25 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 14 °C (57 °F) and 87% humidity with plenty of fresh air and 12 h of light a day. Cool-preferring oyster. Deep color holds better below 18 °C.
 
@@ -3247,7 +3247,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/button-cremini
 Species: Agaricus bisporus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Button / Cremini (Agaricus bisporus), also called white button or cremini, takes about 36 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 16 °C (61 °F) and 88% humidity with moderate fresh air and no light. Compost + casing species. Low light, cool fruiting, casing required.
 
@@ -3287,7 +3287,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/chestnut
 Species: Pholiota adiposa
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Chestnut Mushroom (Pholiota adiposa), also called fat Pholiota, takes about 34 days to grow at home, from spawn to the end of the first harvest. Colonize at 23 °C (73 °F) in the dark, then fruit at 15 °C (59 °F) and 92% humidity with moderate fresh air and 12 h of light a day. Clustered woodlover. Cool fruiting and high humidity keep caps glossy.
 
@@ -3320,7 +3320,7 @@ A: Moderate fresh air: fan runs 30 s every 15 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/cordyceps-militaris
 Species: Cordyceps militaris
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Cordyceps militaris, also called scarlet caterpillar club, takes about 57 days to grow at home, from spawn to the end of the first harvest. Colonize at 20 °C (68 °F) in the dark, then fruit at 18 °C (64 °F) and 84% humidity with moderate fresh air and 12 h of light a day. Grown on supplemented grain/rice, not logs. Wants 12/12 light once orange initials show.
 
@@ -3360,7 +3360,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/elm-oyster
 Species: Hypsizygus ulmarius
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Elm Oyster (Hypsizygus ulmarius), also called elm leech, takes about 31 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 86% humidity with moderate fresh air and 12 h of light a day. Not a true Pleurotus. Cooler fruiting, meaty single fruits more than oyster clusters.
 
@@ -3396,7 +3396,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/enoki
 Species: Flammulina velutipes
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Enoki (Flammulina velutipes), also called enokitake or golden needle mushroom, takes about 43 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 93% humidity with little fresh air and no light. Needs cold fruiting and little fresh air for supermarket-long stems.
 
@@ -3436,7 +3436,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/golden-enoki
 Species: Flammulina velutipes
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Golden Enoki (Flammulina velutipes) takes about 39 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 92% humidity with moderate fresh air and 12 h of light a day. Golden Enoki is the wild-type, gold-capped form of enoki. Same species as white enoki, grown with more light and air for shorter stems and amber caps.
 
@@ -3476,7 +3476,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/golden-oyster
 Species: Pleurotus citrinopileatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Golden Oyster (Pleurotus citrinopileatus), also called yellow oyster or tamogitake, takes about 24 days to grow at home, from spawn to the end of the first harvest. Colonize at 25 °C (77 °F) in the dark, then fruit at 21 °C (70 °F) and 87% humidity with plenty of fresh air and 12 h of light a day. Warm oyster with dense golden clusters. Needs plenty of fresh air to keep stems short.
 
@@ -3509,7 +3509,7 @@ A: Plenty of fresh air: fan runs 40 s every 10 min while fruiting. Colonization 
 
 URL: https://shroomlabs.io/profiles/king-oyster
 Species: Pleurotus eryngii
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 King Oyster (Pleurotus eryngii), also called king trumpet or French horn mushroom, takes about 38 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 15 °C (59 °F) and 82% humidity with moderate fresh air and 12 h of light a day. Thick-stem oyster. Cooler, slightly drier, and less fresh air than cluster oysters.
 
@@ -3546,7 +3546,7 @@ A: Moderate fresh air: fan runs 25 s every 25 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/lions-mane
 Species: Hericium erinaceus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Lion's Mane (Hericium erinaceus), also called bearded tooth or pom pom mushroom, takes about 33 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 17 °C (63 °F) and 90% humidity with moderate fresh air and 12 h of light a day. Tooth fungus. Moderate fresh air, since too much air yellows the spines.
 
@@ -3586,7 +3586,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/maitake
 Species: Grifola frondosa
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Maitake (Grifola frondosa), also called hen of the woods or sheep's head, takes about 54 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 16 °C (61 °F) and 88% humidity with moderate fresh air and 12 h of light a day. Slow woodlover. Primordia look like brains; do not dry them out.
 
@@ -3622,7 +3622,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/morel
 Species: Morchella importuna
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Morel (Morchella importuna) takes about 45 days to grow at home, from spawn to the end of the first harvest. Colonize at 20 °C (68 °F) in the dark, then fruit at 15 °C (59 °F) and 88% humidity with moderate fresh air and 12 h of light a day. Prized spring mushroom. Usually grown outdoors in beds, so this is a best-effort chamber climate, not a proven indoor recipe.
 
@@ -3662,7 +3662,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/nameko
 Species: Pholiota microspora
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Nameko (Pholiota microspora), also called butterscotch mushroom, takes about 39 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 14 °C (57 °F) and 93% humidity with moderate fresh air and 12 h of light a day. Cool, very wet fruiting. The slime coat is normal.
 
@@ -3695,7 +3695,7 @@ A: Moderate fresh air: fan runs 25 s every 18 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/pearl-oyster
 Species: Pleurotus ostreatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Pearl Oyster (Pleurotus ostreatus), also called oyster mushroom or hiratake, takes about 29 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 16 °C (61 °F) and 88% humidity with moderate fresh air and 12 h of light a day. Forgiving beginner oyster. Fast, lots of fresh air, cool-to-room fruiting.
 
@@ -3735,7 +3735,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/pink-oyster
 Species: Pleurotus djamor
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Pink Oyster (Pleurotus djamor), also called flamingo oyster or salmon oyster, takes about 20 days to grow at home, from spawn to the end of the first harvest. Colonize at 27 °C (81 °F) in the dark, then fruit at 24 °C (75 °F) and 86% humidity with plenty of fresh air and 12 h of light a day. Tropical oyster. Wants warmth; stalls and fades in a cold room.
 
@@ -3775,7 +3775,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/pioppino
 Species: Cyclocybe aegerita
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Pioppino (Cyclocybe aegerita), also called black poplar mushroom or Agrocybe aegerita, takes about 31 days to grow at home, from spawn to the end of the first harvest. Colonize at 25 °C (77 °F) in the dark, then fruit at 16 °C (61 °F) and 86% humidity with moderate fresh air and 12 h of light a day. Black poplar mushroom. Cool fruiting; keep the surface less wet than oysters.
 
@@ -3808,7 +3808,7 @@ A: Moderate fresh air: fan runs 30 s every 15 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/reishi
 Species: Ganoderma lucidum
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Reishi (Ganoderma lucidum), also called lingzhi or varnished conk, takes about 77 days to grow at home, from spawn to the end of the first harvest. Colonize at 27 °C (81 °F) in the dark, then fruit at 23 °C (73 °F) and 85% humidity with moderate fresh air and 12 h of light a day. Antlers under high CO2, then consoles when fresh air increases.
 
@@ -3848,7 +3848,7 @@ A: It is one of the harder species in this library. Try an oyster first if you h
 
 URL: https://shroomlabs.io/profiles/shiitake
 Species: Lentinula edodes
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Shiitake (Lentinula edodes), also called black forest mushroom or xiang gu, takes about 74 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 16 °C (61 °F) and 85% humidity with moderate fresh air and 12 h of light a day. Needs a full colonize + browning rest, then a cold shock before fruiting.
 
@@ -3886,7 +3886,7 @@ A: Moderate fresh air: fan runs 35 s every 12 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/turkey-tail
 Species: Trametes versicolor
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Turkey Tail (Trametes versicolor), also called Coriolus versicolor or yun zhi, takes about 78 days to grow at home, from spawn to the end of the first harvest. Colonize at 24 °C (75 °F) in the dark, then fruit at 20 °C (68 °F) and 86% humidity with moderate fresh air and 12 h of light a day. Thin polypore. Long fruiting, lots of fresh air, not a thick-fleshed edible.
 
@@ -3919,7 +3919,7 @@ A: Moderate fresh air: fan runs 30 s every 12 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/wine-cap
 Species: Stropharia rugosoannulata
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Wine Cap (Stropharia rugosoannulata), also called garden giant or king stropharia, takes about 40 days to grow at home, from spawn to the end of the first harvest. Colonize at 22 °C (72 °F) in the dark, then fruit at 17 °C (63 °F) and 85% humidity with moderate fresh air and 12 h of light a day. Best as an outdoor bed mushroom. Indoor profile is a climate approximation only.
 
@@ -3959,7 +3959,7 @@ A: Yes. It is tagged beginner in this library, which means it is one of the more
 
 URL: https://shroomlabs.io/profiles/wood-ear
 Species: Auricularia auricula-judae
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Wood Ear (Auricularia auricula-judae), also called jelly ear or black fungus, takes about 38 days to grow at home, from spawn to the end of the first harvest. Colonize at 26 °C (79 °F) in the dark, then fruit at 24 °C (75 °F) and 92% humidity with moderate fresh air and 12 h of light a day. Warm, wet jelly fungus. High humidity matters more than light intensity.
 
@@ -3992,7 +3992,7 @@ A: Moderate fresh air: fan runs 25 s every 16 min while fruiting. Colonization r
 
 URL: https://shroomlabs.io/profiles/yellow-oyster
 Species: Pleurotus citrinopileatus
-Updated: 2026-11-15
+Updated: 2026-12-23
 
 Yellow Oyster (Pleurotus citrinopileatus) takes about 24 days to grow at home, from spawn to the end of the first harvest. Colonize at 25 °C (77 °F) in the dark, then fruit at 21 °C (70 °F) and 87% humidity with plenty of fresh air and 12 h of light a day. Yellow Oyster is the common trade name for Golden Oyster. Same species, same warm climate, needs lots of fresh air.
 

@@ -125,6 +125,11 @@ function substrateCalculator() {
   const el = form.elements;
   const want = params.get("substrate");
   if (want && SUBSTRATES.some((s) => s.id === want)) el.substrate.value = want;
+  else {
+    const speciesWant = params.get("species");
+    const match = SUBSTRATES.find((s) => s.species.includes(speciesWant));
+    if (match) el.substrate.value = match.id;
+  }
   el.spawn.value = byIdSubstrate(el.substrate.value).spawn.default;
   function render(interacted) {
     const sub = byIdSubstrate(el.substrate.value);
