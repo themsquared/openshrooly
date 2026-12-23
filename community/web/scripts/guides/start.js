@@ -47,7 +47,7 @@ const pillar = {
     },
     {
       h2: "Which mushroom should a beginner grow first?",
-      html: `<p>Start with oyster mushrooms or lion's mane. They colonize fast, forgive small mistakes, and show you quickly if something is wrong. In this library ${link("pearl-oyster")} runs about ${days("pearl-oyster")} days from the start of colonization to the end of the first harvest window, and ${link("lions-mane")} about ${days("lions-mane")} days. Read <a href="/guides/easiest-mushrooms-to-grow">the easiest mushrooms to grow at home</a> for a full list.</p>
+      html: `<p>Start with oyster mushrooms or lion's mane. They colonize fast, forgive small mistakes, and show you quickly if something is wrong. In this library ${link("pearl-oyster")} runs about ${days("pearl-oyster")} days from the start of colonization to the end of the first harvest window, and ${link("lions-mane")} about ${days("lions-mane")} days. Read <a href="/guides/easiest-mushrooms-to-grow">the easiest mushrooms to grow at home</a> for a full list, or answer four questions in the <a href="/tools/species-finder">species finder</a>.</p>
 ${speciesTable(["pearl-oyster", "blue-oyster", "lions-mane", "pink-oyster"], "Good first mushrooms, from their profiles")}`,
     },
     {
@@ -117,6 +117,7 @@ ${speciesTable(["pearl-oyster", "blue-oyster", "lions-mane", "pink-oyster"], "Go
     ["Grow kit vs monotub vs smart chamber", "/guides/grow-kit-vs-monotub-vs-smart-chamber"],
     ["Is this mold?", "/guides/mushroom-contamination"],
     ["Temperature and humidity for every species", "/grow"],
+    ["Species finder", "/tools/species-finder"],
   ],
   updated: "2026-12-07",
 };
@@ -152,7 +153,8 @@ const easiest = {
 <li><strong>Cool room:</strong> ${link("blue-oyster")} fruits at ${temp(fruit("blue-oyster").temperature_c)}.</li>
 <li><strong>Normal room:</strong> ${link("pearl-oyster")} fruits at ${temp(fruit("pearl-oyster").temperature_c)}.</li>
 <li><strong>Warm room or summer:</strong> ${link("golden-oyster")} at ${temp(fruit("golden-oyster").temperature_c)} or ${link("pink-oyster")} at ${temp(fruit("pink-oyster").temperature_c)}.</li>
-</ul>`,
+</ul>
+<p>Or plug your room into the <a href="/tools/species-finder">species finder</a> and it ranks the public profiles for you.</p>`,
     },
     {
       h2: "Is lion's mane easy to grow?",
@@ -205,6 +207,7 @@ const easiest = {
     ["Grow kit vs monotub vs smart chamber", "/guides/grow-kit-vs-monotub-vs-smart-chamber"],
     ["Is this mold?", "/guides/mushroom-contamination"],
     ["All species and their conditions", "/grow"],
+    ["Species finder", "/tools/species-finder"],
   ],
   updated: "2026-12-07",
 };
@@ -284,6 +287,7 @@ const compare = {
     ["How to grow mushrooms at home", "/guides/grow-mushrooms-at-home"],
     ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
     ["Profiles for Shrooly chambers", "/grow"],
+    ["Species finder", "/tools/species-finder"],
   ],
   updated: UPDATED,
 };

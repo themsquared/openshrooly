@@ -305,7 +305,11 @@ async function renderHome() {
   const preview = !q && !chef && !off && profiles.length > HOME_PREVIEW_COUNT;
   const cardsEl = $("#cards");
   // Static HTML already has the culinary preview (the LCP image). Keep it until the visitor filters.
-  const keepStatic = Boolean(cardsEl?.querySelector(".profile-card")) && !q && !chef && !off;
+  // Only the untouched static culinary preview may stay. After Off-menu, Chef's line, or a search
+  // rendered other cards, going back to Culinary must repaint, or the Off-menu cards would stick.
+  if (cardsEl && !cardsEl.dataset.libraryView) cardsEl.dataset.libraryView = "culinary";
+  const keepStatic =
+    Boolean(cardsEl?.querySelector(".profile-card")) && cardsEl.dataset.libraryView === "culinary" && !q && !chef && !off;
   if (!keepStatic) {
     cardsEl.innerHTML = profiles.length
       ? renderProfileCards(preview ? profiles.slice(0, HOME_PREVIEW_COUNT) : profiles)
@@ -316,6 +320,7 @@ async function renderHome() {
         <a class="button ghost" href="/?pack=${encodeURIComponent(pack)}#library">Clear search</a>
       </div>`;
   }
+  cardsEl.dataset.libraryView = off ? "offmenu" : chef ? "chef" : q ? "search" : "culinary";
   // js/ga.js reads the list name for select_item. Off-menu cards carry no item data and the list has no name.
   const cards = cardsEl;
   if (off) delete cards.dataset.slList;

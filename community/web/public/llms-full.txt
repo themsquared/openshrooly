@@ -1535,7 +1535,7 @@ Every species page on this site has a stage by stage table with temperature, hum
 
 ### Which mushroom should a beginner grow first?
 
-Start with oyster mushrooms or lion's mane. They colonize fast, forgive small mistakes, and show you quickly if something is wrong. In this library Pearl Oyster runs about 29 days from the start of colonization to the end of the first harvest window, and Lion's Mane about 33 days. Read the easiest mushrooms to grow at home for a full list.
+Start with oyster mushrooms or lion's mane. They colonize fast, forgive small mistakes, and show you quickly if something is wrong. In this library Pearl Oyster runs about 29 days from the start of colonization to the end of the first harvest window, and Lion's Mane about 33 days. Read the easiest mushrooms to grow at home for a full list, or answer four questions in the species finder.
 
 Good first mushrooms, from their profiles |  | Mushroom | Fruiting temperature | Fruiting humidity | Days, start to first harvest window
  | Pearl Oyster | 16 °C (61 °F) | 88% | 29
@@ -1644,6 +1644,8 @@ The one thing oysters ask for is plenty of fresh air. The Pearl Oyster profile r
 - Normal room: Pearl Oyster fruits at 16 °C (61 °F).
 
 - Warm room or summer: Golden Oyster at 21 °C (70 °F) or Pink Oyster at 24 °C (75 °F).
+
+Or plug your room into the species finder and it ranks the public profiles for you.
 
 ### Is lion's mane easy to grow?
 
@@ -2633,6 +2635,239 @@ A: Yes. Advisor suggests targets, and Autopilot can queue them. Turn Coach off b
 
 Q: What happened to outside control?
 A: That was the plan before the unit arrived. The supported path is now native firmware. The older adapter repo remains public as notes.
+
+---
+
+## What mushroom should I grow?
+
+URL: https://shroomlabs.io/tools/species-finder
+Updated: 2026-12-23
+
+Answer four questions and this finder ranks 24 public culinary grow profiles for your room, experience, setup, and goal. Pink Oyster is the fastest here at about 20 days. Turkey Tail is the longest at about 78 days. 7 species are tagged as a first grow.
+
+### Example
+
+3 top picks · 20 of 24 fit this room.
+
+#1 Best match
+Close fit
+
+Lion's Mane
+
+Hericium erinaceus
+
+Close to your room temperature, a good first grow.
+
+Tooth fungus. Moderate fresh air, since too much air yellows the spines.
+
+Days to harvest33
+Fruiting temp54-72 F (12-22 C)
+Humidity88 to 92%
+DifficultyFirst grow
+
+Lion's Mane profileGrow timelineSubstrate calculator
+
+Close fit
+
+Pink Oyster
+
+Pleurotus djamor
+
+Close to your room temperature, a good first grow.
+
+Tropical oyster. Wants warmth; stalls and fades in a cold room.
+
+Days to harvest20
+Fruiting temp64-90 F (18-32 C)
+Humidity84 to 88%
+DifficultyFirst grow
+
+Pink Oyster profileGrow timelineSubstrate calculator
+
+Close fit
+
+Black Oyster
+
+Pleurotus ostreatus
+
+Also sold as Pearl Oyster.
+
+Close to your room temperature, a good first grow.
+
+Dark-capped oyster strain. Cool fruiting and plenty of fresh air keep caps dark and stems short.
+
+Days to harvest28
+Fruiting temp52-70 F (11-21 C)
+Humidity86 to 90%
+DifficultyFirst grow
+
+Black Oyster profileGrow timeline
+
+Browse all 24 ranked species
+All public culinary species, ranked for these choices |  | Mushroom | Days | Fit | Why it fits
+ | Lion's Mane | 33 | Close fit | Close to your room temperature, a good first grow.
+ | Pink Oyster | 20 | Close fit | Close to your room temperature, a good first grow.
+ | Black Oyster | 28 | Close fit | Close to your room temperature, a good first grow.
+ | Pearl Oyster | 29 | Close fit | Close to your room temperature, a good first grow.
+ | Elm Oyster | 31 | Close fit | Close to your room temperature, a good first grow.
+ | Blue Oyster | 25 | Close fit | Close to your room temperature, a good first grow.
+ | Golden Oyster | 24 | Great fit | Fits a mild room, easy as a countertop kit.
+ | Yellow Oyster | 24 | Great fit | Fits a mild room, easy as a countertop kit.
+ | Wine Cap | 40 | Close fit | Usually grown outdoors, a good first grow.
+ | Turkey Tail | 78 | Great fit | Fits a mild room.
+ | King Oyster | 38 | Close fit | Close to your room temperature, easy as a countertop kit.
+ | Pioppino | 31 | Close fit | Close to your room temperature.
+ | Shiitake | 74 | Close fit | Close to your room temperature.
+ | Wood Ear | 38 | Close fit | Close to your room temperature.
+ | Chestnut Mushroom | 34 | Close fit | Close to your room temperature.
+ | Beech / Buna Shimeji | 40 | Close fit | Close to your room temperature.
+ | Cordyceps militaris | 57 | Close fit | Close to your room temperature, a steep first grow.
+ | Reishi | 77 | Close fit | Close to your room temperature, a steep first grow.
+ | Maitake | 54 | Close fit | Close to your room temperature, a steep first grow.
+ | Button / Cremini | 36 | Close fit | Close to your room temperature, a steep first grow.
+ | Nameko | 39 | Needs cooler spot | Fruits cooler than your room.
+ | Golden Enoki | 39 | Needs cooler spot | Fruits cooler than your room, a steep first grow.
+ | Enoki | 43 | Needs cooler spot | Fruits cooler than your room, a steep first grow.
+ | Morel | 45 | Needs cooler spot | Usually grown outdoors, a steep first grow.
+
+### How does the species finder pick a mushroom?
+
+It scores every free culinary profile in this library. Room temperature is matched to that profile's fruiting temperature and its safe range. Experience follows the beginner, intermediate, and advanced tags on each profile. Setup prefers first-grow and oyster species for kits, keeps outdoor species down the list for indoor boxes, and treats a smart chamber as able to hold the setpoints. Goal then boosts fast harvests, cooking mushrooms, or medicinal species.
+
+The numbers on each card are the same days, fruiting temperature, and humidity published on the species page. Pink Oyster is the fastest here at about 20 days. Turkey Tail is the longest at about 78 days.
+
+### Which mushroom should a beginner grow first?
+
+Start with an oyster or lion's mane kit in a room that matches the fruiting temperature. Black Oyster, Blue Oyster, Elm Oyster, Lion's Mane, Pearl Oyster, Pink Oyster, Wine Cap are tagged beginner in this library. Set Experience to First grow and Setup to Countertop grow kit, then pick the temperature of the room you actually have.
+
+The full comparison is in the easiest mushrooms to grow at home.
+
+### Does a warm room change the answer?
+
+Yes. Cool-fruiting oysters stall in a hot room, and warm-fruiting pink and golden oysters sulk in a cold one. If you cannot cool or heat the space, pick the species whose fruiting temperature is already close to the room. A smart chamber is the exception: choose Any temp, or set Setup to Smart chamber, and the finder stops treating room temperature as a limit.
+
+### Which species does this finder rank?
+
+Only the free public culinary and functional profiles: the same species on the growing temperature and humidity chart. Paid Chef's line methods stay out of the results.
+
+### FAQ
+
+Q: Which mushroom should I grow at home?
+A: Match the species to your room, experience, and setup. For a first grow from a kit, start with an oyster or lion's mane. In this library Pink Oyster is the fastest at about 20 days, and 7 species are tagged as a first grow.
+
+Q: What temperature do mushrooms need to fruit?
+A: It depends on the species. Cool-fruiting oysters like a cellar or a cool room. Pink and golden oysters want a warm room. Lion's mane sits in the middle. This finder uses the fruiting temperature and safe range from each free grow profile.
+
+Q: Can I grow mushrooms without a fruiting chamber?
+A: Yes. A countertop kit on a kitchen counter or a monotub can fruit well if the room is close to the fruiting temperature and you keep humidity up. A smart chamber is for holding those numbers when the room will not.
+
+Q: How long until I harvest?
+A: From the start of colonization to the end of the first harvest window, the free profiles run from 20 days for pink oyster to 78 days for turkey tail. Most oysters finish in under five weeks.
+
+Q: Does this include every mushroom in the library?
+A: No. The finder only ranks the free public culinary and functional grow profiles. Paid Chef's line methods are not ranked.
+
+---
+
+## Mushroom grow symptom diagnoser
+
+URL: https://shroomlabs.io/tools/diagnose
+Updated: 2026-12-23
+
+Tap your grow stage, then what you see. Two or three taps later you get a likely cause, how urgent it is, and what to do next.
+
+### Example
+
+
+
+### What can this diagnoser tell me?
+
+It maps a stall, a color, or a smell to the guides we already published. It will not look at a photo or name a mold from a picture. It will tell you whether to wait, change the air or humidity, or bag the block and start over.
+
+### Common grow symptoms at a glance
+
+Toss it safely
+
+Green, blue, or black spots
+
+This looks like mold, often green mold (Trichoderma). Colored powder that wipes off is spores, not the mushroom.
+
+Normal
+
+Yellow or amber liquid on white mycelium
+
+Clear pale yellow or amber beads on healthy white mycelium are usually metabolites, liquid the fungus pushes out as it matures or warms up. They are not mold.
+
+Act now
+
+Tiny dark flies or gnats
+
+Those small black flies are almost always fungus gnats. Adults do not eat mushrooms. Their larvae chew mycelium and pins, and adults carry mold from block to block.
+
+Easy fix
+
+Nothing pinning, or a stalled grow kit
+
+A white block that will not pin usually has not been told to fruit. Pins form when a finished block gets cooler air, more fresh air, higher humidity, and light.
+
+Easy fix
+
+Long skinny stems with tiny caps
+
+Long, thin stems with small caps almost always mean too much carbon dioxide from too little fresh air. The mushrooms are stretching to reach open air.
+
+Easy fix
+
+Dry, cracked, or yellowing caps
+
+Dry, cracked, or curled caps mean the mushrooms are losing water faster than the block can supply it. The air is usually drier than the species wants.
+
+Easy fix
+
+Fuzzy white fuzz at the base
+
+White fuzz on stems is usually mycelium reaching for fresh air, sometimes called fuzzy feet. It is not mold.
+
+Easy fix
+
+Lion's mane turning pink, yellow, or brown
+
+Yellow usually means the head is aging or the air is too dry. Pink on a young head is often a light stress color. Brown is bruising or warm storage. A firm, fresh smelling head is a quality issue, not a safety one.
+
+Toss it safely
+
+Slimy or sour-smelling substrate
+
+Wet slime and a sour smell are bacteria. The substrate is breaking down, and the mushrooms are not worth the risk.
+
+Tap through the tool if two causes could fit. One extra check, like a smell or a cotton swab, is what splits them.
+
+### Can a chamber help me watch this?
+
+Yes. Grow Coach reads a linked chamber and can help you watch humidity, temperature, and a photo while the next flush grows. The diagnoser itself stays free and works without an account.
+
+### FAQ
+
+Q: Is green on my mushroom block mold?
+A: Yes if the patch is green, blue-green, black, pink, or orange, or if the color wipes off on a dry cotton swab. White cottony growth and yellow or amber drops are normal. Bag a moldy block and do not eat from it.
+
+Q: Why is there yellow liquid on my mycelium?
+A: Clear pale yellow or amber beads on white mycelium with an earthy smell are usually metabolites, not mold. Cloudy slime or a sour smell is bacteria. Trust your nose over your eyes.
+
+Q: Why is my mushroom grow kit not pinning?
+A: Usually the block is not fully colonized, or it has not had a fruiting trigger: cooler air, fresh air, humidity, and light. Wait until it is white all the way through, then open it and give those four a week.
+
+Q: Why do my mushrooms have long stems and tiny caps?
+A: Too much carbon dioxide from too little fresh air. Fan more often, open more holes, or check the chamber fan. Pale caps leaning toward a window mean they also need more light.
+
+Q: Is white fuzz on mushroom stems mold?
+A: Usually not. White fuzz on stems is mycelium reaching for air. Add more fresh air. Green, gray, or powdery growth is mold.
+
+Q: Are the tiny flies on my kit a problem?
+A: They are almost always fungus gnats. A few adults are an easy cleanup with sticky traps and covered openings. Larvae in the block, or gnats plus green mold, mean the kit is a loss.
+
+Q: Does this tool look at a photo of my grow?
+A: No. It uses the stage and symptom you tap, plus one extra check when that check changes the advice. For a photo check on a linked chamber, use Grow Coach.
 
 ---
 

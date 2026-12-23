@@ -922,6 +922,7 @@ export function renderGuideProfilePage(profile, profiles = []) {
       <h2>How long does ${name} take to grow?</h2>
       <p>About ${daysToFruit(profile)} days from the start of colonization to the end of the first harvest window.</p>
       <ol class="grow-timeline">${timeline}</ol>
+      <p>Not sure ${name} is the right mushroom for your room? Try the <a href="/tools/species-finder">species finder</a>.</p>
       <p>Get dates for each stage from your own start day with the <a href="/tools/grow-timeline?species=${escapeHtml(profile.id)}">grow timeline calculator</a>, or compare every species in <a href="/guides/how-long-to-grow-mushrooms">how long mushrooms take to grow</a>.</p>
       ${renderLightRecipe(profile)}
       <h2>What goes wrong when growing ${name}?</h2>
@@ -1160,7 +1161,7 @@ export function renderHubPage(profiles) {
       ${hubTempSection(profiles)}
       ${chefLineTeaser(profiles)}
       <p>Growing in a Shrooly or another chamber? See the <a href="/chambers">supported chambers</a>, or read <a href="/what-happened-to-shrooly">what happened to Shrooly</a> if your app stopped working.</p>
-      <p>If you see green, black, pink, or slimy patches on a block, read <a href="/guides/mushroom-contamination">how to tell mold from healthy mycelium</a>. More troubleshooting notes live on the <a href="/blog">blog</a>.</p>
+      <p>If you see green, black, pink, or slimy patches on a block, read <a href="/guides/mushroom-contamination">how to tell mold from healthy mycelium</a>, or tap through the <a href="/tools/diagnose">mushroom symptom diagnoser</a>. More troubleshooting notes live on the <a href="/blog">blog</a>.</p>
       ${guides}
       ${toolsList}
       <h2>Common questions</h2>
@@ -1396,13 +1397,14 @@ export function renderToolPage(tool) {
       ...(tool.app
         ? [
             {
-              "@type": "SoftwareApplication",
+              "@type": tool.app.type || "SoftwareApplication",
               "@id": `${url}#app`,
               name: tool.h1,
               url,
               description: tool.answer,
               applicationCategory: tool.app.applicationCategory,
               operatingSystem: tool.app.operatingSystem,
+              ...(tool.app.browserRequirements ? { browserRequirements: tool.app.browserRequirements } : {}),
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               publisher: ORG_REF,
@@ -1415,15 +1417,20 @@ export function renderToolPage(tool) {
   };
   const howtoHtml = tool.howto ? `<h2>${escapeHtml(tool.howto.name.replace(/^How to /, "How do I "))}?</h2><ol>${tool.howto.steps.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ol>` : "";
   const sections = tool.sections.map((sec) => `<h2>${escapeHtml(sec.h2)}</h2>${sec.html}`).join("\n      ");
+  const lede = escapeHtml(tool.lede || tool.answer);
+  const splitOpen = tool.split ? `<div class="finder-split">` : "";
+  const splitClose = tool.split ? `</div>` : "";
   const body = `
-    <article class="profile-page guide-page tool-page">
+    <article class="profile-page guide-page tool-page${tool.split ? " finder-page" : ""}">
       ${crumbsHtml([["Home", "/"], ["Free grow tools", "/tools"], [tool.h1, ""]])}
       <p class="eyebrow">Free grow tool</p>
       <h1>${escapeHtml(tool.h1)}</h1>
       ${updatedHtml(tool.updated)}
-      <p class="lede answer-first">${escapeHtml(tool.answer)}</p>
+      <p class="lede answer-first">${lede}</p>
+      ${splitOpen}
       ${tool.form()}
       <div id="tool-result" class="tool-result" aria-live="polite">${tool.result()}</div>
+      ${splitClose}
       ${howtoHtml}
       ${sections}
       <h2>FAQ</h2>${faqHtml(tool.faq)}
@@ -1441,7 +1448,7 @@ export function renderToolPage(tool) {
 /** /tools: every free grow tool on one page. */
 export function renderToolsHub() {
   const url = `${SITE}/tools`;
-  const answer = "Free mushroom growing calculators: scale a substrate recipe and spawn, get dated stages for a grow profile, and check your chamber's fresh air.";
+  const answer = "Free mushroom growing tools: find a species, diagnose a stall, scale substrate, date each stage, and check fresh air.";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -1823,7 +1830,7 @@ ${GUIDES.map((g) => `- [${g.h1}](${SITE}/guides/${g.slug}): ${g.answer}`).join("
 
 ## Free grow tools
 
-- [Free mushroom growing tools](${SITE}/tools): every free calculator on one page.
+- [Free mushroom growing tools](${SITE}/tools): every free calculator, the species finder, and the symptom diagnoser on one page.
 - [Shroom Labs grow log](${SITE}/grow-log): ${GROW_LOG.answer}
 ${TOOL_PAGES.map((t) => `- [${t.h1}](${SITE}${t.path}): ${t.answer}`).join("\n")}
 

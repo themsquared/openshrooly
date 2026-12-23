@@ -127,3 +127,9 @@ test("blog pills are a single-row scroll rail on phones", () => {
   assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.blog-filters \{[\s\S]*overflow-x: auto/);
   assert.doesNotMatch(css, /\.blog-cat-input:focus-visible \+ \.blog-toolbar \.filter-chip/);
 });
+
+test("home keeps the static culinary preview only while it is still showing culinary cards", () => {
+  const app = readFileSync(join(PUBLIC, "js", "app.js"), "utf8");
+  assert.match(app, /cardsEl.dataset.libraryView === "culinary" && !q && !chef && !off/);
+  assert.ok(app.includes('cardsEl.dataset.libraryView = off ? "offmenu" : chef ? "chef" : q ? "search" : "culinary"'));
+});

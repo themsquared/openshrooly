@@ -147,6 +147,7 @@ test("JSON-LD parses, uses the right types, and never claims ratings or reviews"
     ProfilePage: ["name", "url", "mainEntity"],
     Person: ["name", "url"],
     SoftwareApplication: ["name", "url", "applicationCategory", "offers", "publisher"],
+    WebApplication: ["name", "url", "applicationCategory", "offers", "publisher"],
     Product: ["name", "url", "offers", "brand"],
     Blog: ["name", "url", "publisher"],
     BlogPosting: ["headline", "datePublished", "dateModified", "author", "publisher"],
@@ -366,7 +367,7 @@ test("Grow Coach stays off every static page except /coach, which is public and 
     if (file === "coach.html") continue;
     // Supported chamber pages may say Coach works there and link to /coach.
     // The /ai pages explain Grow Coach and Autopilot by design, so they may name and link it, but never price it.
-    const COACH_CONTEXT_PAGES = ["lykyn.html", "chambers.html", "guides/lykyn-mushroom-grow-box-outside-control.html", ...AI_PAGES.map((p) => `${p.path.slice(1)}.html`)];
+    const COACH_CONTEXT_PAGES = ["lykyn.html", "chambers.html", "guides/lykyn-mushroom-grow-box-outside-control.html", "tools/diagnose.html", ...AI_PAGES.map((p) => `${p.path.slice(1)}.html`)];
     if (COACH_CONTEXT_PAGES.includes(file)) continue;
     // The terms and privacy policy must describe the Grow Coach plan and what it does with data
     // (Stripe asks for both). They name it in text but never link to it.

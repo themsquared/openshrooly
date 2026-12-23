@@ -4,6 +4,8 @@
  */
 import { compareAch, fanLine, lightLine, REFERENCE_ACH, round, shortDay, tempText } from "./tool-math.js";
 import { gramsText, waterText } from "./substrate-math.js";
+import { OUTCOMES, STAGES, SYMPTOMS, URGENCY, symptomsForStage } from "./diagnose.js";
+import { difficultyLabel, rhRangeText, tempRangeText } from "./species-finder-math.js";
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -78,4 +80,135 @@ ${table(`${esc(sub.short)} amounts`, ["Ingredient", "Amount", "Notes"], rows)}
 <p>${esc(sub.prep)} ${esc(sub.note)} Common spawn rate for this substrate: ${range}.</p>
 ${links.length ? `<p>Grow profiles that use it: ${links.join(", ")}.</p>` : ""}
 <p class="muted">Field capacity means a hard squeeze gives a few drops, not a stream. Weights are scaled from the published recipes in the sources below.</p>`;
+}
+
+function choice(name, item) {
+  const hint = item.hint ? `<span class="muted">${esc(item.hint)}</span>` : "";
+  return `<label class="dx-choice"><input type="radio" name="${esc(name)}" value="${esc(item.id)}"><span class="dx-choice-body"><strong>${esc(item.label)}</strong>${hint}</span></label>`;
+}
+
+/** Step 1 of the diagnoser, server rendered so the page works without script. JS reveals later steps. */
+export function diagnoseFormHtml() {
+  return `<form class="tool-form card dx-form" id="tool-form" data-tool="diagnose" novalidate>
+  <p class="dx-progress muted" id="dx-progress">Step 1 of 3</p>
+  <fieldset data-dx-step="stage">
+    <legend>What stage is your grow in?</legend>
+    <div class="dx-choices">${STAGES.map((s) => choice("stage", s)).join("")}</div>
+  </fieldset>
+  <fieldset data-dx-step="see" hidden>
+    <legend>What do you see or smell?</legend>
+    <div class="dx-choices" id="dx-see">${SYMPTOMS.map((s) => choice("see", s)).join("")}</div>
+  </fieldset>
+  <fieldset data-dx-step="check" hidden>
+    <legend id="dx-check-legend">One more check</legend>
+    <p class="muted dx-check-hint" id="dx-check-hint"></p>
+    <div class="dx-choices" id="dx-check"></div>
+  </fieldset>
+  <div class="tool-actions dx-actions" id="dx-actions" hidden>
+    <button type="button" class="button" id="dx-copy" hidden>Copy result link</button>
+    <button type="button" class="button secondary" id="dx-back" hidden>Back</button>
+    <button type="button" class="button secondary" id="dx-reset" hidden>Start over</button>
+  </div>
+</form>`;
+}
+
+export function diagnoseOverviewHtml() {
+  const items = SYMPTOMS.map((s) => {
+    const outcome = OUTCOMES[s.defaultOutcome];
+    const urgency = URGENCY[outcome.urgency];
+    return `<article class="dx-glance-item" data-urgency="${esc(urgency.id)}">
+<p class="dx-badge">${esc(urgency.label)}</p>
+<h3>${esc(s.label)}</h3>
+<p>${esc(outcome.cause)}</p>
+</article>`;
+  });
+  return `<div class="dx-glance">${items.join("")}</div>`;
+}
+
+export function diagnoseActionsHtml() {
+  return `<div class="tool-actions dx-actions">
+<button type="button" class="button" id="dx-copy">Copy result link</button>
+<button type="button" class="button secondary" id="dx-back">Back</button>
+<button type="button" class="button secondary" id="dx-reset">Start over</button>
+</div>`;
+}
+
+export function diagnoseResultHtml(outcome) {
+  if (!outcome) return diagnoseOverviewHtml();
+  const urgency = URGENCY[outcome.urgency];
+  const steps = outcome.steps.map((s) => `<li>${esc(s)}</li>`).join("");
+  const links = outcome.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("");
+  return `<article class="dx-result" data-urgency="${esc(urgency.id)}" tabindex="-1">
+<p class="dx-badge">${esc(urgency.label)}</p>
+<p class="tool-summary"><strong>${esc(outcome.cause)}</strong></p>
+<h3>How to be sure</h3>
+<p>${esc(outcome.sure)}</p>
+<h3>Do this next</h3>
+<ol>${steps}</ol>
+<h3>Read more</h3>
+<ul class="faq-links">${links}</ul>
+</article>
+${diagnoseActionsHtml()}`;
+}
+
+/** Symptom radios for a stage. Used by the browser when the visitor picks a stage. */
+export function diagnoseSeeChoicesHtml(stageId) {
+  return symptomsForStage(stageId)
+    .map((s) => choice("see", s))
+    .join("");
+}
+
+export function diagnoseCheckChoicesHtml(symptom) {
+  if (!symptom?.check) return "";
+  return symptom.check.options.map((o) => choice("check", { id: o.id, label: o.label, hint: "" })).join("");
+}
+
+
+function finderLinks(s) {
+  const profile = `<a class="button" href="/profiles/${esc(s.id)}">${esc(s.name)} profile</a>`;
+  const timeline = `<a class="button secondary" href="/tools/grow-timeline?species=${esc(s.id)}">Grow timeline</a>`;
+  const substrate = s.hasSubstrate
+    ? `<a class="button secondary" href="/tools/substrate-calculator">Substrate calculator</a>`
+    : "";
+  return `<p class="finder-links">${profile}${timeline}${substrate}</p>`;
+}
+
+function finderCard(row, index) {
+  const s = row.species;
+  const kicker = index === 0 ? `<p class="finder-kicker">#1 Best match</p>` : "";
+  const also = row.alsoAs?.length ? `<p class="muted finder-alias">Also sold as ${esc(row.alsoAs.join(", "))}.</p>` : "";
+  const vibe = s.summary ? `<p class="finder-vibe">${esc(s.summary)}</p>` : "";
+  return `<article class="finder-card card">
+<div class="finder-card-top">${kicker}<p class="finder-fit">${esc(row.fit)}</p></div>
+<h3>${esc(s.name)}</h3>
+<p class="muted">${esc(s.latin)}</p>
+${also}
+<p class="finder-why">${esc(row.why)}</p>
+${vibe}
+<dl class="tool-stats finder-stats">
+<div><dt>Days to harvest</dt><dd>${s.days}</dd></div>
+<div><dt>Fruiting temp</dt><dd>${esc(tempRangeText(s.fruitMinC, s.fruitMaxC))}</dd></div>
+<div><dt>Humidity</dt><dd>${esc(rhRangeText(s.fruitRhMin, s.fruitRhMax))}</dd></div>
+<div><dt>Difficulty</dt><dd>${esc(difficultyLabel(s.difficulty))}</dd></div>
+</dl>
+${finderLinks(s)}
+</article>`;
+}
+
+/** Ranked picks plus a compact table of every public species. Shared with the browser HTML fallback. */
+export function finderResult(ranked) {
+  const top = ranked.top || ranked.ranked.slice(0, 3);
+  const rest = ranked.ranked;
+  const matchN = ranked.matches ?? rest.length;
+  const rows = rest.map(
+    (row) =>
+      `<tr><th scope="row"><a href="/profiles/${esc(row.species.id)}">${esc(row.species.name)}</a></th><td>${row.species.days}</td><td>${esc(row.fit)}</td><td>${esc(row.why)}</td></tr>`
+  );
+  const rankTable = `<div class="table-wrap"><table class="finder-rank-table"><caption>All public culinary species, ranked for these choices</caption><thead><tr><th scope="col">Mushroom</th><th scope="col">Days</th><th scope="col">Fit</th><th scope="col">Why it fits</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  return `<p class="tool-summary"><strong>${top.length} top picks</strong> · ${matchN} of ${rest.length} fit this room.</p>
+<div class="finder-cards">${top.map((row, i) => finderCard(row, i)).join("")}</div>
+<details class="finder-all">
+<summary>Browse all ${rest.length} ranked species</summary>
+${rankTable}
+</details>`;
 }
