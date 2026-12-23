@@ -76,9 +76,11 @@ function byName(a, b) {
   return String(a?.name || "").localeCompare(String(b?.name || ""), "en");
 }
 
-/** Culinary first (A to Z), Chef's line after. Off-menu stays out of the home preview. */
-export function sortLibraryProfiles(list = [], { chefOnly = false } = {}) {
-  const culinary = (list || []).filter((p) => p && !isOffMenu(p));
+/** Culinary first (A to Z), Chef's line after. Off-menu is only included when offMenu is true. */
+export function sortLibraryProfiles(list = [], { chefOnly = false, offMenu = false } = {}) {
+  const rows = (list || []).filter(Boolean);
+  if (offMenu) return rows.filter(isOffMenu).sort(byName);
+  const culinary = rows.filter((p) => !isOffMenu(p));
   if (chefOnly) return culinary.filter(isChefProfile).sort(byName);
   return [...culinary.filter((p) => !isChefProfile(p)).sort(byName), ...culinary.filter(isChefProfile).sort(byName)];
 }

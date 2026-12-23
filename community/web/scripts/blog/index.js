@@ -311,13 +311,13 @@ function cssAttr(value) {
 }
 
 function blogFilterCss(categories) {
+  const ids = ["#blog-cat-all", ...categories.map((c) => `#blog-cat-${categorySlug(c)}`)];
   const hide = categories
     .map((c) => `.blog-index:has(#blog-cat-${categorySlug(c)}:checked) .blog-item:not([data-category="${cssAttr(c)}"]) { display: none; }`)
     .join("\n");
-  const on = ["#blog-cat-all", ...categories.map((c) => `#blog-cat-${categorySlug(c)}`)]
-    .map((id) => `.blog-index:has(${id}:checked) label[for="${id.slice(1)}"]`)
-    .join(",\n");
-  return `<style>${hide}\n${on} { background: linear-gradient(180deg, #3aa36c, #1d6a44); color: #edfff4; box-shadow: 0 0 16px rgba(125, 255, 179, 0.18); }</style>`;
+  const on = ids.map((id) => `.blog-index:has(${id}:checked) label[for="${id.slice(1)}"]`).join(",\n");
+  const focus = ids.map((id) => `.blog-index:has(${id}:focus-visible) label[for="${id.slice(1)}"]`).join(",\n");
+  return `<style>${hide}\n${on} { background: linear-gradient(180deg, #3aa36c, #1d6a44); color: #edfff4; box-shadow: 0 0 16px rgba(125, 255, 179, 0.18); }\n${focus} { outline: 2px solid #7dffb3; outline-offset: 2px; }</style>`;
 }
 
 function blogFilterToolbar(categories) {
@@ -373,7 +373,7 @@ export function renderBlogIndex(posts, kit) {
       <h1>Mushroom growing notes from Shroom Labs</h1>
       <p class="lede answer-first">New posts every Monday, Wednesday and Friday on growing mushrooms at home: species, fixes, chambers and harvest. Every number comes from our <a href="/grow">grow profiles</a> or a cited source. For calculators, see the <a href="/tools">free grow tools</a>.</p>
       <p><a href="/blog/feed.xml">Follow with RSS</a></p>
-      ${posts.length ? `${blogFilterCss(categories)}${blogFilterToolbar(categories)}<ol class="blog-list">${items}</ol><p class="muted blog-empty" data-blog-empty hidden>No posts match. Clear the search or tap All.</p>` : "<p>The first post is on its way.</p>"}
+      ${posts.length ? `${blogFilterCss(categories)}${blogFilterToolbar(categories)}<ol class="blog-list">${items}</ol><p class="muted blog-empty" data-blog-empty hidden>No posts match. <a class="button" href="/blog" data-blog-reset>Show all posts</a></p>` : "<p>The first post is on its way.</p>"}
     </article>`;
   return withFeedLink(
     kit.shell({

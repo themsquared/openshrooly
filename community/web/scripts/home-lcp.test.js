@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { HOME_PREVIEW_COUNT, homePreviewProfiles, renderProfileCards } from "../public/js/profile-cards.js";
+import { HOME_PREVIEW_COUNT, homePreviewProfiles, renderProfileCards, sortLibraryProfiles } from "../public/js/profile-cards.js";
+import { isOffMenu } from "../public/js/pack.js";
 import { speciesArt } from "../public/js/species-art.js";
 import { homeLcpPreload, loadProfiles, stampFonts, stampHomeLibrary } from "./generate-seo.js";
 
@@ -40,6 +41,7 @@ test("pack toggle buttons are 44px tap targets on phones", () => {
   const css = readFileSync(join(PUBLIC, "css", "style.css"), "utf8");
   assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.pack-toggle button[\s\S]*min-height: 44px/);
   assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.pack-toggle \{[\s\S]*flex-wrap: wrap/);
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.pack-toggle button[\s\S]*flex: 1 1 auto/);
 });
 
 test("home HTML already contains the culinary preview cards and preloads the LCP photo", () => {
@@ -80,10 +82,34 @@ test("card art reserves a 16:9 box so the library does not jump", () => {
   assert.match(css, /overflow-x: clip/);
 });
 
-test("a failed profiles API call leaves stamped home cards in place", () => {
+test("sortLibraryProfiles keeps Off-menu rows only when pack is psilocybin", () => {
+  const oyster = { id: "pearl-oyster", name: "Pearl Oyster", pack: "culinary", tags: [] };
+  const chef = { id: "lions-mane-dense", name: "Dense Lion's Mane", pack: "culinary", tags: ["chef"] };
+  const gt = { id: "golden-teacher", name: "Golden Teacher", pack: "psilocybin", tags: ["psilocybin"] };
+  const pe = { id: "penis-envy", name: "Penis Envy", pack: "psilocybin", tags: ["psilocybin"] };
+  const mixed = [pe, oyster, chef, gt];
+  assert.deepEqual(
+    sortLibraryProfiles(mixed).map((p) => p.id),
+    ["pearl-oyster", "lions-mane-dense"]
+  );
+  assert.deepEqual(
+    sortLibraryProfiles(mixed, { chefOnly: true }).map((p) => p.id),
+    ["lions-mane-dense"]
+  );
+  assert.deepEqual(
+    sortLibraryProfiles(mixed, { offMenu: true }).map((p) => p.id),
+    ["golden-teacher", "penis-envy"]
+  );
+  assert.equal(sortLibraryProfiles(mixed, { offMenu: true }).some(isOffMenu), true);
+  assert.equal(sortLibraryProfiles([{ id: "x", name: "X", pack: "psilocybin" }]).length, 0);
+});
+
+test("home renderHome uses offMenu sort for pack=psilocybin and clears culinary cards on Off-menu fetch failure", () => {
   const app = readFileSync(join(PUBLIC, "js", "app.js"), "utf8");
-  const homeBind = app.slice(app.indexOf('if (page === "home")'));
-  assert.match(homeBind, /cards && !cards\.querySelector\("\.profile-card"\)/);
+  assert.match(app, /sortLibraryProfiles\(all, \{ offMenu: true \}\)/);
+  const homeBind = app.slice(app.indexOf('if (page === "home")'), app.indexOf('if (page === "profile")'));
+  assert.match(homeBind, /params\(\)\.get\("pack"\)[\s\S]*=== "psilocybin"/);
+  assert.match(homeBind, /off \|\| !cards\.querySelector\("\.profile-card"\)/);
   assert.match(homeBind, /The library is waking up/);
 });
 
@@ -91,5 +117,13 @@ test("grow conditions table drops extra columns on phones so it does not clip", 
   const css = readFileSync(join(PUBLIC, "css", "style.css"), "utf8");
   assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*body\[data-page="grow"\] \.conditions-table \{ min-width: 0/);
   assert.match(css, /body\[data-page="grow"\] \.conditions-table tr > :nth-child\(n\+5\) \{ display: none/);
+  assert.match(css, /body\[data-page="grow"\] \.conditions-table td \{ white-space: nowrap/);
   assert.match(css, /\.table-wrap \{[^}]*-webkit-overflow-scrolling: touch/);
+});
+
+test("blog pills are a single-row scroll rail on phones", () => {
+  const css = readFileSync(join(PUBLIC, "css", "style.css"), "utf8");
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.blog-filters \{[\s\S]*flex-wrap: nowrap/);
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.blog-filters \{[\s\S]*overflow-x: auto/);
+  assert.doesNotMatch(css, /\.blog-cat-input:focus-visible \+ \.blog-toolbar \.filter-chip/);
 });

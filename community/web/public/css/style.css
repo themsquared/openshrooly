@@ -409,6 +409,8 @@ h1, .display {
   .pack-toggle button {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
     min-height: 44px;
     min-width: 44px;
     padding-block: 0;
@@ -1246,6 +1248,7 @@ details.device-local-only[open] summary { margin-bottom: 0.4rem; }
   body[data-page="grow"] .conditions-table { min-width: 0; font-size: 0.84rem; }
   body[data-page="grow"] .conditions-table th,
   body[data-page="grow"] .conditions-table td { padding-right: 0.4rem; }
+  body[data-page="grow"] .conditions-table td { white-space: nowrap; }
   body[data-page="grow"] .conditions-table tr > :nth-child(n+5) { display: none; }
 }
 .grow-timeline { padding-left: 1.2rem; }
@@ -1476,14 +1479,33 @@ button.small { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
+  flex: 0 0 auto;
 }
 .blog-filters .filter-chip:hover { border-color: var(--sl-line-strong); }
-.blog-cat-input:focus-visible + .blog-toolbar .filter-chip,
 .blog-filters .filter-chip:focus-visible { outline: 2px solid var(--sl-spore); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .blog-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    max-width: 100%;
+    padding: 2px 12px 10px 2px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent);
+  }
+  .blog-filters::-webkit-scrollbar { display: none; }
+}
 .blog-search label { margin: 0; }
 .blog-search input { width: 100%; }
 .blog-filter-status { margin: 0 0 0.2rem; }
-.blog-empty { margin: 1rem 0 0; }
+.blog-empty {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: start;
+  margin: 1rem 0 0;
+}
+.blog-empty .button { min-height: 44px; }
 .blog-note { border-left: 3px solid var(--sl-mycelium); padding: 0.4rem 0 0.4rem 0.9rem; color: var(--sl-ink-dim); }
 .blog-post code { overflow-wrap: anywhere; }
 .blog-code { max-width: 100%; overflow-x: auto; margin: 1rem 0; padding: 0.8rem 0.9rem; border: 1px solid var(--sl-line); border-radius: 12px; background: rgba(7, 17, 14, 0.6); font-size: 13px; line-height: 1.45; }

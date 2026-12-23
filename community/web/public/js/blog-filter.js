@@ -72,6 +72,7 @@ function readState(root) {
 }
 
 function writeUrl({ category, query }) {
+  if (typeof location === "undefined" || typeof history === "undefined") return;
   const url = new URL(location.href);
   if (category) url.searchParams.set("topic", categorySlug(category));
   else url.searchParams.delete("topic");
@@ -80,6 +81,17 @@ function writeUrl({ category, query }) {
   else url.searchParams.delete("q");
   const next = `${url.pathname}${url.search}${url.hash}`;
   if (`${location.pathname}${location.search}${location.hash}` !== next) history.replaceState({}, "", next);
+}
+
+export function resetBlogFilters(root) {
+  if (!root) return 0;
+  const all = root.querySelector("#blog-cat-all");
+  if (all) all.checked = true;
+  const input = root.querySelector("[data-blog-q]");
+  if (input) input.value = "";
+  const shown = applyBlogFilters(root, { category: "", query: "" });
+  writeUrl({ category: "", query: "" });
+  return shown;
 }
 
 export function bindBlogFilters(root = document.querySelector(".blog-index")) {
@@ -109,6 +121,10 @@ export function bindBlogFilters(root = document.querySelector(".blog-index")) {
   form?.addEventListener("submit", (ev) => {
     ev.preventDefault();
     apply();
+  });
+  root.querySelector("[data-blog-reset]")?.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    resetBlogFilters(root);
   });
   apply();
 }

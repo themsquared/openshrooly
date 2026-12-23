@@ -96,6 +96,9 @@ test("built pages carry BlogPosting JSON-LD, GA, a valid feed, sitemap and llms 
     assert.match(index, new RegExp(`href="/blog/${first.slug}"`));
     assert.match(index, /class="blog-filters"/);
     assert.match(index, /data-blog-search/);
+    assert.match(index, /data-blog-reset/);
+    assert.match(index, /Show all posts/);
+    assert.match(index, /:focus-visible\) label\[for="/);
     assert.match(index, /<ol class="blog-list">/);
     for (const p of posts) {
       assert.match(index, new RegExp(`href="/blog/${p.slug}"`));

@@ -295,8 +295,12 @@ async function renderHome() {
   setCoachOffMenu(off);
   setGetStarted();
   const all = await api(`/api/profiles?pack=${encodeURIComponent(pack)}&q=${encodeURIComponent(q)}`);
-  // Chef's line is its own filter. In the plain culinary view, free profiles come first, A to Z.
-  const profiles = chef ? sortLibraryProfiles(all, { chefOnly: true }) : sortLibraryProfiles(all);
+  // Chef's line is its own filter. Off-menu keeps pack=psilocybin rows. Culinary is free first, A to Z.
+  const profiles = chef
+    ? sortLibraryProfiles(all, { chefOnly: true })
+    : off
+      ? sortLibraryProfiles(all, { offMenu: true })
+      : sortLibraryProfiles(all);
   // First visit: show a handful of cards and one button for the rest. A search or the Chef's line shows everything.
   const preview = !q && !chef && !off && profiles.length > HOME_PREVIEW_COUNT;
   const cardsEl = $("#cards");
@@ -1164,8 +1168,10 @@ const page = document.body.dataset.page;
 if (page === "home") {
   renderHome().catch(() => {
     const cards = $("#cards");
-    // Keep the stamped culinary preview. Replacing it after a failed API call is a layout jump.
-    if (cards && !cards.querySelector(".profile-card")) {
+    if (!cards) return;
+    const off = (params().get("pack") || "culinary") === "psilocybin";
+    // Culinary preview stays on a failed fetch. Off-menu must not keep those culinary cards.
+    if (off || !cards.querySelector(".profile-card")) {
       cards.innerHTML = `<div class="empty-library">
         <h2>The library is waking up</h2>
         <p>Refresh in a moment to load profiles.</p>
