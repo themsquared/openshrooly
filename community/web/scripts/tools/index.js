@@ -3,8 +3,9 @@
  * JavaScript and crawlers see real numbers. js/tools.js takes over the form in the browser.
  */
 import { airChanges, chamberLiters, flowLpm, REFERENCE_ACH, round, timeline } from "../../public/js/tool-math.js";
-import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
+import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, finderResult, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
+import { DEFAULT_FILTERS, livePreviewText, rankSpecies, TEMP_BANDS } from "../../public/js/species-finder-math.js";
 import { link, toolSpecies } from "../guides/data.js";
 
 export const TOOLS_UPDATED = "2026-12-23";
@@ -96,6 +97,7 @@ const growTimeline = {
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
     ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Species finder", "/tools/species-finder"],
     ["All free grow tools", "/tools"],
   ],
 };
@@ -196,6 +198,7 @@ const freshAir = {
     ["Grow timeline calculator", "/tools/grow-timeline"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
     ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Species finder", "/tools/species-finder"],
   ],
 };
 
@@ -304,6 +307,128 @@ ${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spa
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
     ["Mushroom growing temperature and humidity chart", "/grow"],
     ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Species finder", "/tools/species-finder"],
+    ["All free grow tools", "/tools"],
+  ],
+};
+
+/* ---------- species finder ---------- */
+
+const finderByDays = [...SPECIES].sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));
+const finderFast = finderByDays[0];
+const finderSlow = finderByDays[finderByDays.length - 1];
+const finderBeginner = SPECIES.filter((s) => s.difficulty === "beginner");
+const finderExample = rankSpecies(SPECIES, DEFAULT_FILTERS);
+const radio = (name, value, label, selected) =>
+  `<label class="finder-pill"><input type="radio" name="${name}" value="${value}"${value === selected ? " checked" : ""}> ${label}</label>`;
+
+const speciesFinder = {
+  slug: "species-finder",
+  script: "/js/tools.js",
+  split: true,
+  title: "What mushroom should I grow? Species finder for your room",
+  h1: "What mushroom should I grow?",
+  description: "Pick your room temperature, experience, setup, and goal to rank public culinary mushroom species from Shroom Labs grow profiles.",
+  lede: `Tap your room, experience, and setup. We rank ${SPECIES.length} public culinary mushrooms for you.`,
+  answer: `Answer four questions and this finder ranks ${SPECIES.length} public culinary grow profiles for your room, experience, setup, and goal. ${finderFast.name} is the fastest here at about ${finderFast.days} days. ${finderSlow.name} is the longest at about ${finderSlow.days} days. ${finderBeginner.length} species are tagged as a first grow.`,
+  form: () => `<a class="finder-live" id="sf-live" href="#tool-result">${esc(livePreviewText(finderExample))}</a>
+<form class="tool-form card finder-form" id="tool-form" data-tool="species-finder" novalidate>
+  <fieldset class="finder-pills">
+    <legend>Room temperature</legend>
+    ${radio("temp", "cool", TEMP_BANDS.cool.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "mild", TEMP_BANDS.mild.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "warm", TEMP_BANDS.warm.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "any", "Any temp", DEFAULT_FILTERS.temp)}
+  </fieldset>
+  <div class="finder-slider-row">
+    <label for="sf-f">Exact</label>
+    <input id="sf-f" name="f" type="range" min="55" max="80" step="1" value="${DEFAULT_FILTERS.roomF}" aria-valuemin="55" aria-valuemax="80" aria-valuenow="${DEFAULT_FILTERS.roomF}">
+    <span id="sf-f-out">${DEFAULT_FILTERS.roomF} F (${Math.round(((DEFAULT_FILTERS.roomF - 32) * 5) / 9)} C)</span>
+  </div>
+  <fieldset class="finder-pills">
+    <legend>Experience</legend>
+    ${radio("exp", "first", "First grow", DEFAULT_FILTERS.exp)}
+    ${radio("exp", "some", "Done a few", DEFAULT_FILTERS.exp)}
+    ${radio("exp", "challenge", "A challenge", DEFAULT_FILTERS.exp)}
+  </fieldset>
+  <fieldset class="finder-pills">
+    <legend>Setup</legend>
+    ${radio("setup", "kit", "Grow kit", DEFAULT_FILTERS.setup)}
+    ${radio("setup", "tub", "Monotub or tent", DEFAULT_FILTERS.setup)}
+    ${radio("setup", "chamber", "Smart chamber", DEFAULT_FILTERS.setup)}
+  </fieldset>
+  <fieldset class="finder-pills">
+    <legend>Goal</legend>
+    ${radio("goal", "fast", "Fastest harvest", DEFAULT_FILTERS.goal)}
+    ${radio("goal", "cook", "Best for cooking", DEFAULT_FILTERS.goal)}
+    ${radio("goal", "functional", "Functional", DEFAULT_FILTERS.goal)}
+    ${radio("goal", "any", "Any goal", DEFAULT_FILTERS.goal)}
+  </fieldset>
+  <div class="tool-actions finder-actions"><button type="button" class="button secondary" id="sf-reset">Reset</button><button type="button" class="button secondary" id="sf-copy">Copy link</button></div>
+</form>`,
+  result: () => finderResult(finderExample),
+  app: { type: "WebApplication", applicationCategory: "LifestyleApplication", operatingSystem: "Any device with a web browser" },
+  howto: {
+    name: "How to use the mushroom species finder",
+    description: "Rank public culinary mushroom profiles for your room, experience, setup, and goal.",
+    steps: [
+      "Choose your room temperature, or pick Any temp if a chamber can hold the setpoints.",
+      "Choose your experience: a first grow, a few grows, or a challenge.",
+      "Choose your setup: a grow kit, a monotub or tent, or a smart chamber.",
+      "Optionally pick a goal: fastest harvest, cooking, or functional and medicinal.",
+      "Open a top pick for the full grow profile, or send it to the grow timeline calculator.",
+    ],
+  },
+  sections: [
+    {
+      h2: "How does the species finder pick a mushroom?",
+      html: `<p>It scores every free culinary profile in this library. Room temperature is matched to that profile's fruiting temperature and its safe range. Experience follows the beginner, intermediate, and advanced tags on each profile. Setup prefers first-grow and oyster species for kits, keeps outdoor species down the list for indoor boxes, and treats a smart chamber as able to hold the setpoints. Goal then boosts fast harvests, cooking mushrooms, or medicinal species.</p>
+<p>The numbers on each card are the same days, fruiting temperature, and humidity published on the species page. ${link(finderFast.id)} is the fastest here at about ${finderFast.days} days. ${link(finderSlow.id)} is the longest at about ${finderSlow.days} days.</p>`,
+    },
+    {
+      h2: "Which mushroom should a beginner grow first?",
+      html: `<p>Start with an oyster or lion's mane kit in a room that matches the fruiting temperature. ${finderBeginner.map((s) => link(s.id)).join(", ")} are tagged beginner in this library. Set Experience to First grow and Setup to Countertop grow kit, then pick the temperature of the room you actually have.</p>
+<p>The full comparison is in <a href="/guides/easiest-mushrooms-to-grow">the easiest mushrooms to grow at home</a>.</p>`,
+    },
+    {
+      h2: "Does a warm room change the answer?",
+      html: `<p>Yes. Cool-fruiting oysters stall in a hot room, and warm-fruiting pink and golden oysters sulk in a cold one. If you cannot cool or heat the space, pick the species whose fruiting temperature is already close to the room. A smart chamber is the exception: choose Any temp, or set Setup to Smart chamber, and the finder stops treating room temperature as a limit.</p>`,
+    },
+    {
+      h2: "Which species does this finder rank?",
+      html: `<p>Only the free public culinary and functional profiles: the same species on <a href="/grow">the growing temperature and humidity chart</a>. Paid Chef's line methods stay out of the results.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: "Which mushroom should I grow at home?",
+      a: `Match the species to your room, experience, and setup. For a first grow from a kit, start with an oyster or lion's mane. In this library ${finderFast.name} is the fastest at about ${finderFast.days} days, and ${finderBeginner.length} species are tagged as a first grow.`,
+    },
+    {
+      q: "What temperature do mushrooms need to fruit?",
+      a: "It depends on the species. Cool-fruiting oysters like a cellar or a cool room. Pink and golden oysters want a warm room. Lion's mane sits in the middle. This finder uses the fruiting temperature and safe range from each free grow profile.",
+    },
+    {
+      q: "Can I grow mushrooms without a fruiting chamber?",
+      a: "Yes. A countertop kit on a kitchen counter or a monotub can fruit well if the room is close to the fruiting temperature and you keep humidity up. A smart chamber is for holding those numbers when the room will not.",
+    },
+    {
+      q: "How long until I harvest?",
+      a: `From the start of colonization to the end of the first harvest window, the free profiles run from ${finderFast.days} days for ${finderFast.name.toLowerCase()} to ${finderSlow.days} days for ${finderSlow.name.toLowerCase()}. Most oysters finish in under five weeks.`,
+    },
+    {
+      q: "Does this include every mushroom in the library?",
+      a: "No. The finder only ranks the free public culinary and functional grow profiles. Paid Chef's line methods are not ranked.",
+    },
+  ],
+  related: [
+    ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
+    ["Mushroom growing temperature and humidity chart", "/grow"],
+    ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["Mushroom substrate calculator", "/tools/substrate-calculator"],
+    ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
+    ["Grow kit vs monotub vs smart chamber", "/guides/grow-kit-vs-monotub-vs-smart-chamber"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["All free grow tools", "/tools"],
   ],
 };
@@ -389,8 +514,9 @@ const diagnose = {
     ["Humidity and fresh air", "/guides/humidity-and-fresh-air"],
     ["Fresh air planner", "/tools/fresh-air-planner"],
     ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["Species finder", "/tools/species-finder"],
     ["All free grow tools", "/tools"],
   ],
 };
 
-export const TOOL_PAGES = [diagnose, substrateCalc, growTimeline, freshAir].map((t) => ({ ...t, updated: TOOLS_UPDATED, path: `/tools/${t.slug}` }));
+export const TOOL_PAGES = [speciesFinder, diagnose, substrateCalc, growTimeline, freshAir].map((t) => ({ ...t, updated: TOOLS_UPDATED, path: `/tools/${t.slug}` }));

@@ -5,6 +5,7 @@
 import { compareAch, fanLine, lightLine, REFERENCE_ACH, round, shortDay, tempText } from "./tool-math.js";
 import { gramsText, waterText } from "./substrate-math.js";
 import { OUTCOMES, STAGES, SYMPTOMS, URGENCY, symptomsForStage } from "./diagnose.js";
+import { difficultyLabel, rhRangeText, tempRangeText } from "./species-finder-math.js";
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -162,3 +163,52 @@ export function diagnoseCheckChoicesHtml(symptom) {
   return symptom.check.options.map((o) => choice("check", { id: o.id, label: o.label, hint: "" })).join("");
 }
 
+
+function finderLinks(s) {
+  const profile = `<a class="button" href="/profiles/${esc(s.id)}">${esc(s.name)} profile</a>`;
+  const timeline = `<a class="button secondary" href="/tools/grow-timeline?species=${esc(s.id)}">Grow timeline</a>`;
+  const substrate = s.hasSubstrate
+    ? `<a class="button secondary" href="/tools/substrate-calculator">Substrate calculator</a>`
+    : "";
+  return `<p class="finder-links">${profile}${timeline}${substrate}</p>`;
+}
+
+function finderCard(row, index) {
+  const s = row.species;
+  const kicker = index === 0 ? `<p class="finder-kicker">#1 Best match</p>` : "";
+  const also = row.alsoAs?.length ? `<p class="muted finder-alias">Also sold as ${esc(row.alsoAs.join(", "))}.</p>` : "";
+  const vibe = s.summary ? `<p class="finder-vibe">${esc(s.summary)}</p>` : "";
+  return `<article class="finder-card card">
+<div class="finder-card-top">${kicker}<p class="finder-fit">${esc(row.fit)}</p></div>
+<h3>${esc(s.name)}</h3>
+<p class="muted">${esc(s.latin)}</p>
+${also}
+<p class="finder-why">${esc(row.why)}</p>
+${vibe}
+<dl class="tool-stats finder-stats">
+<div><dt>Days to harvest</dt><dd>${s.days}</dd></div>
+<div><dt>Fruiting temp</dt><dd>${esc(tempRangeText(s.fruitMinC, s.fruitMaxC))}</dd></div>
+<div><dt>Humidity</dt><dd>${esc(rhRangeText(s.fruitRhMin, s.fruitRhMax))}</dd></div>
+<div><dt>Difficulty</dt><dd>${esc(difficultyLabel(s.difficulty))}</dd></div>
+</dl>
+${finderLinks(s)}
+</article>`;
+}
+
+/** Ranked picks plus a compact table of every public species. Shared with the browser HTML fallback. */
+export function finderResult(ranked) {
+  const top = ranked.top || ranked.ranked.slice(0, 3);
+  const rest = ranked.ranked;
+  const matchN = ranked.matches ?? rest.length;
+  const rows = rest.map(
+    (row) =>
+      `<tr><th scope="row"><a href="/profiles/${esc(row.species.id)}">${esc(row.species.name)}</a></th><td>${row.species.days}</td><td>${esc(row.fit)}</td><td>${esc(row.why)}</td></tr>`
+  );
+  const rankTable = `<div class="table-wrap"><table class="finder-rank-table"><caption>All public culinary species, ranked for these choices</caption><thead><tr><th scope="col">Mushroom</th><th scope="col">Days</th><th scope="col">Fit</th><th scope="col">Why it fits</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  return `<p class="tool-summary"><strong>${top.length} top picks</strong> · ${matchN} of ${rest.length} fit this room.</p>
+<div class="finder-cards">${top.map((row, i) => finderCard(row, i)).join("")}</div>
+<details class="finder-all">
+<summary>Browse all ${rest.length} ranked species</summary>
+${rankTable}
+</details>`;
+}

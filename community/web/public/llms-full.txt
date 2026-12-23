@@ -1535,7 +1535,7 @@ Every species page on this site has a stage by stage table with temperature, hum
 
 ### Which mushroom should a beginner grow first?
 
-Start with oyster mushrooms or lion's mane. They colonize fast, forgive small mistakes, and show you quickly if something is wrong. In this library Pearl Oyster runs about 29 days from the start of colonization to the end of the first harvest window, and Lion's Mane about 33 days. Read the easiest mushrooms to grow at home for a full list.
+Start with oyster mushrooms or lion's mane. They colonize fast, forgive small mistakes, and show you quickly if something is wrong. In this library Pearl Oyster runs about 29 days from the start of colonization to the end of the first harvest window, and Lion's Mane about 33 days. Read the easiest mushrooms to grow at home for a full list, or answer four questions in the species finder.
 
 Good first mushrooms, from their profiles |  | Mushroom | Fruiting temperature | Fruiting humidity | Days, start to first harvest window
  | Pearl Oyster | 16 °C (61 °F) | 88% | 29
@@ -1644,6 +1644,8 @@ The one thing oysters ask for is plenty of fresh air. The Pearl Oyster profile r
 - Normal room: Pearl Oyster fruits at 16 °C (61 °F).
 
 - Warm room or summer: Golden Oyster at 21 °C (70 °F) or Pink Oyster at 24 °C (75 °F).
+
+Or plug your room into the species finder and it ranks the public profiles for you.
 
 ### Is lion's mane easy to grow?
 
@@ -2633,6 +2635,137 @@ A: Yes. Advisor suggests targets, and Autopilot can queue them. Turn Coach off b
 
 Q: What happened to outside control?
 A: That was the plan before the unit arrived. The supported path is now native firmware. The older adapter repo remains public as notes.
+
+---
+
+## What mushroom should I grow?
+
+URL: https://shroomlabs.io/tools/species-finder
+Updated: 2026-12-23
+
+Answer four questions and this finder ranks 24 public culinary grow profiles for your room, experience, setup, and goal. Pink Oyster is the fastest here at about 20 days. Turkey Tail is the longest at about 78 days. 7 species are tagged as a first grow.
+
+### Example
+
+3 top picks · 20 of 24 fit this room.
+
+#1 Best match
+Close fit
+
+Lion's Mane
+
+Hericium erinaceus
+
+Close to your room temperature, a good first grow.
+
+Tooth fungus. Moderate fresh air, since too much air yellows the spines.
+
+Days to harvest33
+Fruiting temp54-72 F (12-22 C)
+Humidity88 to 92%
+DifficultyFirst grow
+
+Lion's Mane profileGrow timelineSubstrate calculator
+
+Close fit
+
+Pink Oyster
+
+Pleurotus djamor
+
+Close to your room temperature, a good first grow.
+
+Tropical oyster. Wants warmth; stalls and fades in a cold room.
+
+Days to harvest20
+Fruiting temp64-90 F (18-32 C)
+Humidity84 to 88%
+DifficultyFirst grow
+
+Pink Oyster profileGrow timelineSubstrate calculator
+
+Close fit
+
+Black Oyster
+
+Pleurotus ostreatus
+
+Also sold as Pearl Oyster.
+
+Close to your room temperature, a good first grow.
+
+Dark-capped oyster strain. Cool fruiting and plenty of fresh air keep caps dark and stems short.
+
+Days to harvest28
+Fruiting temp52-70 F (11-21 C)
+Humidity86 to 90%
+DifficultyFirst grow
+
+Black Oyster profileGrow timeline
+
+Browse all 24 ranked species
+All public culinary species, ranked for these choices |  | Mushroom | Days | Fit | Why it fits
+ | Lion's Mane | 33 | Close fit | Close to your room temperature, a good first grow.
+ | Pink Oyster | 20 | Close fit | Close to your room temperature, a good first grow.
+ | Black Oyster | 28 | Close fit | Close to your room temperature, a good first grow.
+ | Pearl Oyster | 29 | Close fit | Close to your room temperature, a good first grow.
+ | Elm Oyster | 31 | Close fit | Close to your room temperature, a good first grow.
+ | Blue Oyster | 25 | Close fit | Close to your room temperature, a good first grow.
+ | Golden Oyster | 24 | Great fit | Fits a mild room, easy as a countertop kit.
+ | Yellow Oyster | 24 | Great fit | Fits a mild room, easy as a countertop kit.
+ | Wine Cap | 40 | Close fit | Usually grown outdoors, a good first grow.
+ | Turkey Tail | 78 | Great fit | Fits a mild room.
+ | King Oyster | 38 | Close fit | Close to your room temperature, easy as a countertop kit.
+ | Pioppino | 31 | Close fit | Close to your room temperature.
+ | Shiitake | 74 | Close fit | Close to your room temperature.
+ | Wood Ear | 38 | Close fit | Close to your room temperature.
+ | Chestnut Mushroom | 34 | Close fit | Close to your room temperature.
+ | Beech / Buna Shimeji | 40 | Close fit | Close to your room temperature.
+ | Cordyceps militaris | 57 | Close fit | Close to your room temperature, a steep first grow.
+ | Reishi | 77 | Close fit | Close to your room temperature, a steep first grow.
+ | Maitake | 54 | Close fit | Close to your room temperature, a steep first grow.
+ | Button / Cremini | 36 | Close fit | Close to your room temperature, a steep first grow.
+ | Nameko | 39 | Needs cooler spot | Fruits cooler than your room.
+ | Golden Enoki | 39 | Needs cooler spot | Fruits cooler than your room, a steep first grow.
+ | Enoki | 43 | Needs cooler spot | Fruits cooler than your room, a steep first grow.
+ | Morel | 45 | Needs cooler spot | Usually grown outdoors, a steep first grow.
+
+### How does the species finder pick a mushroom?
+
+It scores every free culinary profile in this library. Room temperature is matched to that profile's fruiting temperature and its safe range. Experience follows the beginner, intermediate, and advanced tags on each profile. Setup prefers first-grow and oyster species for kits, keeps outdoor species down the list for indoor boxes, and treats a smart chamber as able to hold the setpoints. Goal then boosts fast harvests, cooking mushrooms, or medicinal species.
+
+The numbers on each card are the same days, fruiting temperature, and humidity published on the species page. Pink Oyster is the fastest here at about 20 days. Turkey Tail is the longest at about 78 days.
+
+### Which mushroom should a beginner grow first?
+
+Start with an oyster or lion's mane kit in a room that matches the fruiting temperature. Black Oyster, Blue Oyster, Elm Oyster, Lion's Mane, Pearl Oyster, Pink Oyster, Wine Cap are tagged beginner in this library. Set Experience to First grow and Setup to Countertop grow kit, then pick the temperature of the room you actually have.
+
+The full comparison is in the easiest mushrooms to grow at home.
+
+### Does a warm room change the answer?
+
+Yes. Cool-fruiting oysters stall in a hot room, and warm-fruiting pink and golden oysters sulk in a cold one. If you cannot cool or heat the space, pick the species whose fruiting temperature is already close to the room. A smart chamber is the exception: choose Any temp, or set Setup to Smart chamber, and the finder stops treating room temperature as a limit.
+
+### Which species does this finder rank?
+
+Only the free public culinary and functional profiles: the same species on the growing temperature and humidity chart. Paid Chef's line methods stay out of the results.
+
+### FAQ
+
+Q: Which mushroom should I grow at home?
+A: Match the species to your room, experience, and setup. For a first grow from a kit, start with an oyster or lion's mane. In this library Pink Oyster is the fastest at about 20 days, and 7 species are tagged as a first grow.
+
+Q: What temperature do mushrooms need to fruit?
+A: It depends on the species. Cool-fruiting oysters like a cellar or a cool room. Pink and golden oysters want a warm room. Lion's mane sits in the middle. This finder uses the fruiting temperature and safe range from each free grow profile.
+
+Q: Can I grow mushrooms without a fruiting chamber?
+A: Yes. A countertop kit on a kitchen counter or a monotub can fruit well if the room is close to the fruiting temperature and you keep humidity up. A smart chamber is for holding those numbers when the room will not.
+
+Q: How long until I harvest?
+A: From the start of colonization to the end of the first harvest window, the free profiles run from 20 days for pink oyster to 78 days for turkey tail. Most oysters finish in under five weeks.
+
+Q: Does this include every mushroom in the library?
+A: No. The finder only ranks the free public culinary and functional grow profiles. Paid Chef's line methods are not ranked.
 
 ---
 
