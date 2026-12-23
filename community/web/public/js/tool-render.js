@@ -4,6 +4,7 @@
  */
 import { compareAch, fanLine, lightLine, REFERENCE_ACH, round, shortDay, tempText } from "./tool-math.js";
 import { gramsText, waterText } from "./substrate-math.js";
+import { OUTCOMES, STAGES, SYMPTOMS, URGENCY, symptomsForStage } from "./diagnose.js";
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -79,3 +80,74 @@ ${table(`${esc(sub.short)} amounts`, ["Ingredient", "Amount", "Notes"], rows)}
 ${links.length ? `<p>Grow profiles that use it: ${links.join(", ")}.</p>` : ""}
 <p class="muted">Field capacity means a hard squeeze gives a few drops, not a stream. Weights are scaled from the published recipes in the sources below.</p>`;
 }
+
+function choice(name, item) {
+  const hint = item.hint ? `<span class="muted">${esc(item.hint)}</span>` : "";
+  return `<label class="dx-choice"><input type="radio" name="${esc(name)}" value="${esc(item.id)}"><span class="dx-choice-body"><strong>${esc(item.label)}</strong>${hint}</span></label>`;
+}
+
+/** Step 1 of the diagnoser, server rendered so the page works without script. JS reveals later steps. */
+export function diagnoseFormHtml() {
+  return `<form class="tool-form card dx-form" id="tool-form" data-tool="diagnose" novalidate>
+  <p class="dx-progress muted" id="dx-progress" hidden>Step 1 of 3</p>
+  <fieldset data-dx-step="stage">
+    <legend>What stage is your grow in?</legend>
+    <div class="dx-choices">${STAGES.map((s) => choice("stage", s)).join("")}</div>
+  </fieldset>
+  <fieldset data-dx-step="see" hidden>
+    <legend>What do you see or smell?</legend>
+    <div class="dx-choices" id="dx-see">${SYMPTOMS.map((s) => choice("see", s)).join("")}</div>
+  </fieldset>
+  <fieldset data-dx-step="check" hidden>
+    <legend id="dx-check-legend">One more check</legend>
+    <p class="muted dx-check-hint" id="dx-check-hint"></p>
+    <div class="dx-choices" id="dx-check"></div>
+  </fieldset>
+  <div class="tool-actions">
+    <button type="button" class="button secondary" id="dx-back" hidden>Back</button>
+    <button type="button" class="button secondary" id="dx-reset" hidden>Start over</button>
+  </div>
+  <p class="muted tool-note">Two or three taps. No account needed. You can copy the result link to send it to someone.</p>
+</form>`;
+}
+
+export function diagnoseOverviewHtml() {
+  const rows = SYMPTOMS.map((s) => {
+    const outcome = OUTCOMES[s.defaultOutcome];
+    const urgency = URGENCY[outcome.urgency];
+    return `<tr><th scope="row">${esc(s.label)}</th><td>${esc(urgency.label)}</td><td>${esc(outcome.cause)}</td></tr>`;
+  });
+  return `<p class="tool-summary"><strong>Pick a stage, then what you see.</strong> The usual first stop is a colored patch, yellow beads, gnats, a kit that will not pin, skinny stems, cracked caps, white fuzz, a lion's mane that changed color, or slime.</p>
+<div class="table-wrap"><table class="dx-table tool-table"><caption>Common grow symptoms at a glance</caption><thead><tr><th scope="col">What you see</th><th scope="col">Urgency</th><th scope="col">Likely cause</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
+<p class="muted">This table is the starting point. The taps above narrow it with one extra check when that check actually changes what you should do.</p>`;
+}
+
+export function diagnoseResultHtml(outcome) {
+  if (!outcome) return diagnoseOverviewHtml();
+  const urgency = URGENCY[outcome.urgency];
+  const steps = outcome.steps.map((s) => `<li>${esc(s)}</li>`).join("");
+  const links = outcome.links.map((l) => `<li><a href="${esc(l.href)}">${esc(l.label)}</a></li>`).join("");
+  return `<article class="dx-result" data-urgency="${esc(urgency.id)}">
+<p class="dx-badge">${esc(urgency.label)}</p>
+<p class="tool-summary"><strong>${esc(outcome.cause)}</strong></p>
+<h3>How to be sure</h3>
+<p>${esc(outcome.sure)}</p>
+<h3>Do this next</h3>
+<ol>${steps}</ol>
+<h3>Read more</h3>
+<ul class="faq-links">${links}</ul>
+</article>`;
+}
+
+/** Symptom radios for a stage. Used by the browser when the visitor picks a stage. */
+export function diagnoseSeeChoicesHtml(stageId) {
+  return symptomsForStage(stageId)
+    .map((s) => choice("see", s))
+    .join("");
+}
+
+export function diagnoseCheckChoicesHtml(symptom) {
+  if (!symptom?.check) return "";
+  return symptom.check.options.map((o) => choice("check", { id: o.id, label: o.label, hint: "" })).join("");
+}
+

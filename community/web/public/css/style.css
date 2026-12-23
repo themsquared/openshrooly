@@ -1440,7 +1440,7 @@ button.small { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
 .blog-code { max-width: 100%; overflow-x: auto; margin: 1rem 0; padding: 0.8rem 0.9rem; border: 1px solid var(--sl-line); border-radius: 12px; background: rgba(7, 17, 14, 0.6); font-size: 13px; line-height: 1.45; }
 .blog-code code { white-space: pre; overflow-wrap: normal; }
 
-/* Free tools: /tools/grow-timeline and /tools/fresh-air-planner. Mobile first, one column at 390px. */
+/* Free tools: /tools/grow-timeline, /tools/fresh-air-planner, /tools/diagnose. Mobile first, one column at 390px. */
 .tool-form { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--sl-line); border-radius: 16px; background: rgba(7, 17, 14, 0.45); }
 .tool-form fieldset { border: 0; margin: 0.6rem 0 0; padding: 0; min-width: 0; }
 .tool-form legend { font-weight: 700; font-size: 13px; color: var(--sl-ink-dim); padding: 0; margin: 0.55rem 0 0.2rem; }
@@ -1460,6 +1460,58 @@ button.small { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
 .tool-stats dd { margin: 0.15rem 0 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tool-page .formula { padding: 0.75rem 0.9rem; border-left: 3px solid var(--sl-spore); background: rgba(125, 255, 179, 0.06); border-radius: 8px; }
 @media (min-width: 720px) { .tool-stats { grid-template-columns: repeat(3, 1fr); } }
+
+.dx-progress { margin: 0 0 0.45rem; font-weight: 700; }
+.dx-choices { display: grid; gap: 0.6rem; margin: 0.35rem 0 0; }
+.dx-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.85rem 0.9rem;
+  min-height: 48px;
+  border: 1px solid var(--sl-line);
+  border-radius: 14px;
+  background: rgba(7, 17, 14, 0.45);
+  font-weight: 400;
+  color: inherit;
+  cursor: pointer;
+}
+.dx-choice:has(input:checked) {
+  border-color: var(--sl-line-strong);
+  background: rgba(47, 143, 92, 0.16);
+  box-shadow: 0 0 0 1px var(--sl-spore-deep);
+}
+.dx-choice-body { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.dx-choice-body strong { font-size: 16px; color: var(--sl-ink); font-weight: 700; }
+.dx-check-hint { margin: 0.35rem 0 0; }
+.dx-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.dx-table caption { text-align: left; font-weight: 700; margin: 0 0 0.45rem; }
+.dx-table th, .dx-table td { text-align: left; padding: 0.45rem 0.6rem 0.45rem 0; border-bottom: 1px solid var(--sl-line); vertical-align: top; overflow-wrap: anywhere; }
+.dx-table thead th { color: var(--sl-ink-dim); font-weight: 600; }
+.dx-result { margin: 0; padding: 1rem 1.05rem 1.15rem; border: 1px solid var(--sl-line); border-radius: 16px; background: rgba(7, 17, 14, 0.45); overflow-wrap: anywhere; }
+.dx-badge {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0.7rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--sl-line);
+}
+.dx-result[data-urgency="normal"] .dx-badge { color: var(--sl-ok); border-color: rgba(125, 255, 179, 0.45); background: rgba(47, 143, 92, 0.16); }
+.dx-result[data-urgency="easy"] .dx-badge { color: var(--sl-humid); border-color: rgba(94, 228, 255, 0.4); background: rgba(94, 228, 255, 0.12); }
+.dx-result[data-urgency="act"] .dx-badge { color: var(--sl-warn); border-color: rgba(255, 179, 71, 0.45); background: rgba(255, 179, 71, 0.12); }
+.dx-result[data-urgency="toss"] { border-color: rgba(255, 107, 107, 0.4); }
+.dx-result[data-urgency="toss"] .dx-badge { color: var(--sl-bad); border-color: rgba(255, 107, 107, 0.45); background: rgba(255, 107, 107, 0.12); }
+.dx-result h3 { font-size: 1.05rem; margin: 1.1rem 0 0.35rem; }
+.dx-result ol, .dx-result ul { margin: 0.2rem 0 0; }
+@media (min-width: 720px) {
+  .dx-choices { grid-template-columns: 1fr 1fr; }
+}
 .home-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: -0.6rem 0 1.6rem; color: var(--sl-ink-dim); }
 .home-tools a { color: var(--sl-ink); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; min-height: 44px; align-items: center; }
 .home-tools + .home-tools { margin-top: -1.2rem; }

@@ -37,6 +37,18 @@ test("tool pages work without script: a form, a worked example, FAQ, and no inli
   }
 });
 
+test("the symptom diagnoser is a WebApplication with breadcrumbs, FAQ, and a canonical URL", () => {
+  const html = read("tools/diagnose.html");
+  assert.match(html, /<link rel="canonical" href="https:\/\/shroomlabs\.io\/tools\/diagnose">/);
+  assert.match(html, /"@type":"WebApplication"/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  assert.match(html, /data-tool="diagnose"/);
+  assert.match(html, /href="\/coach"/);
+  assert.ok(read("grow.html").includes('href="/tools/diagnose"'));
+  assert.ok(read("tools.html").includes('href="/tools/diagnose"'));
+});
+
 test("every species page links both tools with its species preset", () => {
   for (const s of SPECIES) {
     const html = read(`profiles/${s.id}.html`);

@@ -3,11 +3,12 @@
  * JavaScript and crawlers see real numbers. js/tools.js takes over the form in the browser.
  */
 import { airChanges, chamberLiters, flowLpm, REFERENCE_ACH, round, timeline } from "../../public/js/tool-math.js";
-import { airResult, esc, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
+import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, diagnoseResultHtml, esc, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
+import { resolveDiagnosis } from "../../public/js/diagnose.js";
 import { link, toolSpecies } from "../guides/data.js";
 
-export const TOOLS_UPDATED = "2026-11-28";
+export const TOOLS_UPDATED = "2026-12-23";
 export const SPECIES = toolSpecies();
 const byId = (id) => SPECIES.find((s) => s.id === id);
 
@@ -95,6 +96,7 @@ const growTimeline = {
     ["Mushroom substrate calculator", "/tools/substrate-calculator"],
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["All free grow tools", "/tools"],
   ],
 };
@@ -194,6 +196,7 @@ const freshAir = {
     ["Leggy mushroom stems", "/guides/leggy-mushroom-stems"],
     ["Grow timeline calculator", "/tools/grow-timeline"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
   ],
 };
 
@@ -301,8 +304,109 @@ ${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spa
     ["Grow timeline calculator", "/tools/grow-timeline"],
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
     ["Mushroom growing temperature and humidity chart", "/grow"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["All free grow tools", "/tools"],
   ],
 };
 
-export const TOOL_PAGES = [substrateCalc, growTimeline, freshAir].map((t) => ({ ...t, updated: TOOLS_UPDATED, path: `/tools/${t.slug}` }));
+/* ---------- symptom diagnoser ---------- */
+
+const exampleDiagnosis = resolveDiagnosis({ stage: "fruiting", see: "spots", check: "wipes" });
+
+const diagnose = {
+  slug: "diagnose",
+  script: "/js/tools.js",
+  title: "Mushroom grow symptom diagnoser: mold, gnats, stalled kits",
+  h1: "Mushroom grow symptom diagnoser",
+  description: "Tap your grow stage and what you see. Get a plain-English cause, what to do next, and a link to the full guide. Built for a phone.",
+  answer:
+    "Tap the stage of your grow, then what you see or smell. Two or three taps later you get a likely cause, how urgent it is, a quick way to be sure, and the next steps. It covers green or black mold, yellow liquid, gnats, a kit that will not pin, skinny stems, cracked caps, white fuzz, lion's mane that changed color, and slime.",
+  form: () => diagnoseFormHtml(),
+  result: () => `${diagnoseOverviewHtml()}${diagnoseResultHtml(exampleDiagnosis)}`,
+  app: {
+    type: "WebApplication",
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Any device with a web browser",
+    browserRequirements: "Requires JavaScript for the tap-by-tap flow",
+  },
+  howto: {
+    name: "How to use the mushroom symptom diagnoser",
+    description: "Name the stage and the symptom, then follow one check if the tool asks.",
+    steps: [
+      "Pick the grow stage, or Not sure if you do not know.",
+      "Pick the plain-language card that matches what you see or smell.",
+      "Answer the one extra check if it appears. It only shows up when it changes the advice.",
+      "Follow the next steps on the result card, then open the linked guide if you want the full story.",
+    ],
+  },
+  sections: [
+    {
+      h2: "What can this diagnoser tell me?",
+      html: `<p>It maps the problems that stall a home grow to the guides and posts we already published. It will not look at a photo. It will not name a mold species from a phone picture. It will tell you whether to wait, change the air or humidity, or bag the block and start over.</p>
+<p>Start here if you see green, blue, or black spots, yellow beads on white mycelium, tiny flies, a kit that does nothing, long skinny stems, dry or cracked caps, white fuzz on the stems, ${link("lions-mane")} that turned pink, yellow, or brown, or a slimy sour block.</p>`,
+    },
+    {
+      h2: "Is green on my block mold?",
+      html: `<p>Usually yes, if it is powdery or wipes off on a cotton swab. Healthy mycelium stays white, or turns an even brown on ${link("shiitake")} or blue-gray on ${link("blue-oyster")} pins. Trichoderma, the usual green mold, often starts as a dense white patch and goes green as it makes spores. Bag a moldy block, take it outside without opening it, and do not eat from it. Read <a href="/guides/mushroom-contamination">mushroom contamination</a> and <a href="/blog/green-mold-on-mushroom-substrate">green mold on mushroom substrate</a>.</p>`,
+    },
+    {
+      h2: "Why is there yellow liquid on the mycelium?",
+      html: `<p>Clear amber beads on white mycelium are usually metabolites, liquid the fungus pushes out as it matures or warms up. A clean earthy smell means you can blot the pools and move a finished block into fruiting. Cloudy slime or a sour, sweet, or rotten smell is bacteria. Trust your nose over your eyes. The full split is in <a href="/blog/yellow-liquid-on-mycelium">yellow liquid on mycelium</a>.</p>`,
+    },
+    {
+      h2: "Why will my kit not pin?",
+      html: `<p>Either the block is not fully colonized yet, or nothing has told it to fruit. Pins form when a white, firm block gets cooler air, more fresh air, higher humidity, and light. Give those a week. Check dates with the <a href="/tools/grow-timeline">grow timeline calculator</a>, then work through <a href="/guides/mushroom-grow-kit-not-growing">grow kit not growing</a> and <a href="/guides/mushrooms-not-pinning">mushrooms not pinning</a>.</p>`,
+    },
+    {
+      h2: "Why are the stems long and the caps tiny?",
+      html: `<p>Too little fresh air, almost always. The mushrooms stretch to reach oxygen. Add air changes, then keep humidity up so the extra air does not dry the caps. Pale caps that lean toward a window are a light problem instead. Size a fan with the <a href="/tools/fresh-air-planner">fresh air planner</a>, and read <a href="/guides/leggy-mushroom-stems">leggy mushroom stems</a>.</p>`,
+    },
+    {
+      h2: "Can a chamber help me watch this?",
+      html: `<p>Yes. <a href="/coach">Grow Coach</a> reads a linked chamber and can help you watch humidity, temperature, and a photo while the next flush grows. The diagnoser itself stays free and works without an account.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: "Is green on my mushroom block mold?",
+      a: "Yes if the patch is green, blue-green, black, pink, or orange, or if the color wipes off on a dry cotton swab. White cottony growth and yellow or amber drops are normal. Bag a moldy block and do not eat from it.",
+    },
+    {
+      q: "Why is there yellow liquid on my mycelium?",
+      a: "Clear pale yellow or amber beads on white mycelium with an earthy smell are usually metabolites, not mold. Cloudy slime or a sour smell is bacteria. Trust your nose over your eyes.",
+    },
+    {
+      q: "Why is my mushroom grow kit not pinning?",
+      a: "Usually the block is not fully colonized, or it has not had a fruiting trigger: cooler air, fresh air, humidity, and light. Wait until it is white all the way through, then open it and give those four a week.",
+    },
+    {
+      q: "Why do my mushrooms have long stems and tiny caps?",
+      a: "Too much carbon dioxide from too little fresh air. Fan more often, open more holes, or check the chamber fan. Pale caps leaning toward a window mean they also need more light.",
+    },
+    {
+      q: "Is white fuzz on mushroom stems mold?",
+      a: "Usually not. White fuzz on stems is mycelium reaching for air. Add more fresh air. Green, gray, or powdery growth is mold.",
+    },
+    {
+      q: "Are the tiny flies on my kit a problem?",
+      a: "They are almost always fungus gnats. A few adults are an easy cleanup with sticky traps and covered openings. Larvae in the block, or gnats plus green mold, mean the kit is a loss.",
+    },
+    {
+      q: "Does this tool look at a photo of my grow?",
+      a: "No. It uses the stage and symptom you tap, plus one extra check when that check changes the advice. For a photo check on a linked chamber, use Grow Coach.",
+    },
+  ],
+  related: [
+    ["Is my mushroom block contaminated?", "/guides/mushroom-contamination"],
+    ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
+    ["Why are my mushrooms not pinning?", "/guides/mushrooms-not-pinning"],
+    ["Long, leggy mushroom stems", "/guides/leggy-mushroom-stems"],
+    ["Dry or cracked mushroom caps", "/guides/dry-cracked-mushroom-caps"],
+    ["Humidity and fresh air", "/guides/humidity-and-fresh-air"],
+    ["Fresh air planner", "/tools/fresh-air-planner"],
+    ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["All free grow tools", "/tools"],
+  ],
+};
+
+export const TOOL_PAGES = [diagnose, substrateCalc, growTimeline, freshAir].map((t) => ({ ...t, updated: TOOLS_UPDATED, path: `/tools/${t.slug}` }));

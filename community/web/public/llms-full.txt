@@ -2636,10 +2636,108 @@ A: That was the plan before the unit arrived. The supported path is now native f
 
 ---
 
+## Mushroom grow symptom diagnoser
+
+URL: https://shroomlabs.io/tools/diagnose
+Updated: 2026-12-23
+
+Tap the stage of your grow, then what you see or smell. Two or three taps later you get a likely cause, how urgent it is, a quick way to be sure, and the next steps. It covers green or black mold, yellow liquid, gnats, a kit that will not pin, skinny stems, cracked caps, white fuzz, lion's mane that changed color, and slime.
+
+### Example
+
+Pick a stage, then what you see. The usual first stop is a colored patch, yellow beads, gnats, a kit that will not pin, skinny stems, cracked caps, white fuzz, a lion's mane that changed color, or slime.
+
+Common grow symptoms at a glance |  | What you see | Urgency | Likely cause
+ | Green, blue, or black spots | Toss it safely | This looks like mold, often green mold (Trichoderma). Colored powder that wipes off is spores, not the mushroom.
+ | Yellow or amber liquid on white mycelium | Normal | Clear pale yellow or amber beads on healthy white mycelium are usually metabolites, liquid the fungus pushes out as it matures or warms up. They are not mold.
+ | Tiny dark flies or gnats | Act now | Those small black flies are almost always fungus gnats. Adults do not eat mushrooms. Their larvae chew mycelium and pins, and adults carry mold from block to block.
+ | Nothing pinning, or a stalled grow kit | Easy fix | A white block that will not pin usually has not been told to fruit. Pins form when a finished block gets cooler air, more fresh air, higher humidity, and light.
+ | Long skinny stems with tiny caps | Easy fix | Long, thin stems with small caps almost always mean too much carbon dioxide from too little fresh air. The mushrooms are stretching to reach open air.
+ | Dry, cracked, or yellowing caps | Easy fix | Dry, cracked, or curled caps mean the mushrooms are losing water faster than the block can supply it. The air is usually drier than the species wants.
+ | Fuzzy white fuzz at the base | Easy fix | White fuzz on stems is usually mycelium reaching for fresh air, sometimes called fuzzy feet. It is not mold.
+ | Lion's mane turning pink, yellow, or brown | Easy fix | Yellow usually means the head is aging or the air is too dry. Pink on a young head is often a light stress color. Brown is bruising or warm storage. A firm, fresh smelling head is a quality issue, not a safety one.
+ | Slimy or sour-smelling substrate | Toss it safely | Wet slime and a sour smell are bacteria. The substrate is breaking down, and the mushrooms are not worth the risk.
+
+This table is the starting point. The taps above narrow it with one extra check when that check actually changes what you should do.
+
+Toss it safely
+
+This looks like mold, often green mold (Trichoderma). Colored powder that wipes off is spores, not the mushroom.
+
+How to be sure
+
+If a dry cotton swab picks up color, treat it as mold. Do not sniff or scrape it indoors.
+
+Do this next
+
+- Do not open the bag indoors. Spores spread when you disturb them.
+- Bag the block, seal it, and take it outside.
+- Wipe the tent, tub, or chamber with soap and water, then 70% isopropyl alcohol, and let it dry.
+- Wash your hands and anything that touched the block.
+- Do not eat mushrooms from a moldy block. Start a new one.
+
+Read more
+
+- Is my mushroom block contaminated?
+- Green mold on mushroom substrate
+- Mushroom grow kit not growing
+- Grow Coach, for chamber readings and a photo check
+
+### What can this diagnoser tell me?
+
+It maps the problems that stall a home grow to the guides and posts we already published. It will not look at a photo. It will not name a mold species from a phone picture. It will tell you whether to wait, change the air or humidity, or bag the block and start over.
+
+Start here if you see green, blue, or black spots, yellow beads on white mycelium, tiny flies, a kit that does nothing, long skinny stems, dry or cracked caps, white fuzz on the stems, Lion's Mane that turned pink, yellow, or brown, or a slimy sour block.
+
+### Is green on my block mold?
+
+Usually yes, if it is powdery or wipes off on a cotton swab. Healthy mycelium stays white, or turns an even brown on Shiitake or blue-gray on Blue Oyster pins. Trichoderma, the usual green mold, often starts as a dense white patch and goes green as it makes spores. Bag a moldy block, take it outside without opening it, and do not eat from it. Read mushroom contamination and green mold on mushroom substrate.
+
+### Why is there yellow liquid on the mycelium?
+
+Clear amber beads on white mycelium are usually metabolites, liquid the fungus pushes out as it matures or warms up. A clean earthy smell means you can blot the pools and move a finished block into fruiting. Cloudy slime or a sour, sweet, or rotten smell is bacteria. Trust your nose over your eyes. The full split is in yellow liquid on mycelium.
+
+### Why will my kit not pin?
+
+Either the block is not fully colonized yet, or nothing has told it to fruit. Pins form when a white, firm block gets cooler air, more fresh air, higher humidity, and light. Give those a week. Check dates with the grow timeline calculator, then work through grow kit not growing and mushrooms not pinning.
+
+### Why are the stems long and the caps tiny?
+
+Too little fresh air, almost always. The mushrooms stretch to reach oxygen. Add air changes, then keep humidity up so the extra air does not dry the caps. Pale caps that lean toward a window are a light problem instead. Size a fan with the fresh air planner, and read leggy mushroom stems.
+
+### Can a chamber help me watch this?
+
+Yes. Grow Coach reads a linked chamber and can help you watch humidity, temperature, and a photo while the next flush grows. The diagnoser itself stays free and works without an account.
+
+### FAQ
+
+Q: Is green on my mushroom block mold?
+A: Yes if the patch is green, blue-green, black, pink, or orange, or if the color wipes off on a dry cotton swab. White cottony growth and yellow or amber drops are normal. Bag a moldy block and do not eat from it.
+
+Q: Why is there yellow liquid on my mycelium?
+A: Clear pale yellow or amber beads on white mycelium with an earthy smell are usually metabolites, not mold. Cloudy slime or a sour smell is bacteria. Trust your nose over your eyes.
+
+Q: Why is my mushroom grow kit not pinning?
+A: Usually the block is not fully colonized, or it has not had a fruiting trigger: cooler air, fresh air, humidity, and light. Wait until it is white all the way through, then open it and give those four a week.
+
+Q: Why do my mushrooms have long stems and tiny caps?
+A: Too much carbon dioxide from too little fresh air. Fan more often, open more holes, or check the chamber fan. Pale caps leaning toward a window mean they also need more light.
+
+Q: Is white fuzz on mushroom stems mold?
+A: Usually not. White fuzz on stems is mycelium reaching for air. Add more fresh air. Green, gray, or powdery growth is mold.
+
+Q: Are the tiny flies on my kit a problem?
+A: They are almost always fungus gnats. A few adults are an easy cleanup with sticky traps and covered openings. Larvae in the block, or gnats plus green mold, mean the kit is a loss.
+
+Q: Does this tool look at a photo of my grow?
+A: No. It uses the stage and symptom you tap, plus one extra check when that check changes the advice. For a photo check on a linked chamber, use Grow Coach.
+
+---
+
 ## Mushroom substrate and spawn calculator
 
 URL: https://shroomlabs.io/tools/substrate-calculator
-Updated: 2026-11-28
+Updated: 2026-12-23
 
 This free mushroom substrate calculator, including a CVG calculator, scales a published recipe to your batch. Pick a substrate, enter your container size or the wet weight you want, and set a spawn rate. It lists each dry ingredient, the water to reach field capacity, the gypsum, and the grain spawn to mix in. One standard CVG batch, a 650 g coir brick, makes about 5.26 kg (11.6 lb) of wet substrate.
 
@@ -2715,7 +2813,7 @@ A: No. Soy hulls and bran are rich enough that molds win unless the substrate is
 ## Mushroom grow timeline calculator
 
 URL: https://shroomlabs.io/tools/grow-timeline
-Updated: 2026-11-28
+Updated: 2026-12-23
 
 Pick a mushroom and the day you start, and this calculator lists the date each stage begins, the temperature, humidity, fresh air, and light to use, and your first harvest window. Totals run from 20 days for pink oyster to 78 days for turkey tail. You can save every stage to your calendar as an .ics file.
 
@@ -2803,7 +2901,7 @@ A: From the free Shroom Labs grow profiles, the same stage lengths, temperatures
 ## Mushroom fresh air and humidity planner
 
 URL: https://shroomlabs.io/tools/fresh-air-planner
-Updated: 2026-11-28
+Updated: 2026-12-23
 
 Enter your chamber size and fan flow, and this planner works out how many times an hour your fan replaces the air in the chamber, next to the humidity and fan cycle your mushroom's profile uses. Oyster growing rooms are commonly run at about 4 to 6 fresh air changes an hour while fruiting, so you get a number to compare against.
 

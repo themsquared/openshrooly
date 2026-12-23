@@ -1,9 +1,20 @@
-/** Free tool pages: substrate calculator, grow timeline calculator, and fresh air planner. Runs on /tools/* only. */
+/** Free tool pages: substrate calculator, grow timeline, fresh air planner, and symptom diagnoser. Runs on /tools/* only. */
 import "./lite.js";
 import { SPECIES } from "./tool-species.js";
 import { airChanges, buildIcs, chamberLiters, flowLpm, isoDay, timeline } from "./tool-math.js";
 import { airResult, substrateResult, timelineResult } from "./tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan } from "./substrate-math.js";
+import {
+  OUTCOMES,
+  SYMPTOMS,
+  URGENCY,
+  diagnoseStep,
+  parseDiagnoseState,
+  serializeDiagnoseState,
+  resolveDiagnosis,
+  symptomById,
+  symptomsForStage,
+} from "./diagnose.js";
 
 const form = document.getElementById("tool-form");
 const out = document.getElementById("tool-result");
@@ -135,8 +146,186 @@ function substrateCalculator() {
   render(false);
 }
 
+/** Create an element with text nodes only. Never assigns innerHTML. */
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value == null || value === false) continue;
+    if (key === "className") node.className = value;
+    else if (key === "hidden") node.hidden = Boolean(value);
+    else node.setAttribute(key, value === true ? "" : String(value));
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    node.append(typeof kid === "string" ? document.createTextNode(kid) : kid);
+  }
+  return node;
+}
+
+function diagnoser() {
+  const progress = document.getElementById("dx-progress");
+  const back = document.getElementById("dx-back");
+  const reset = document.getElementById("dx-reset");
+  const seeBox = document.getElementById("dx-see");
+  const checkBox = document.getElementById("dx-check");
+  const checkLegend = document.getElementById("dx-check-legend");
+  const checkHint = document.getElementById("dx-check-hint");
+  let lastSee = "";
+
+  function radios(name) {
+    return [...form.querySelectorAll(`input[name="${name}"]`)];
+  }
+
+  function readState() {
+    return parseDiagnoseState({
+      stage: radios("stage").find((i) => i.checked)?.value || "",
+      see: radios("see").find((i) => i.checked)?.value || "",
+      check: radios("check").find((i) => i.checked)?.value || "",
+    });
+  }
+
+  function setRadio(name, value) {
+    for (const input of radios(name)) input.checked = input.value === value;
+  }
+
+  function filterSee(stageId) {
+    const allowed = new Set(symptomsForStage(stageId).map((s) => s.id));
+    for (const label of seeBox.querySelectorAll(".dx-choice")) {
+      const input = label.querySelector("input");
+      const on = allowed.has(input.value);
+      label.hidden = !on;
+      if (!on) input.checked = false;
+    }
+  }
+
+  function fillCheck(symptom) {
+    checkBox.replaceChildren();
+    if (!symptom?.check) {
+      checkLegend.textContent = "One more check";
+      checkHint.textContent = "";
+      return;
+    }
+    checkLegend.textContent = symptom.check.question;
+    checkHint.textContent = symptom.check.hint;
+    for (const opt of symptom.check.options) {
+      const input = el("input", { type: "radio", name: "check", value: opt.id });
+      checkBox.append(el("label", { className: "dx-choice" }, input, el("span", { className: "dx-choice-body" }, el("strong", {}, opt.label))));
+    }
+  }
+
+  function mountOverview() {
+    const rows = SYMPTOMS.map((s) => {
+      const outcome = OUTCOMES[s.defaultOutcome];
+      return el(
+        "tr",
+        {},
+        el("th", { scope: "row" }, s.label),
+        el("td", {}, URGENCY[outcome.urgency].label),
+        el("td", {}, outcome.cause)
+      );
+    });
+    const wrap = el(
+      "div",
+      { className: "table-wrap" },
+      el(
+        "table",
+        { className: "dx-table tool-table" },
+        el("caption", {}, "Common grow symptoms at a glance"),
+        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "What you see"), el("th", { scope: "col" }, "Urgency"), el("th", { scope: "col" }, "Likely cause"))),
+        el("tbody", {}, ...rows)
+      )
+    );
+    out.replaceChildren(
+      el("p", { className: "tool-summary" }, el("strong", {}, "Pick a stage, then what you see."), " The usual first stop is a colored patch, yellow beads, gnats, a kit that will not pin, skinny stems, cracked caps, white fuzz, a lion's mane that changed color, or slime."),
+      wrap,
+      el("p", { className: "muted" }, "This table is the starting point. The taps above narrow it with one extra check when that check actually changes what you should do.")
+    );
+  }
+
+  function mountResult(outcome) {
+    const urgency = URGENCY[outcome.urgency];
+    const links = outcome.links.map((l) => el("li", {}, el("a", { href: l.href }, l.label)));
+    out.replaceChildren(
+      el(
+        "article",
+        { className: "dx-result", "data-urgency": urgency.id },
+        el("p", { className: "dx-badge" }, urgency.label),
+        el("p", { className: "tool-summary" }, el("strong", {}, outcome.cause)),
+        el("h3", {}, "How to be sure"),
+        el("p", {}, outcome.sure),
+        el("h3", {}, "Do this next"),
+        el("ol", {}, ...outcome.steps.map((s) => el("li", {}, s))),
+        el("h3", {}, "Read more"),
+        el("ul", { className: "faq-links" }, ...links)
+      )
+    );
+  }
+
+  function syncUrl(state) {
+    const next = `${location.pathname}${serializeDiagnoseState(state, location.search)}${location.hash}`;
+    const current = `${location.pathname}${location.search}${location.hash}`;
+    if (next !== current) history.replaceState(null, "", next);
+  }
+
+  function apply({ fromUrl = false, interacted = false } = {}) {
+    let state = fromUrl ? parseDiagnoseState(location.search) : readState();
+    if (fromUrl) {
+      setRadio("stage", state.stage);
+    }
+    filterSee(state.stage);
+    if (fromUrl) setRadio("see", state.see);
+    state = parseDiagnoseState({
+      stage: radios("stage").find((i) => i.checked)?.value || "",
+      see: radios("see").find((i) => i.checked)?.value || "",
+      check: "",
+    });
+    const symptom = symptomById(state.see);
+    if (symptom?.id !== lastSee) {
+      fillCheck(symptom);
+      lastSee = symptom?.id || "";
+    }
+    if (fromUrl) setRadio("check", parseDiagnoseState(location.search).check);
+    state = readState();
+    const step = diagnoseStep(state);
+    for (const field of form.querySelectorAll("[data-dx-step]")) {
+      field.hidden = step === "result" || field.dataset.dxStep !== step;
+    }
+    const outcome = step === "result" ? resolveDiagnosis(state) : null;
+    if (outcome) mountResult(outcome);
+    else mountOverview();
+    const hasCheck = Boolean(symptom?.check);
+    const total = !state.see || hasCheck ? 3 : 2;
+    const n = step === "stage" ? 1 : step === "see" ? 2 : 3;
+    progress.hidden = false;
+    progress.textContent = step === "result" ? "Your result" : `Step ${n} of ${total}`;
+    back.hidden = step === "stage";
+    reset.hidden = step === "stage";
+    syncUrl(state);
+    if (interacted) track("tool_use", state.see || state.stage || "diagnose");
+  }
+
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("change", () => apply({ interacted: true }));
+  back.addEventListener("click", () => {
+    const state = readState();
+    const step = diagnoseStep(state);
+    if (step === "result" && symptomById(state.see)?.check) setRadio("check", "");
+    else if (step === "result" || step === "check") setRadio("see", "");
+    else if (step === "see") setRadio("stage", "");
+    apply({ interacted: true });
+  });
+  reset.addEventListener("click", () => {
+    for (const name of ["stage", "see", "check"]) setRadio(name, "");
+    lastSee = "";
+    fillCheck(null);
+    apply({ interacted: true });
+  });
+  apply({ fromUrl: true });
+}
+
 if (form && out) {
   if (form.dataset.tool === "substrate-calculator") substrateCalculator();
   if (form.dataset.tool === "grow-timeline") growTimeline();
   if (form.dataset.tool === "fresh-air-planner") freshAirPlanner();
+  if (form.dataset.tool === "diagnose") diagnoser();
 }
