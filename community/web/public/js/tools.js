@@ -1,4 +1,4 @@
-/** Free tool pages: species finder, substrate calculator, grow timeline, fresh air planner, and symptom diagnoser. Runs on /tools/* only. */
+/** Free tool pages: species finder, yield calculator, substrate calculator, grow timeline, fresh air planner, and symptom diagnoser. Runs on /tools/* only. */
 import "./lite.js";
 import { SPECIES } from "./tool-species.js";
 import { airChanges, buildIcs, chamberLiters, flowLpm, isoDay, timeline } from "./tool-math.js";
@@ -15,6 +15,18 @@ import {
 } from "./diagnose.js";
 import { bandForF, DEFAULT_FILTERS, filtersToQuery, parseFilters, rankSpecies, TEMP_BANDS } from "./species-finder-math.js";
 import { mountFinderResult, updateLivePreview } from "./species-finder-dom.js";
+import {
+  DEFAULT_INPUTS as YIELD_DEFAULTS,
+  POPULAR_SPECIES,
+  SIZE_PRESETS,
+  calculateYield,
+  inputsToQuery,
+  lbToUnit,
+  parseInputs,
+  sizeById,
+  wetToLb,
+} from "./yield-calculator-math.js";
+import { mountYieldResult, updateLivePreview as updateYieldPreview } from "./yield-calculator-dom.js";
 
 const form = document.getElementById("tool-form");
 const out = document.getElementById("tool-result");
@@ -497,10 +509,120 @@ function speciesFinder() {
   render(false);
 }
 
+function yieldCalculator() {
+  const el = form.elements;
+  const copyBtn = document.getElementById("yc-copy");
+  const fromUrl = parseInputs(readQuery(), SPECIES);
+  const popular = new Set(POPULAR_SPECIES);
+
+  function setRadio(name, value) {
+    const node = form.querySelector(`input[name="${name}"][value="${value}"]`);
+    if (node) node.checked = true;
+    else {
+      for (const input of form.querySelectorAll(`input[name="${name}"]`)) input.checked = false;
+    }
+  }
+
+  function applyInputs(next) {
+    el.species.value = next.species;
+    setRadio("quick", popular.has(next.species) ? next.species : "");
+    setRadio("size", next.size === "custom" ? "" : next.size);
+    setRadio("unit", next.unit);
+    setRadio("setup", next.setup);
+    el.wet.value = String(next.wet);
+  }
+
+  function currentInputs() {
+    return parseInputs(
+      {
+        species: el.species.value,
+        size: form.querySelector('input[name="size"]:checked')?.value || "custom",
+        unit: form.querySelector('input[name="unit"]:checked')?.value || "lb",
+        wet: el.wet.value,
+        setup: form.querySelector('input[name="setup"]:checked')?.value || YIELD_DEFAULTS.setup,
+      },
+      SPECIES
+    );
+  }
+
+  function writeUrl(inputs) {
+    const q = inputsToQuery(inputs, SPECIES);
+    const url = `${location.pathname}?${q.toString()}`;
+    if (`${location.pathname}${location.search}` !== url) history.replaceState(null, "", url);
+  }
+
+  function fillWetFromSize(sizeId, unit) {
+    const preset = sizeById(sizeId);
+    if (!preset) return;
+    el.wet.value = String(Number(lbToUnit(preset.wetLb, unit).toFixed(unit === "kg" ? 2 : 2)));
+  }
+
+  function render(interacted) {
+    const inputs = currentInputs();
+    if (interacted) writeUrl(inputs);
+    const result = calculateYield(SPECIES, inputs);
+    mountYieldResult(out, result);
+    updateYieldPreview(result);
+    if (interacted) track("tool_use", result.species.id);
+  }
+
+  applyInputs(fromUrl);
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "quick") {
+      el.species.value = e.target.value;
+    }
+    if (e.target === el.species) {
+      setRadio("quick", popular.has(el.species.value) ? el.species.value : "");
+    }
+    if (e.target.name === "size") {
+      const unit = form.querySelector('input[name="unit"]:checked')?.value || "lb";
+      fillWetFromSize(e.target.value, unit);
+    }
+    if (e.target.name === "unit") {
+      const prevUnit = e.target.value === "kg" ? "lb" : "kg";
+      const asLb = wetToLb(el.wet.value, prevUnit);
+      if (Number.isFinite(asLb)) el.wet.value = String(Number(lbToUnit(asLb, e.target.value).toFixed(2)));
+    }
+    render(true);
+  });
+  form.addEventListener("input", (e) => {
+    if (e.target !== el.wet) return;
+    const unit = form.querySelector('input[name="unit"]:checked')?.value || "lb";
+    const asLb = wetToLb(el.wet.value, unit);
+    const match = SIZE_PRESETS.find((s) => Math.abs(s.wetLb - asLb) < 0.08);
+    setRadio("size", match ? match.id : "");
+    render(true);
+  });
+  copyBtn?.addEventListener("click", async () => {
+    const inputs = currentInputs();
+    writeUrl(inputs);
+    const url = `${location.origin}${location.pathname}${location.search}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      document.body.append(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    const prior = copyBtn.textContent;
+    copyBtn.textContent = "Link copied";
+    globalThis.setTimeout(() => {
+      copyBtn.textContent = prior;
+    }, 1600);
+  });
+  render(false);
+}
+
 if (form && out) {
   if (form.dataset.tool === "substrate-calculator") substrateCalculator();
   if (form.dataset.tool === "grow-timeline") growTimeline();
   if (form.dataset.tool === "fresh-air-planner") freshAirPlanner();
   if (form.dataset.tool === "diagnose") diagnoser();
   if (form.dataset.tool === "species-finder") speciesFinder();
+  if (form.dataset.tool === "yield-calculator") yieldCalculator();
 }

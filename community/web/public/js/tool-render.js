@@ -6,6 +6,7 @@ import { compareAch, fanLine, lightLine, REFERENCE_ACH, round, shortDay, tempTex
 import { gramsText, waterText } from "./substrate-math.js";
 import { OUTCOMES, STAGES, SYMPTOMS, URGENCY, symptomsForStage } from "./diagnose.js";
 import { difficultyLabel, rhRangeText, tempRangeText } from "./species-finder-math.js";
+import { formatGrams, formatMoney, formatOz, formatRangeLb } from "./yield-calculator-math.js";
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -211,4 +212,46 @@ export function finderResult(ranked) {
 <summary>Browse all ${rest.length} ranked species</summary>
 ${rankTable}
 </details>`;
+}
+
+/** Worked yield example for crawlers, plus a flush table the no-JS tests look for. */
+export function yieldResult(result) {
+  if (!result) return `<p class="tool-summary">Pick a mushroom and a block size to see a harvest range.</p>`;
+  const unit = result.inputs.unit;
+  const fresh = `${formatRangeLb(result.fresh.lowLb, result.fresh.highLb, unit)} (${formatGrams(result.fresh.lowG)} to ${formatGrams(result.fresh.highG)})`;
+  const dried = `${formatOz(result.dried.lowOz)} to ${formatOz(result.dried.highOz)} (${formatGrams(result.dried.lowG)} to ${formatGrams(result.dried.highG)})`;
+  const be = `${Math.round(result.be.low)} to ${Math.round(result.be.high)}%`;
+  const value = `${formatMoney(result.value.low)} to ${formatMoney(result.value.high)}`;
+  const flushCards = result.flushes
+    .map(
+      (f) => `<article class="yield-flush card">
+<div class="yield-flush-top"><h3>${esc(f.name)}</h3><p class="muted">About ${esc(f.shareLabel)} of the crop</p></div>
+<div class="yield-flush-track" role="img" aria-label="${esc(f.name)} share ${f.barPct} percent"><span class="yield-flush-bar" style="width: ${f.barPct}%"></span></div>
+<p class="yield-flush-fresh">${esc(formatRangeLb(f.freshLowLb, f.freshHighLb, unit))} (${esc(formatGrams(f.freshLowG))} to ${esc(formatGrams(f.freshHighG))})</p>
+<p class="muted">${esc(formatOz(f.driedLowOz))} to ${esc(formatOz(f.driedHighOz))} dry (${esc(formatGrams(f.driedLowG))} to ${esc(formatGrams(f.driedHighG))})</p>
+</article>`
+    )
+    .join("");
+  const rows = result.flushes.map(
+    (f) =>
+      `<tr><th scope="row">${esc(f.name)}</th><td>${esc(f.shareLabel)}</td><td>${esc(formatRangeLb(f.freshLowLb, f.freshHighLb, unit))}, ${esc(formatGrams(f.freshLowG))} to ${esc(formatGrams(f.freshHighG))}</td><td>${esc(formatOz(f.driedLowOz))} to ${esc(formatOz(f.driedHighOz))}, ${esc(formatGrams(f.driedLowG))} to ${esc(formatGrams(f.driedHighG))}</td></tr>`
+  );
+  const s = result.species;
+  const links = `<p class="finder-links yield-links"><a class="button" href="/profiles/${esc(s.id)}">${esc(s.name)} profile</a><a class="button secondary" href="/tools/grow-timeline?species=${esc(s.id)}">Grow timeline</a><a class="button secondary" href="/tools/substrate-calculator">Substrate calculator</a></p>`;
+  const note = result.note ? `<p class="muted">${esc(result.note)}</p>` : "";
+  return `<p class="tool-summary"><strong>${esc(s.name)}: ${esc(formatRangeLb(result.fresh.lowLb, result.fresh.highLb, unit))} fresh over 3 flushes.</strong> Dried, about ${esc(formatOz(result.dried.lowOz))} to ${esc(formatOz(result.dried.highOz))} at a ${result.dried.ratio} to 1 fresh-to-dry ratio.</p>
+<dl class="tool-stats finder-stats yield-stats">
+<div><dt>Total fresh harvest</dt><dd>${esc(fresh)}</dd></div>
+<div><dt>Total dried harvest</dt><dd>${esc(dried)}</dd><p class="muted yield-stat-hint">About ${result.dried.ratio} to 1 fresh to dry</p></div>
+<div><dt>Biological efficiency</dt><dd>${esc(be)}</dd><p class="muted yield-stat-hint">On dry substrate, after setup</p></div>
+<div><dt>Grocery value saved</dt><dd>${esc(value)}</dd><p class="muted yield-stat-hint">Estimate, US specialty $${result.value.retailLow} to $${result.value.retailHigh} / lb</p></div>
+</dl>
+<h3 class="yield-flush-heading">Flush by flush</h3>
+<div class="yield-flushes">${flushCards}</div>
+${table(`${esc(s.name)} flush breakdown`, ["Flush", "Share", "Fresh", "Dried"], rows)}
+<p class="yield-dry-tip">${esc(result.dryingTip)}</p>
+<p class="muted yield-be-explain">${esc(result.beExplain)}</p>
+${note}
+<p class="muted">${esc(result.setup.label)}. ${esc(result.setup.hint)}</p>
+${links}`;
 }
