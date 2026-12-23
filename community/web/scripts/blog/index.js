@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AUTHOR, BYLINE_HTML } from "../jsonld.js";
+import { blogCategories, categorySlug, searchBlob } from "../../public/js/blog-filter.js";
 import { blocksToHtml, blocksToText, escapeHtml, inline, parseBlocks, parseFrontMatter, plain } from "./markdown.js";
 
 export const BLOG_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "content", "blog");
@@ -305,11 +306,48 @@ export function renderBlogPost(post, posts, kit, warnings = []) {
   );
 }
 
+function cssAttr(value) {
+  return String(value).replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+}
+
+function blogFilterCss(categories) {
+  const ids = ["#blog-cat-all", ...categories.map((c) => `#blog-cat-${categorySlug(c)}`)];
+  const hide = categories
+    .map((c) => `.blog-index:has(#blog-cat-${categorySlug(c)}:checked) .blog-item:not([data-category="${cssAttr(c)}"]) { display: none; }`)
+    .join("\n");
+  const on = ids.map((id) => `.blog-index:has(${id}:checked) label[for="${id.slice(1)}"]`).join(",\n");
+  const focus = ids.map((id) => `.blog-index:has(${id}:focus-visible) label[for="${id.slice(1)}"]`).join(",\n");
+  return `<style>${hide}\n${on} { background: linear-gradient(180deg, #3aa36c, #1d6a44); color: #edfff4; box-shadow: 0 0 16px rgba(125, 255, 179, 0.18); }\n${focus} { outline: 2px solid #7dffb3; outline-offset: 2px; }</style>`;
+}
+
+function blogFilterToolbar(categories) {
+  const pills = [
+    `<input class="blog-cat-input" type="radio" name="blog-cat" id="blog-cat-all" value="" checked>`,
+    ...categories.map((c) => `<input class="blog-cat-input" type="radio" name="blog-cat" id="blog-cat-${categorySlug(c)}" value="${escapeHtml(c)}">`),
+  ].join("");
+  const labels = [
+    `<label class="filter-chip" for="blog-cat-all">All</label>`,
+    ...categories.map((c) => `<label class="filter-chip" for="blog-cat-${categorySlug(c)}">${escapeHtml(c)}</label>`),
+  ].join("");
+  return `${pills}
+      <div class="blog-toolbar">
+        <div class="blog-filters" role="group" aria-label="Filter posts by topic">${labels}</div>
+        <form class="blog-search" role="search" action="/blog" method="get" data-blog-search>
+          <label>Search posts
+            <input type="search" name="q" data-blog-q placeholder="gnats, humidity, oyster" autocomplete="off">
+          </label>
+        </form>
+      </div>
+      <p class="muted blog-filter-status" data-blog-status hidden></p>`;
+}
+
 export function renderBlogIndex(posts, kit) {
   const url = `${kit.SITE}/blog`;
+  const categories = blogCategories(posts);
   const items = posts
     .map(
-      (p) => `<li class="blog-item"><p class="eyebrow">${escapeHtml(p.category)}</p><h2><a href="${postPath(p)}">${escapeHtml(p.h1)}</a></h2><p class="muted"><time datetime="${p.date}">${longDate(p.date)}</time></p><p>${escapeHtml(p.description)}</p></li>`
+      (p) =>
+        `<li class="blog-item" data-category="${escapeHtml(p.category)}" data-search="${escapeHtml(searchBlob(p))}"><p class="eyebrow">${escapeHtml(p.category)}</p><h2><a href="${postPath(p)}">${escapeHtml(p.h1)}</a></h2><p class="muted"><time datetime="${p.date}">${longDate(p.date)}</time></p><p>${escapeHtml(p.description)}</p></li>`
     )
     .join("");
   const jsonLd = {
@@ -333,9 +371,9 @@ export function renderBlogIndex(posts, kit) {
       ${kit.crumbsHtml([["Home", "/"], ["Blog", ""]])}
       <p class="eyebrow">Blog</p>
       <h1>Mushroom growing notes from Shroom Labs</h1>
-      <p class="lede answer-first">New posts every Monday, Wednesday and Friday on growing mushrooms at home: species, fixes, chambers and harvest. Every number comes from our <a href="/grow">grow profiles</a> or a cited source.</p>
+      <p class="lede answer-first">New posts every Monday, Wednesday and Friday on growing mushrooms at home: species, fixes, chambers and harvest. Every number comes from our <a href="/grow">grow profiles</a> or a cited source. For calculators, see the <a href="/tools">free grow tools</a>.</p>
       <p><a href="/blog/feed.xml">Follow with RSS</a></p>
-      ${posts.length ? `<ol class="blog-list">${items}</ol>` : "<p>The first post is on its way.</p>"}
+      ${posts.length ? `${blogFilterCss(categories)}${blogFilterToolbar(categories)}<ol class="blog-list">${items}</ol><p class="muted blog-empty" data-blog-empty hidden>No posts match. <a class="button" href="/blog" data-blog-reset>Show all posts</a></p>` : "<p>The first post is on its way.</p>"}
     </article>`;
   return withFeedLink(
     kit.shell({

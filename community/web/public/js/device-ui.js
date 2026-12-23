@@ -443,9 +443,13 @@ export function idleBannerHtml(idle) {
       <p><strong>Stopping the grow.</strong><br><span class="muted">Lights, mist and heat go to idle at the chamber's next check-in, usually within 15 minutes.</span></p>
     </div>`;
   }
-  return `<div class="start-banner is-idle" role="status" data-idle-state="idle">
+  const climateOff = Boolean(idle.climate_off);
+  const muted = climateOff
+    ? "Mist, heat, fans and lights are off. Start a new grow when you're ready."
+    : "Coach and alerts are paused. Start a new grow when you're ready.";
+  return `<div class="start-banner is-idle" role="status" data-idle-state="idle"${climateOff ? ' data-climate-off="true"' : ""}>
     <span class="start-dot" aria-hidden="true"></span>
-    <p><strong>No grow running.</strong><br><span class="muted">Lights are off and Coach and alerts are paused. Start a new grow when you're ready.</span></p>
+    <p><strong>No grow running.</strong><br><span class="muted">${escapeHtml(muted)}</span></p>
   </div>`;
 }
 

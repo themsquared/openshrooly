@@ -846,7 +846,10 @@ test("idle: No grow running, Start new grow, Coach hidden, and every target and 
   };
   const html = renderControls(device, { canWrite: true, showCoach: true });
   assert.match(html, /data-idle-state="idle"/);
+  assert.doesNotMatch(html, /data-climate-off/);
   assert.match(html, /No grow running/);
+  assert.match(html, /Coach and alerts are paused/);
+  assert.doesNotMatch(html, /Lights are off/);
   assert.match(html, /data-start-grow>Start new grow</);
   assert.doesNotMatch(html, /name="coach_on"/);
   assert.match(html, /<select name="grow_phase"[^>]*disabled/);
@@ -856,6 +859,19 @@ test("idle: No grow running, Start new grow, Coach hidden, and every target and 
   assert.match(stopping, /data-idle-state="stopping"/);
   assert.match(stopping, /next check-in/);
   assert.equal(idleBannerHtml(null), "");
+  const climateOff = idleBannerHtml({ status: "idle", climate_off: true });
+  assert.match(climateOff, /data-climate-off="true"/);
+  assert.match(climateOff, /Mist, heat, fans and lights are off/);
+  assert.doesNotMatch(climateOff, /<script|javascript:/i);
+});
+
+test("starting or stopping a grow cancels queued autosaves so a stale slider cannot land", () => {
+  const app = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../public/js/app.js"), "utf8");
+  assert.match(app, /const cancelSaves = \(\) => \{/);
+  const stop = app.slice(app.indexOf("data-stop-grow"), app.indexOf('sendAction("stop_grow")'));
+  assert.match(stop, /cancelSaves\(\)/);
+  const start = app.slice(app.indexOf("data-start-profile"), app.indexOf('sendAction("profile"'));
+  assert.match(start, /cancelSaves\(\)/);
 });
 
 test("a full tank gauge reads as Full, not 110%", async () => {
