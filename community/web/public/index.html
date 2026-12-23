@@ -25,6 +25,9 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-RKQ4CBEZWY"></script>
   <script src="/js/ga.js" defer></script>
   <!--/SEO_HEAD-->
+  <link rel="preload" as="image" href="/img/species/species-beech-640.webp" imagesrcset="/img/species/species-beech-640.webp 640w, /img/species/species-beech-960.webp 960w" imagesizes="(max-width: 767px) 100vw, 720px" fetchpriority="high">
+  <link rel="preload" href="/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
@@ -80,7 +83,7 @@
       <a class="owner-card" href="/shrooly-pods"><strong>Shrooly pods</strong><span>Second flush, refills, and blocks that fit instead.</span></a>
       <a class="owner-card" href="/shrooly-alternatives"><strong>Shrooly shut down?</strong><span>Your four options, from free software to a tub.</span></a>
     </section>
-    <p class="home-tools"><a href="/tools">Free grow tools</a>: <a href="/tools/substrate-calculator">Substrate calculator</a> <a href="/tools/grow-timeline">Grow timeline calculator</a> <a href="/tools/fresh-air-planner">Fresh air planner</a> <a href="/guides/how-long-to-grow-mushrooms">How long mushrooms take</a> <a href="/guides/mushroom-grow-kit-not-growing">Grow kit not growing?</a></p>
+    <p class="home-tools"><a href="/tools">Free grow tools</a>: <a href="/tools/substrate-calculator">Substrate calculator</a> <a href="/tools/grow-timeline">Grow timeline calculator</a> <a href="/tools/fresh-air-planner">Fresh air planner</a> <a href="/blog">Blog</a> <a href="/guides/how-long-to-grow-mushrooms">How long mushrooms take</a> <a href="/guides/mushroom-grow-kit-not-growing">Grow kit not growing?</a></p>
     <p class="home-tools"><a href="/grow">Grow guides by species</a>: <a href="/profiles/pearl-oyster">Pearl oyster</a> <a href="/profiles/lions-mane">Lion's mane</a> <a href="/profiles/shiitake">Shiitake</a> <a href="/profiles/king-oyster">King oyster</a> <a href="/profiles/black-oyster">Black oyster</a> <a href="/profiles/pink-oyster">Pink oyster</a> <a href="/profiles/golden-oyster">Golden oyster</a> <a href="/profiles/nameko">Nameko</a> <a href="/profiles/reishi">Reishi</a> <a href="/profiles/turkey-tail">Turkey tail</a> <a href="/profiles/morel">Morel</a> <a href="/chambers">Supported chambers</a></p>
     <section id="library" class="library" aria-label="Profile library">
       <div class="library-toolbar">
@@ -93,7 +96,65 @@
       </div>
       <p id="chef-intro" class="chef-intro hidden">Chef's line: specialty methods for a better plate, like dense lion's mane, flower cap shiitake, and thick king oyster stems. Each is a one-time purchase. Once you buy one, it stays in your account for good. <a href="/chefs-line">See the whole line</a>.</p>
       <p id="legal" class="legal legal-prominent hidden">Psilocybin mushrooms are illegal to grow, possess, or sell in most countries and under US federal law. This information is published for educational, research and harm-reduction purposes only. Check the laws where you live. Shroom Labs does not sell spores, cultures or psilocybin products.</p>
-      <div id="cards" class="cards"></div>
+      <div id="cards" class="cards" data-sl-list="library">
+        <!--HOME_LIBRARY-->
+      <a class="profile-card" href="/profiles/beech-shimeji" data-sl-item="{&quot;item_id&quot;:&quot;beech-shimeji&quot;,&quot;item_name&quot;:&quot;Beech / Buna Shimeji&quot;,&quot;item_category&quot;:&quot;free&quot;,&quot;price&quot;:0}">
+      <div class="profile-art"><img src="/img/species/species-beech.jpg" srcset="/img/species/species-beech-640.webp 640w, /img/species/species-beech-960.webp 960w" sizes="(max-width: 767px) 100vw, 720px" alt="Beech / Buna Shimeji · Hypsizygus tessulatus" width="960" height="540" loading="eager" fetchpriority="high" decoding="async"></div>
+      <div class="profile-body">
+        <p><span class="chip">Culinary</span><span class="chip">free</span></p>
+        <h2>Beech / Buna Shimeji</h2>
+        <p class="muted">Hypsizygus tessulatus · Brown beech</p>
+        <p>Clustered beech mushroom. Cool, humid, and a little less fresh air than oysters.</p>
+        <ol class="mini-timeline" aria-label="Stage timeline"><li class="is-on" title="Colonization · 21d"></li><li class="" title="Pinning · 7d"></li><li class="" title="Fruiting · 12d"></li></ol>
+      </div>
+    </a><a class="profile-card" href="/profiles/black-oyster" data-sl-item="{&quot;item_id&quot;:&quot;black-oyster&quot;,&quot;item_name&quot;:&quot;Black Oyster&quot;,&quot;item_category&quot;:&quot;free&quot;,&quot;price&quot;:0}">
+      <div class="profile-art"><img src="/img/species/species-blue-oyster.jpg" srcset="/img/species/species-blue-oyster-640.webp 640w, /img/species/species-blue-oyster-960.webp 960w" sizes="(max-width: 767px) 100vw, 360px" alt="Black Oyster · Pleurotus ostreatus" width="960" height="540" loading="lazy" decoding="async"></div>
+      <div class="profile-body">
+        <p><span class="chip">Culinary</span><span class="chip">free</span></p>
+        <h2>Black Oyster</h2>
+        <p class="muted">Pleurotus ostreatus · Black</p>
+        <p>Dark-capped oyster strain. Cool fruiting and plenty of fresh air keep caps dark and stems short.</p>
+        <ol class="mini-timeline" aria-label="Stage timeline"><li class="is-on" title="Colonization · 14d"></li><li class="" title="Pinning · 5d"></li><li class="" title="Fruiting · 9d"></li></ol>
+      </div>
+    </a><a class="profile-card" href="/profiles/blue-oyster" data-sl-item="{&quot;item_id&quot;:&quot;blue-oyster&quot;,&quot;item_name&quot;:&quot;Blue Oyster&quot;,&quot;item_category&quot;:&quot;free&quot;,&quot;price&quot;:0}">
+      <div class="profile-art"><img src="/img/species/species-blue-oyster.jpg" srcset="/img/species/species-blue-oyster-640.webp 640w, /img/species/species-blue-oyster-960.webp 960w" sizes="(max-width: 767px) 100vw, 360px" alt="Blue Oyster · Pleurotus ostreatus var. columbinus" width="960" height="540" loading="lazy" decoding="async"></div>
+      <div class="profile-body">
+        <p><span class="chip">Culinary</span><span class="chip">free</span></p>
+        <h2>Blue Oyster</h2>
+        <p class="muted">Pleurotus ostreatus var. columbinus · Blue</p>
+        <p>Cool-preferring oyster. Deep color holds better below 18 °C.</p>
+        <ol class="mini-timeline" aria-label="Stage timeline"><li class="is-on" title="Colonization · 12d"></li><li class="" title="Pinning · 4d"></li><li class="" title="Fruiting · 9d"></li></ol>
+      </div>
+    </a><a class="profile-card" href="/profiles/button-cremini" data-sl-item="{&quot;item_id&quot;:&quot;button-cremini&quot;,&quot;item_name&quot;:&quot;Button / Cremini&quot;,&quot;item_category&quot;:&quot;free&quot;,&quot;price&quot;:0}">
+      <div class="profile-art"><img src="/img/species/species-cremini.jpg" srcset="/img/species/species-cremini-640.webp 640w, /img/species/species-cremini-960.webp 960w" sizes="(max-width: 767px) 100vw, 360px" alt="Button / Cremini · Agaricus bisporus" width="960" height="540" loading="lazy" decoding="async"></div>
+      <div class="profile-body">
+        <p><span class="chip">Culinary</span><span class="chip">free</span></p>
+        <h2>Button / Cremini</h2>
+        <p class="muted">Agaricus bisporus · Brown cremini</p>
+        <p>Compost + casing species. Low light, cool fruiting, casing required.</p>
+        <ol class="mini-timeline" aria-label="Stage timeline"><li class="is-on" title="Spawn run · 16d"></li><li class="" title="Casing / pinning · 8d"></li><li class="" title="Fruiting · 12d"></li></ol>
+      </div>
+    </a><a class="profile-card" href="/profiles/chestnut" data-sl-item="{&quot;item_id&quot;:&quot;chestnut&quot;,&quot;item_name&quot;:&quot;Chestnut Mushroom&quot;,&quot;item_category&quot;:&quot;free&quot;,&quot;price&quot;:0}">
+      <div class="profile-art"><img src="/img/species/species-chestnut.jpg" srcset="/img/species/species-chestnut-640.webp 640w, /img/species/species-chestnut-960.webp 960w" sizes="(max-width: 767px) 100vw, 360px" alt="Chestnut Mushroom · Pholiota adiposa" width="960" height="540" loading="lazy" decoding="async"></div>
+      <div class="profile-body">
+        <p><span class="chip">Culinary</span><span class="chip">free</span></p>
+        <h2>Chestnut Mushroom</h2>
+        <p class="muted">Pholiota adiposa · Chestnut</p>
+        <p>Clustered woodlover. Cool fruiting and high humidity keep caps glossy.</p>
+        <ol class="mini-timeline" aria-label="Stage timeline"><li class="is-on" title="Colonization · 18d"></li><li class="" title="Pinning · 6d"></li><li class="" title="Fruiting · 10d"></li></ol>
+      </div>
+    </a><a class="profile-card" href="/profiles/cordyceps-militaris" data-sl-item="{&quot;item_id&quot;:&quot;cordyceps-militaris&quot;,&quot;item_name&quot;:&quot;Cordyceps militaris&quot;,&quot;item_category&quot;:&quot;free&quot;,&quot;price&quot;:0}">
+      <div class="profile-art"><img src="/img/species/species-cordyceps.jpg" srcset="/img/species/species-cordyceps-640.webp 640w, /img/species/species-cordyceps-960.webp 960w" sizes="(max-width: 767px) 100vw, 360px" alt="Cordyceps militaris · Cordyceps militaris" width="960" height="540" loading="lazy" decoding="async"></div>
+      <div class="profile-body">
+        <p><span class="chip">Culinary</span><span class="chip">free</span></p>
+        <h2>Cordyceps militaris</h2>
+        <p class="muted">Cordyceps militaris · Cultivated militaris</p>
+        <p>Grown on supplemented grain/rice, not logs. Wants 12/12 light once orange initials show.</p>
+        <ol class="mini-timeline" aria-label="Stage timeline"><li class="is-on" title="Colonization · 12d"></li><li class="" title="Orange initials · 10d"></li><li class="" title="Stroma · 35d"></li></ol>
+      </div>
+    </a>
+      <!--/HOME_LIBRARY-->
+      </div>
       <p id="see-all-row" class="see-all-row hidden"><button type="button" id="see-all" class="ghost">See all</button></p>
     </section>
     <section class="how" aria-label="How it works">

@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NAV_ITEMS, POSITIONING, PRODUCT, SITE, TAGLINE, renderFooter, renderHeader } from "../public/js/chrome.js";
 import { speciesArt } from "../public/js/species-art.js";
-import { profileItem, renderProfileCards } from "../public/js/profile-cards.js";
+import { homePreviewProfiles, profileItem, renderProfileCards } from "../public/js/profile-cards.js";
 import { lightRecipeLine } from "../public/js/light-line.js";
 import { photoRecordFor, speciesImageObject } from "../public/js/species-photos.js";
 import { isOffMenu, PSI_LEGAL_NOTICE, PSI_RESEARCH_NOTICE, PSI_RESOURCE_DISCLAIMER, PSI_RESOURCES, PSI_SPORE_LAW } from "../../api/src/pack.js";
@@ -764,6 +764,57 @@ export const PWA_HEAD = [
   `<script src="/js/pwa.js?v=2" defer></script>`,
 ].join("\n  ");
 
+export const FONT_PRELOAD = [
+  `<link rel="preload" href="/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>`,
+  `<link rel="preload" href="/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>`,
+].join("\n  ");
+
+/** Handwritten pages (home, Coach, device) skip the generated shell, so they need the same font preload. */
+export function stampFonts(html) {
+  if (html.includes("/fonts/atkinson-400.woff2")) return html;
+  return html.replace(
+    /<link rel="stylesheet" href="\/css\/style\.css">/,
+    `${FONT_PRELOAD}\n  <link rel="stylesheet" href="/css/style.css">`
+  );
+}
+
+/** Preload the first library card photo so phones do not wait on /api/profiles for LCP. */
+export function homeLcpPreload(cardsHtml) {
+  const img = String(cardsHtml).match(/<img\b[^>]*fetchpriority="high"[^>]*>/);
+  if (!img) return "";
+  const tag = img[0];
+  const srcset = tag.match(/\bsrcset="([^"]+)"/)?.[1] || "";
+  const sizes = tag.match(/\bsizes="([^"]+)"/)?.[1] || "";
+  const src = tag.match(/\bsrc="([^"]+)"/)?.[1] || "";
+  const webp640 = srcset
+    .split(",")
+    .map((part) => part.trim())
+    .find((part) => part.endsWith(" 640w"))
+    ?.replace(/\s+640w$/, "");
+  const href = webp640 || src;
+  if (!href) return "";
+  const extra = [srcset ? `imagesrcset="${srcset}"` : "", sizes ? `imagesizes="${sizes}"` : ""].filter(Boolean).join(" ");
+  return `<link rel="preload" as="image" href="${href}" ${extra} fetchpriority="high">`.replace(/\s+/g, " ");
+}
+
+export function stampHomeLibrary(html, profiles) {
+  if (!html.includes("<!--HOME_LIBRARY-->")) return html;
+  const cards = renderProfileCards(homePreviewProfiles(profiles));
+  let out = html.replace(/<!--HOME_LIBRARY-->[\s\S]*?<!--\/HOME_LIBRARY-->/, `<!--HOME_LIBRARY-->\n      ${cards}\n      <!--/HOME_LIBRARY-->`);
+  const preload = homeLcpPreload(cards);
+  if (preload && !out.includes('rel="preload" as="image"')) {
+    if (out.includes("/fonts/atkinson-400.woff2")) {
+      out = out.replace(
+        /<link rel="preload" href="\/fonts\/atkinson-400\.woff2"/,
+        `${preload}\n  <link rel="preload" href="/fonts/atkinson-400.woff2"`
+      );
+    } else {
+      out = out.replace(/<link rel="stylesheet" href="\/css\/style\.css">/, `${preload}\n  <link rel="stylesheet" href="/css/style.css">`);
+    }
+  }
+  return out;
+}
+
 /** Insert or refresh the PWA head tags without duplicating them. */
 export function stampPwa(html) {
   const block = `<!--PWA-->\n  ${PWA_HEAD}\n  <!--/PWA-->`;
@@ -1109,7 +1160,7 @@ export function renderHubPage(profiles) {
       ${hubTempSection(profiles)}
       ${chefLineTeaser(profiles)}
       <p>Growing in a Shrooly or another chamber? See the <a href="/chambers">supported chambers</a>, or read <a href="/what-happened-to-shrooly">what happened to Shrooly</a> if your app stopped working.</p>
-      <p>If you see green, black, pink, or slimy patches on a block, read <a href="/guides/mushroom-contamination">how to tell mold from healthy mycelium</a>.</p>
+      <p>If you see green, black, pink, or slimy patches on a block, read <a href="/guides/mushroom-contamination">how to tell mold from healthy mycelium</a>. More troubleshooting notes live on the <a href="/blog">blog</a>.</p>
       ${guides}
       ${toolsList}
       <h2>Common questions</h2>
@@ -1120,7 +1171,7 @@ export function renderHubPage(profiles) {
 
 const HUB_UPDATED = { value: TODAY };
 /** Bump when the /grow template itself changes, so the page date moves even if no profile did. */
-const HUB_TEMPLATE_UPDATED = "2026-12-07";
+const HUB_TEMPLATE_UPDATED = "2026-12-23";
 
 /** The conditions table lists one row per free profile. Chef's line methods have their own page. */
 function hubRows(profiles) {
@@ -1407,7 +1458,7 @@ export function renderToolsHub() {
       ${updatedHtml(TOOLS_UPDATED)}
       <p class="lede answer-first">${escapeHtml(answer)}</p>
       <ul class="faq-links">${TOOL_PAGES.map((t) => `<li><a href="${t.path}">${escapeHtml(t.h1)}</a>. ${escapeHtml(t.description)}</li>`).join("")}</ul>
-      <h2>Keep reading</h2><ul class="faq-links"><li><a href="/grow">Mushroom growing conditions for every species</a></li><li><a href="/grow-log">Shroom Labs grow log</a></li></ul>
+      <h2>Keep reading</h2><ul class="faq-links"><li><a href="/grow">Mushroom growing conditions for every species</a></li><li><a href="/blog">Mushroom growing blog</a></li><li><a href="/grow-log">Shroom Labs grow log</a></li></ul>
     </article>`;
   return shell({ head: { title: "Free mushroom growing tools and calculators · Shroom Labs", description: answer, path: "/tools", type: "website", modified: TOOLS_UPDATED, jsonLd }, activeId: "grow", body });
 }
@@ -2192,7 +2243,9 @@ export function writeSeoFiles(dir = PUBLIC) {
     const path = join(dir, file);
     const html = readFileSync(path, "utf8");
     if (!html.includes("<!--SEO_HEAD-->") || !html.includes("<!--CHROME_HEADER-->")) throw new Error(`${file} is missing SEO_HEAD or CHROME_HEADER markers`);
-    writeFileSync(path, stampPwa(stampChrome(stampHead(html, page), page.active)));
+    let next = stampFonts(stampPwa(stampChrome(stampHead(html, page), page.active)));
+    if (file === "index.html") next = stampHomeLibrary(next, profiles);
+    writeFileSync(path, next);
   }
   const blogWarnings = writeBlog(dir, profiles);
   return { profiles: profiles.length, nav: NAV_ITEMS.map((n) => n.label), blogWarnings };

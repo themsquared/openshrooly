@@ -7,7 +7,7 @@ import { airResult, esc, substrateResult, table, timelineResult } from "../../pu
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
 import { link, toolSpecies } from "../guides/data.js";
 
-export const TOOLS_UPDATED = "2026-11-28";
+export const TOOLS_UPDATED = "2026-12-23";
 export const SPECIES = toolSpecies();
 const byId = (id) => SPECIES.find((s) => s.id === id);
 

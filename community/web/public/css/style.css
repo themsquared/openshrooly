@@ -57,6 +57,7 @@
 html {
   color-scheme: dark;
   scroll-padding-top: 5.5rem;
+  overflow-x: clip;
 }
 html, body { margin: 0; min-height: 100%; }
 body {
@@ -277,8 +278,8 @@ h1, .display {
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 1.1rem;
 }
-/* Hold space for the library until profiles load, so the sections below do not jump (CLS). */
-.cards:empty { min-height: max(100vh, 960px); }
+/* Hold space if the preview cards have not been stamped yet. Static cards skip this. */
+.cards:empty { min-height: 22rem; }
 .profile-card, .card {
   background: var(--sl-bg-glass);
   backdrop-filter: blur(16px);
@@ -296,10 +297,10 @@ h1, .display {
   box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45), 0 0 36px rgba(125, 255, 179, 0.14);
 }
 .profile-card:focus-visible { outline: 2px solid var(--sl-spore); outline-offset: 3px; }
-.profile-art { background: #0c1410; overflow: hidden; }
+.profile-art { background: #0c1410; overflow: hidden; aspect-ratio: 16 / 9; }
 .profile-art img, .profile-art svg {
   width: 100%;
-  height: 176px;
+  height: 100%;
   object-fit: cover;
   display: block;
   transition: transform 0.55s ease;
@@ -397,8 +398,13 @@ h1, .display {
 .pack-toggle a:focus-visible,
 .pack-toggle button:focus-visible { outline: 2px solid var(--sl-spore); outline-offset: 2px; }
 @media (max-width: 640px) {
-  /* 44px tap targets on phones; the pill grows only a few pixels. */
-  .pack-toggle { padding: 2px; }
+  /* 44px tap targets on phones; wrap so Chef's line does not overflow a 390px screen. */
+  .pack-toggle {
+    padding: 2px;
+    flex-wrap: wrap;
+    width: 100%;
+    border-radius: 22px;
+  }
   .pack-toggle a,
   .pack-toggle button {
     display: inline-flex;
@@ -407,6 +413,7 @@ h1, .display {
     min-width: 44px;
     padding-block: 0;
   }
+  .search-bar label { min-width: 0; }
 }
 .filter-chip.off-menu.is-on,
 .pack-toggle a.off-menu.is-on,
@@ -696,7 +703,7 @@ button.nav-toggle {
   background: rgba(125, 255, 179, 0.16);
   color: var(--sl-ink);
 }
-.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 0 0 1.2rem; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .fleet-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 .fleet-table th,
 .fleet-table td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--sl-line); vertical-align: top; }
@@ -1234,6 +1241,13 @@ details.device-local-only[open] summary { margin-bottom: 0.4rem; }
 .conditions-table caption { text-align: left; font-weight: 700; margin: 0 0 0.45rem; color: var(--sl-ink); }
 .conditions-table th, .conditions-table td { text-align: left; padding: 0.45rem 0.6rem 0.45rem 0; border-bottom: 1px solid var(--sl-line); vertical-align: top; }
 .conditions-table thead th { color: var(--sl-ink-dim); font-weight: 600; }
+@media (max-width: 640px) {
+  /* Four columns fit a 390px screen. Light, days, and level stay on each species page. */
+  body[data-page="grow"] .conditions-table { min-width: 0; font-size: 0.84rem; }
+  body[data-page="grow"] .conditions-table th,
+  body[data-page="grow"] .conditions-table td { padding-right: 0.4rem; }
+  body[data-page="grow"] .conditions-table tr > :nth-child(n+5) { display: none; }
+}
 .grow-timeline { padding-left: 1.2rem; }
 .grow-timeline li { margin: 0 0 0.45rem; }
 .guide-page h2 { margin-top: 1.8rem; }
@@ -1431,10 +1445,45 @@ button.small { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
 /* Blog: index list, notes and the Off-menu legal line. */
 .blog-list { list-style: none; padding: 0; margin: 1.2rem 0 0; }
 .blog-item { padding: 1rem 0; border-top: 1px solid var(--sl-line); }
-.blog-item h2 { font-size: 1.3rem; margin: 0.2rem 0 0.3rem; }
+.blog-item h2 { font-size: 1.3rem; margin: 0.2rem 0 0.3rem; overflow-wrap: anywhere; }
 .blog-item h2 a { color: inherit; }
 .blog-item p { margin: 0.3rem 0; }
 .blog-item p.eyebrow { margin: 0; }
+.blog-cat-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.blog-toolbar { display: grid; gap: 0.85rem; margin: 1rem 0 0.35rem; }
+.blog-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.blog-filters .filter-chip {
+  width: auto;
+  min-height: 44px;
+  min-width: 44px;
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(7, 17, 14, 0.55);
+  color: var(--sl-ink);
+  border: 1px solid var(--sl-line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.blog-filters .filter-chip:hover { border-color: var(--sl-line-strong); }
+.blog-cat-input:focus-visible + .blog-toolbar .filter-chip,
+.blog-filters .filter-chip:focus-visible { outline: 2px solid var(--sl-spore); outline-offset: 2px; }
+.blog-search label { margin: 0; }
+.blog-search input { width: 100%; }
+.blog-filter-status { margin: 0 0 0.2rem; }
+.blog-empty { margin: 1rem 0 0; }
 .blog-note { border-left: 3px solid var(--sl-mycelium); padding: 0.4rem 0 0.4rem 0.9rem; color: var(--sl-ink-dim); }
 .blog-post code { overflow-wrap: anywhere; }
 .blog-code { max-width: 100%; overflow-x: auto; margin: 1rem 0; padding: 0.8rem 0.9rem; border: 1px solid var(--sl-line); border-radius: 12px; background: rgba(7, 17, 14, 0.6); font-size: 13px; line-height: 1.45; }
@@ -1594,7 +1643,8 @@ body[data-page="device"] #device-body { display: none !important; }
 @keyframes start-pulse { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .start-banner.is-pending .start-dot { animation: none; } }
 .grow-picker {
-  width: min(100vw, 560px);
+  width: min(100%, 560px);
+  max-width: 100%;
   max-height: 88vh;
   margin: auto auto 0;
   padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));

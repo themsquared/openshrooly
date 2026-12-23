@@ -1,7 +1,7 @@
 import { mountReadingChart } from "./reading-chart.js";
 import { api, apiBase, capabilities, getToken, isSignedIn, oidcStart, setToken } from "./api.js";
 import { speciesArt } from "./species-art.js";
-import { renderProfileCards } from "./profile-cards.js";
+import { HOME_PREVIEW_COUNT, renderProfileCards, sortLibraryProfiles } from "./profile-cards.js";
 import { INDEXED_PROFILES } from "./indexed-profiles.js";
 import { startHero } from "./hero.js";
 import { bindMobileNav, setCoachNav } from "./chrome.js";
@@ -295,21 +295,25 @@ async function renderHome() {
   setCoachOffMenu(off);
   setGetStarted();
   const all = await api(`/api/profiles?pack=${encodeURIComponent(pack)}&q=${encodeURIComponent(q)}`);
-  // Chef's line is its own filter. In the plain culinary view, free profiles come first.
-  const isChef = (p) => (p.tags || []).includes("chef");
-  const profiles = chef ? all.filter(isChef) : [...all.filter((p) => !isChef(p)), ...all.filter(isChef)];
+  // Chef's line is its own filter. In the plain culinary view, free profiles come first, A to Z.
+  const profiles = chef ? sortLibraryProfiles(all, { chefOnly: true }) : sortLibraryProfiles(all);
   // First visit: show a handful of cards and one button for the rest. A search or the Chef's line shows everything.
-  const preview = !q && !chef && profiles.length > HOME_PREVIEW_COUNT;
-  $("#cards").innerHTML = profiles.length
-    ? renderProfileCards(preview ? profiles.slice(0, HOME_PREVIEW_COUNT) : profiles)
-    : `<div class="empty-library">
+  const preview = !q && !chef && !off && profiles.length > HOME_PREVIEW_COUNT;
+  const cardsEl = $("#cards");
+  // Static HTML already has the culinary preview (the LCP image). Keep it until the visitor filters.
+  const keepStatic = Boolean(cardsEl?.querySelector(".profile-card")) && !q && !chef && !off;
+  if (!keepStatic) {
+    cardsEl.innerHTML = profiles.length
+      ? renderProfileCards(preview ? profiles.slice(0, HOME_PREVIEW_COUNT) : profiles)
+      : `<div class="empty-library">
         <svg class="empty-mark" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4.6s5.6 5.8 5.6 9.6a5.6 5.6 0 1 1-11.2 0C6.4 10.4 12 4.6 12 4.6z"/></svg>
         <h2>Nothing in this flush</h2>
         <p>No profiles match that search. Try oyster, lion’s mane, or clear the query.</p>
         <a class="button ghost" href="/?pack=${encodeURIComponent(pack)}#library">Clear search</a>
       </div>`;
+  }
   // js/ga.js reads the list name for select_item. Off-menu cards carry no item data and the list has no name.
-  const cards = $("#cards");
+  const cards = cardsEl;
   if (off) delete cards.dataset.slList;
   else cards.dataset.slList = chef ? "chefs_line_filter" : q ? "search" : "library";
   if (chef) {
@@ -327,8 +331,6 @@ async function renderHome() {
     };
   }
 }
-
-const HOME_PREVIEW_COUNT = 6;
 
 /** "Get started" goes to install for newcomers, and to their chambers once they have one linked. */
 function setGetStarted() {
@@ -1161,8 +1163,10 @@ renderNav();
 const page = document.body.dataset.page;
 if (page === "home") {
   renderHome().catch(() => {
-    if ($("#cards")) {
-      $("#cards").innerHTML = `<div class="empty-library">
+    const cards = $("#cards");
+    // Keep the stamped culinary preview. Replacing it after a failed API call is a layout jump.
+    if (cards && !cards.querySelector(".profile-card")) {
+      cards.innerHTML = `<div class="empty-library">
         <h2>The library is waking up</h2>
         <p>Refresh in a moment to load profiles.</p>
       </div>`;
@@ -2524,6 +2528,7 @@ function bindDeviceControls(id, currentDevice, { canWrite, profiles = () => [], 
       stopBtn.blur();
       if (!globalThis.confirm?.(STOP_CONFIRM)) return;
       form.dataset.dirty = "1";
+      cancelSaves();
       sendAction("stop_grow");
       return;
     }
@@ -2542,6 +2547,7 @@ function bindDeviceControls(id, currentDevice, { canWrite, profiles = () => [], 
       pick.blur();
       form.querySelector("[data-start-grow]")?.blur();
       form.dataset.dirty = "1";
+      cancelSaves();
       sendAction("profile", { profileId: pick.dataset.startProfile });
     }
   });
@@ -2551,6 +2557,12 @@ function bindDeviceControls(id, currentDevice, { canWrite, profiles = () => [], 
   });
 
   const timers = {};
+  const cancelSaves = () => {
+    for (const action of Object.keys(timers)) {
+      clearTimeout(timers[action]);
+      delete timers[action];
+    }
+  };
   const queueSave = (action, immediate) => {
     if (!action) return;
     form.dataset.dirty = "1";

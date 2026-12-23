@@ -2639,7 +2639,7 @@ A: That was the plan before the unit arrived. The supported path is now native f
 ## Mushroom substrate and spawn calculator
 
 URL: https://shroomlabs.io/tools/substrate-calculator
-Updated: 2026-11-28
+Updated: 2026-12-23
 
 This free mushroom substrate calculator, including a CVG calculator, scales a published recipe to your batch. Pick a substrate, enter your container size or the wet weight you want, and set a spawn rate. It lists each dry ingredient, the water to reach field capacity, the gypsum, and the grain spawn to mix in. One standard CVG batch, a 650 g coir brick, makes about 5.26 kg (11.6 lb) of wet substrate.
 
@@ -2715,7 +2715,7 @@ A: No. Soy hulls and bran are rich enough that molds win unless the substrate is
 ## Mushroom grow timeline calculator
 
 URL: https://shroomlabs.io/tools/grow-timeline
-Updated: 2026-11-28
+Updated: 2026-12-23
 
 Pick a mushroom and the day you start, and this calculator lists the date each stage begins, the temperature, humidity, fresh air, and light to use, and your first harvest window. Totals run from 20 days for pink oyster to 78 days for turkey tail. You can save every stage to your calendar as an .ics file.
 
@@ -2803,7 +2803,7 @@ A: From the free Shroom Labs grow profiles, the same stage lengths, temperatures
 ## Mushroom fresh air and humidity planner
 
 URL: https://shroomlabs.io/tools/fresh-air-planner
-Updated: 2026-11-28
+Updated: 2026-12-23
 
 Enter your chamber size and fan flow, and this planner works out how many times an hour your fan replaces the air in the chamber, next to the humidity and fan cycle your mushroom's profile uses. Oyster growing rooms are commonly run at about 4 to 6 fresh air changes an hour while fruiting, so you get a number to compare against.
 

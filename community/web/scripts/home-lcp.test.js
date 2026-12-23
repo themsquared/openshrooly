@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HOME_PREVIEW_COUNT, homePreviewProfiles, renderProfileCards } from "../public/js/profile-cards.js";
 import { speciesArt } from "../public/js/species-art.js";
+import { homeLcpPreload, loadProfiles, stampFonts, stampHomeLibrary } from "./generate-seo.js";
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 
@@ -36,7 +38,58 @@ test("home grid marks only the first card as the LCP image", () => {
 
 test("pack toggle buttons are 44px tap targets on phones", () => {
   const css = readFileSync(join(PUBLIC, "css", "style.css"), "utf8");
-  const block = css.match(/@media \(max-width: 640px\) \{\s*\/\*[^*]*\*\/\s*\.pack-toggle[\s\S]*?\n\}/);
-  assert.ok(block, "mobile pack-toggle block present");
-  assert.match(block[0], /\.pack-toggle button[\s\S]*min-height: 44px/);
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.pack-toggle button[\s\S]*min-height: 44px/);
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*\.pack-toggle \{[\s\S]*flex-wrap: wrap/);
+});
+
+test("home HTML already contains the culinary preview cards and preloads the LCP photo", () => {
+  const home = readFileSync(join(PUBLIC, "index.html"), "utf8");
+  assert.match(home, /<!--HOME_LIBRARY-->/);
+  assert.match(home, /class="profile-card"/);
+  assert.match(home, /fetchpriority="high"/);
+  assert.match(home, /rel="preload" as="image"/);
+  assert.match(home, /\/fonts\/atkinson-400\.woff2/);
+  assert.match(home, /\/fonts\/fraunces-600\.woff2/);
+  assert.equal((home.match(/fetchpriority="high"/g) || []).length, 2, "one img plus one preload");
+  const preview = homePreviewProfiles(loadProfiles());
+  assert.equal(preview.length, HOME_PREVIEW_COUNT);
+  assert.match(home, new RegExp(`href="/profiles/${preview[0].id}"`));
+  assert.equal(preview.some((p) => (p.tags || []).includes("chef") || p.pack === "psilocybin"), false);
+});
+
+test("stampHomeLibrary is idempotent and does not put Off-menu on the home grid", () => {
+  const profiles = loadProfiles();
+  const cards = renderProfileCards(homePreviewProfiles(profiles));
+  const preload = homeLcpPreload(cards);
+  assert.match(preload, /rel="preload" as="image"/);
+  assert.match(preload, /640\.webp/);
+  const once = stampHomeLibrary(
+    stampFonts(`<link rel="stylesheet" href="/css/style.css">\n<div id="cards"><!--HOME_LIBRARY-->\n      <!--/HOME_LIBRARY--></div>`),
+    profiles
+  );
+  const twice = stampHomeLibrary(once, profiles);
+  assert.equal(once, twice);
+  assert.doesNotMatch(once, /psilocybin|Off-menu Profile/i);
+  assert.match(once, /class="profile-card"/);
+});
+
+test("card art reserves a 16:9 box so the library does not jump", () => {
+  const css = readFileSync(join(PUBLIC, "css", "style.css"), "utf8");
+  assert.match(css, /\.profile-art \{[^}]*aspect-ratio: 16 \/ 9/);
+  assert.match(css, /\.cards:empty \{ min-height: 22rem/);
+  assert.match(css, /overflow-x: clip/);
+});
+
+test("a failed profiles API call leaves stamped home cards in place", () => {
+  const app = readFileSync(join(PUBLIC, "js", "app.js"), "utf8");
+  const homeBind = app.slice(app.indexOf('if (page === "home")'));
+  assert.match(homeBind, /cards && !cards\.querySelector\("\.profile-card"\)/);
+  assert.match(homeBind, /The library is waking up/);
+});
+
+test("grow conditions table drops extra columns on phones so it does not clip", () => {
+  const css = readFileSync(join(PUBLIC, "css", "style.css"), "utf8");
+  assert.match(css, /@media \(max-width: 640px\) \{[\s\S]*body\[data-page="grow"\] \.conditions-table \{ min-width: 0/);
+  assert.match(css, /body\[data-page="grow"\] \.conditions-table tr > :nth-child\(n\+5\) \{ display: none/);
+  assert.match(css, /\.table-wrap \{[^}]*-webkit-overflow-scrolling: touch/);
 });
