@@ -64,5 +64,20 @@ test("every species page links both tools with its species preset", () => {
     assert.ok(html.includes(`href="/tools/fresh-air-planner?species=${s.id}"`), s.id);
     assert.ok(html.includes('href="/guides/how-long-to-grow-mushrooms"'), s.id);
     assert.ok(html.includes('href="/guides/mushroom-grow-kit-not-growing"'), s.id);
+    assert.ok(html.includes('href="/tools/species-finder"'), s.id);
   }
+});
+
+test("species finder is a WebApplication, ranks only public culinary species, and links live pages", () => {
+  const html = read("tools/species-finder.html");
+  assert.match(html, /"@type":"WebApplication"|"@type": "WebApplication"/);
+  assert.match(html, /"@type":"FAQPage"|"@type": "FAQPage"/);
+  assert.match(html, /"@type":"BreadcrumbList"|"@type": "BreadcrumbList"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/shroomlabs.io\/tools\/species-finder">/);
+  assert.doesNotMatch(html, /href="\/profiles\/(golden-teacher|penis-envy|b-plus|jedi-mind-fuck|treasure-coast|acadian-coast|p-cyanescens|p-natalensis)"/);
+  for (const s of SPECIES) {
+    assert.ok(html.includes(`href="/profiles/${s.id}"`), s.id);
+  }
+  assert.ok(html.includes('href="/tools/grow-timeline?species='));
+  assert.ok(html.includes('href="/tools/substrate-calculator"'));
 });

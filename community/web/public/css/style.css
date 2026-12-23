@@ -1548,6 +1548,58 @@ button.small { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
 .home-tools a { color: var(--sl-ink); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; min-height: 44px; align-items: center; }
 .home-tools + .home-tools { margin-top: -1.2rem; }
 
+/* Species finder: stacked cards at 390px, no page-level horizontal scroll. */
+.finder-cards { display: grid; gap: 0.9rem; margin: 0 0 1rem; }
+.finder-card { margin: 0; padding: 1rem; min-width: 0; }
+.finder-card h3 { margin: 0 0 0.2rem; font-size: 1.25rem; overflow-wrap: anywhere; }
+.finder-why {
+  margin: 0 0 0.65rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--sl-spore);
+  background: rgba(125, 255, 179, 0.06);
+  border-radius: 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.finder-stats { grid-template-columns: 1fr; }
+.finder-stats dd {
+  font-size: 1.05rem;
+  overflow-wrap: break-word;
+  /* This webfont's tabular-nums glyph for 0 is blank, so 70 reads as 7. */
+  font-variant-numeric: normal;
+}
+.finder-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0 0; }
+.finder-links .button { flex: 1 1 10rem; width: auto; min-height: 44px; }
+.finder-all { margin: 0.4rem 0 0; }
+.finder-all summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--sl-spore);
+}
+.finder-rank-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.finder-rank-table caption { text-align: left; font-weight: 700; margin: 0 0 0.45rem; }
+.finder-rank-table th, .finder-rank-table td {
+  text-align: left;
+  padding: 0.45rem 0.5rem 0.45rem 0;
+  border-bottom: 1px solid var(--sl-line);
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.finder-all .table-wrap { overflow-x: visible; }
+.tool-form input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  accent-color: var(--sl-spore-deep);
+}
+@media (min-width: 720px) {
+  .finder-stats { grid-template-columns: repeat(2, 1fr); }
+  .finder-cards { grid-template-columns: 1fr; }
+}
+
 /* Device sheet: pick a mushroom, grow it, graph it, slide to make it work. */
 body[data-page="device"] main {
   max-width: 430px;

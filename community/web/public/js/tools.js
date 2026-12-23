@@ -1,4 +1,4 @@
-/** Free tool pages: substrate calculator, grow timeline, fresh air planner, and symptom diagnoser. Runs on /tools/* only. */
+/** Free tool pages: species finder, substrate calculator, grow timeline, fresh air planner, and symptom diagnoser. Runs on /tools/* only. */
 import "./lite.js";
 import { SPECIES } from "./tool-species.js";
 import { airChanges, buildIcs, chamberLiters, flowLpm, isoDay, timeline } from "./tool-math.js";
@@ -13,6 +13,8 @@ import {
   symptomById,
   symptomsForStage,
 } from "./diagnose.js";
+import { bandForF, DEFAULT_FILTERS, filtersToQuery, parseFilters, rankSpecies, TEMP_BANDS } from "./species-finder-math.js";
+import { mountFinderResult } from "./species-finder-dom.js";
 
 const form = document.getElementById("tool-form");
 const out = document.getElementById("tool-result");
@@ -383,9 +385,92 @@ function diagnoser() {
   apply({ fromUrl: true, scroll: diagnoseStep(parseDiagnoseState(location.search)) === "result" });
 }
 
+function readQuery() {
+  const search = new URLSearchParams(location.search);
+  if ([...search.keys()].length) return search;
+  if (location.hash.length > 1) return new URLSearchParams(location.hash.slice(1));
+  return new URLSearchParams();
+}
+
+function speciesFinder() {
+  const el = form.elements;
+  const readout = document.getElementById("sf-f-out");
+  const fLabel = form.querySelector('label[for="sf-f"]');
+  const fromUrl = parseFilters(readQuery());
+
+  function setRadio(name, value) {
+    const node = form.querySelector(`input[name="${name}"][value="${value}"]`);
+    if (node) node.checked = true;
+  }
+
+  function applyFilters(next) {
+    setRadio("temp", next.temp);
+    setRadio("exp", next.exp);
+    setRadio("setup", next.setup);
+    setRadio("goal", next.goal);
+    el.f.value = String(next.roomF);
+  }
+
+  function currentFilters() {
+    return parseFilters({
+      temp: form.querySelector('input[name="temp"]:checked')?.value,
+      exp: form.querySelector('input[name="exp"]:checked')?.value,
+      setup: form.querySelector('input[name="setup"]:checked')?.value,
+      goal: form.querySelector('input[name="goal"]:checked')?.value,
+      f: el.f.value,
+    });
+  }
+
+  function writeUrl(filters) {
+    const q = filtersToQuery(filters);
+    const url = `${location.pathname}?${q.toString()}`;
+    if (`${location.pathname}${location.search}` !== url) history.replaceState(null, "", url);
+  }
+
+  function syncSlider(filters) {
+    const any = filters.temp === "any";
+    el.f.disabled = any;
+    const c = Math.round(((filters.roomF - 32) * 5) / 9);
+    const text = any ? "Any temperature (smart chamber)" : `${filters.roomF} F (${c} C)`;
+    if (readout) readout.textContent = text;
+    if (fLabel) fLabel.textContent = any ? "Room temperature slider (off for a smart chamber)" : `Or set the room temperature (${filters.roomF} F)`;
+    el.f.setAttribute("aria-valuenow", String(filters.roomF));
+  }
+
+  function render(interacted) {
+    const filters = currentFilters();
+    syncSlider(filters);
+    if (interacted) writeUrl(filters);
+    const ranked = rankSpecies(SPECIES, filters);
+    mountFinderResult(out, ranked);
+    if (interacted) track("tool_use", ranked.top[0]?.species.id);
+  }
+
+  applyFilters(fromUrl);
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("input", (e) => {
+    if (e.target === el.f) setRadio("temp", bandForF(el.f.value));
+    render(true);
+  });
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "temp" && e.target.value !== "any") {
+      const band = TEMP_BANDS[e.target.value];
+      if (band) el.f.value = String(band.midF);
+    }
+    render(true);
+  });
+  document.getElementById("sf-reset")?.addEventListener("click", () => {
+    applyFilters(DEFAULT_FILTERS);
+    history.replaceState(null, "", location.pathname);
+    render(false);
+  });
+  render(false);
+}
+
 if (form && out) {
   if (form.dataset.tool === "substrate-calculator") substrateCalculator();
   if (form.dataset.tool === "grow-timeline") growTimeline();
   if (form.dataset.tool === "fresh-air-planner") freshAirPlanner();
   if (form.dataset.tool === "diagnose") diagnoser();
+  if (form.dataset.tool === "species-finder") speciesFinder();
 }

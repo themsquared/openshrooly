@@ -871,6 +871,7 @@ export function renderGuideProfilePage(profile, profiles = []) {
       <h2>How long does ${name} take to grow?</h2>
       <p>About ${daysToFruit(profile)} days from the start of colonization to the end of the first harvest window.</p>
       <ol class="grow-timeline">${timeline}</ol>
+      <p>Not sure ${name} is the right mushroom for your room? Try the <a href="/tools/species-finder">species finder</a>.</p>
       <p>Get dates for each stage from your own start day with the <a href="/tools/grow-timeline?species=${escapeHtml(profile.id)}">grow timeline calculator</a>, or compare every species in <a href="/guides/how-long-to-grow-mushrooms">how long mushrooms take to grow</a>.</p>
       ${renderLightRecipe(profile)}
       <h2>What goes wrong when growing ${name}?</h2>
@@ -1391,7 +1392,7 @@ export function renderToolPage(tool) {
 /** /tools: every free grow tool on one page. */
 export function renderToolsHub() {
   const url = `${SITE}/tools`;
-  const answer = "Free mushroom growing calculators and a symptom diagnoser: scale substrate, date each stage, check fresh air, or tap through mold, gnats, and stalled kits.";
+  const answer = "Free mushroom growing tools: find a species, diagnose a stall, scale substrate, date each stage, and check fresh air.";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -1773,7 +1774,7 @@ ${GUIDES.map((g) => `- [${g.h1}](${SITE}/guides/${g.slug}): ${g.answer}`).join("
 
 ## Free grow tools
 
-- [Free mushroom growing tools](${SITE}/tools): every free calculator and the symptom diagnoser on one page.
+- [Free mushroom growing tools](${SITE}/tools): every free calculator, the species finder, and the symptom diagnoser on one page.
 - [Shroom Labs grow log](${SITE}/grow-log): ${GROW_LOG.answer}
 ${TOOL_PAGES.map((t) => `- [${t.h1}](${SITE}${t.path}): ${t.answer}`).join("\n")}
 
