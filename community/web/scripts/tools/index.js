@@ -3,10 +3,20 @@
  * JavaScript and crawlers see real numbers. js/tools.js takes over the form in the browser.
  */
 import { airChanges, chamberLiters, flowLpm, REFERENCE_ACH, round, timeline } from "../../public/js/tool-math.js";
-import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, finderResult, stackCards, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
+import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, finderResult, stackCards, substrateResult, table, timelineResult, yieldResult } from "../../public/js/tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
 import { AIR_PRESETS, DATE_PRESETS, SUBSTRATE_PRESETS } from "../../public/js/tool-state.js";
 import { DEFAULT_FILTERS, livePreviewText, rankSpecies, TEMP_BANDS } from "../../public/js/species-finder-math.js";
+import {
+  BE_EXPLAIN,
+  DEFAULT_INPUTS as YIELD_DEFAULTS,
+  POPULAR_SPECIES,
+  SETUPS,
+  SIZE_PRESETS,
+  calculateYield,
+  formatRangeLb,
+  livePreviewText as yieldLivePreview,
+} from "../../public/js/yield-calculator-math.js";
 import { link, toolSpecies } from "../guides/data.js";
 
 export const TOOLS_UPDATED = "2026-12-23";
@@ -115,6 +125,7 @@ const growTimeline = {
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
     ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Species finder", "/tools/species-finder"],
+    ["Yield calculator", "/tools/yield-calculator"],
     ["All free grow tools", "/tools"],
   ],
 };
@@ -222,6 +233,7 @@ const freshAir = {
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
     ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Species finder", "/tools/species-finder"],
+    ["Yield calculator", "/tools/yield-calculator"],
   ],
 };
 
@@ -344,6 +356,7 @@ ${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spa
     ["Mushroom growing temperature and humidity chart", "/grow"],
     ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Species finder", "/tools/species-finder"],
+    ["Yield calculator", "/tools/yield-calculator"],
     ["All free grow tools", "/tools"],
   ],
 };
@@ -468,6 +481,7 @@ const speciesFinder = {
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
     ["Grow kit vs monotub vs smart chamber", "/guides/grow-kit-vs-monotub-vs-smart-chamber"],
     ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Yield calculator", "/tools/yield-calculator"],
     ["All free grow tools", "/tools"],
   ],
 };
@@ -557,8 +571,131 @@ const diagnose = {
     ["Fresh air planner", "/tools/fresh-air-planner"],
     ["Grow timeline calculator", "/tools/grow-timeline"],
     ["Species finder", "/tools/species-finder"],
+    ["Yield calculator", "/tools/yield-calculator"],
     ["All free grow tools", "/tools"],
   ],
 };
 
-export const TOOL_PAGES = [speciesFinder, diagnose, substrateCalc, growTimeline, freshAir].map((t) => ({ ...t, updated: TOOLS_UPDATED, path: `/tools/${t.slug}` }));
+/* ---------- yield, flush, and drying calculator ---------- */
+
+const yieldPill = (name, value, label, selected) =>
+  `<label class="finder-pill"><input type="radio" name="${name}" value="${value}"${value === selected ? " checked" : ""}> ${label}</label>`;
+
+const yieldExample = calculateYield(SPECIES, YIELD_DEFAULTS);
+const yieldWet = yieldExample.inputs.wet;
+
+const yieldCalc = {
+  slug: "yield-calculator",
+  script: "/js/tools.js",
+  split: true,
+  title: "Mushroom yield calculator: harvest, flushes, and drying",
+  h1: "Mushroom yield calculator",
+  short: "Yield calculator",
+  sub: "Block size in. Harvest estimate out.",
+  best: "Best for: kits, blocks, and monotubs.",
+  description: "Estimate a fresh and dried harvest from a kit or block. Pick a culinary mushroom, size, and setup for honest BE %, flushes, and a drying tip.",
+  lede: `Tap a mushroom and a block size. See a harvest range, flush by flush.`,
+  answer: `Pick a culinary mushroom, a kit or block size, and your setup. This calculator estimates a fresh harvest range from published biological efficiency bands, splits it across three flushes, and converts it to dried weight at about 10 to 1. A 5 lb ${yieldExample.species.name.toLowerCase()} kit on the counter is about ${yieldLivePreview(yieldExample).replace(/^Est\. total: /, "").replace(" · 3 flushes", "")} over three flushes.`,
+  form: () => `<a class="finder-live" id="yc-live" href="#tool-result">${esc(yieldLivePreview(yieldExample))}</a>
+<form class="tool-form card finder-form yield-form" id="tool-form" data-tool="yield-calculator" novalidate>
+  <fieldset class="finder-pills yield-popular">
+    <legend>Popular mushrooms</legend>
+    ${POPULAR_SPECIES.map((id) => {
+      const s = byId(id);
+      return yieldPill("quick", id, s.name, YIELD_DEFAULTS.species);
+    }).join("")}
+  </fieldset>
+  <label for="yc-species">All ${SPECIES.length} culinary species</label>
+  ${speciesSelect("yc-species", YIELD_DEFAULTS.species)}
+  <fieldset class="finder-pills yield-size">
+    <legend>Block / tub size</legend>
+    ${SIZE_PRESETS.map((s) => yieldPill("size", s.id, s.label, YIELD_DEFAULTS.size)).join("")}
+  </fieldset>
+  <div class="yield-weight-row">
+    <div>
+      <label for="yc-wet">Custom weight</label>
+      <input id="yc-wet" name="wet" type="number" inputmode="decimal" min="0.25" step="any" value="${yieldWet}">
+    </div>
+    <fieldset class="finder-pills yield-unit">
+      <legend>Units</legend>
+      ${yieldPill("unit", "lb", "lb", YIELD_DEFAULTS.unit)}
+      ${yieldPill("unit", "kg", "kg", YIELD_DEFAULTS.unit)}
+    </fieldset>
+  </div>
+  <fieldset class="finder-pills yield-setup">
+    <legend>Setup / experience</legend>
+    ${SETUPS.map((s) => yieldPill("setup", s.id, s.label, YIELD_DEFAULTS.setup)).join("")}
+  </fieldset>
+  <div class="tool-actions finder-actions"><button type="button" class="button secondary" id="yc-copy">Copy link</button></div>
+</form>`,
+  result: () => yieldResult(yieldExample),
+  app: { type: "WebApplication", applicationCategory: "LifestyleApplication", operatingSystem: "Any device with a web browser" },
+  howto: {
+    name: "How to use the mushroom yield calculator",
+    description: "Estimate fresh and dried harvest from a kit, block, or tub.",
+    steps: [
+      "Pick a culinary mushroom, or choose one from the full list of public profiles.",
+      "Tap a block size, or type a custom substrate weight in pounds or kilograms.",
+      "Choose your setup: a countertop kit, a tent or monotub, or a dialed-in chamber.",
+      "Read the fresh and dried harvest range, biological efficiency, and grocery value estimate.",
+      "Open the species profile, grow timeline, or substrate calculator for the next step.",
+    ],
+  },
+  sections: [
+    {
+      h2: "What is biological efficiency?",
+      html: `<p>${esc(BE_EXPLAIN)} Grocery kits are sold by wet weight. These ranges are for home grows, so they sit below the 150 to 200% figures some supplemented sawdust rooms publish.</p>
+<p>Setup changes the range. A countertop kit is usually the low side. A tent or monotub is the baseline. A dialed-in chamber helps, but it does not double the block.</p>`,
+    },
+    {
+      h2: "How much does a 5 lb mushroom block yield?",
+      html: (() => {
+        const kit = calculateYield(SPECIES, { species: "blue-oyster", size: "block5", setup: "kit", unit: "lb" });
+        const mane = calculateYield(SPECIES, { species: "lions-mane", size: "block5", setup: "kit", unit: "lb" });
+        return `<p>It depends on the mushroom and how you fruit it. A 5 lb ${link("blue-oyster")} kit on the counter is about ${esc(formatRangeLb(kit.fresh.lowLb, kit.fresh.highLb, "lb"))} fresh over three flushes. ${link("lions-mane")} on the same kit is closer to ${esc(formatRangeLb(mane.fresh.lowLb, mane.fresh.highLb, "lb"))}. Later flushes are smaller: about 55 to 65% on flush 1, 25 to 30% on flush 2, and 10 to 15% on flush 3.</p>`;
+      })(),
+    },
+    {
+      h2: "How do I dry the harvest?",
+      html: `<p>Most culinary mushrooms are about 90% water, so 10 lb fresh dries to about 1 lb. Use a dehydrator. The calculator prints a temperature and a time range for the species you picked. They are done when a piece snaps, not bends. Store in an airtight jar away from light.</p>`,
+    },
+    {
+      h2: "What is the grocery value based on?",
+      html: `<p>It multiplies the fresh harvest range by a US specialty-mushroom retail band for that species, the kind of price you see at a grocery or farmers market, not a restaurant invoice. It is an estimate. Button mushrooms cost less than lion's mane. Treat it as a sense of scale, not a receipt.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: "How much yield from a 5 lb mushroom block?",
+      a: `A 5 lb wet block is about 2 lb of dry substrate. At 50 to 90% biological efficiency, that is about 1 to 1.8 lb of fresh oysters from a countertop kit, less for lion's mane or shiitake. A tent or a chamber can land a bit higher, still usually under 3 lb for that size.`,
+    },
+    {
+      q: "What is biological efficiency for mushrooms?",
+      a: BE_EXPLAIN,
+    },
+    {
+      q: "How many flushes can I get from a block?",
+      a: "Most home blocks give two or three flushes. The first flush is about 55 to 65% of the total, the second about 25 to 30%, and the third about 10 to 15%. After that the block is usually spent.",
+    },
+    {
+      q: "What is the fresh to dry ratio for mushrooms?",
+      a: "About 10 to 1 for most culinary mushrooms. Ten pounds fresh dries to about one pound. Dense stems like king oyster sit closer to 9 to 1. Woody species like reishi keep more of their weight.",
+    },
+    {
+      q: "Does this include every mushroom in the library?",
+      a: "No. It only uses the free public culinary and functional grow profiles, the same 24 species as the species finder. Paid Chef's line methods are not included.",
+    },
+  ],
+  related: [
+    ["Species finder", "/tools/species-finder"],
+    ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["Mushroom substrate calculator", "/tools/substrate-calculator"],
+    ["Mushroom growing temperature and humidity chart", "/grow"],
+    ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
+    ["All free grow tools", "/tools"],
+  ],
+};
+
+export const TOOL_PAGES = [speciesFinder, diagnose, yieldCalc, substrateCalc, growTimeline, freshAir].map((t) => ({ ...t, updated: TOOLS_UPDATED, path: `/tools/${t.slug}` }));
