@@ -19,7 +19,8 @@ import { OWNER_PAGES, SOURCES as OWNER_SOURCES, CHECKED as OWNER_CHECKED } from 
 import { CHAMBER_PAGES, SOURCES as CHAMBER_SOURCES, CHECKED as CHAMBER_CHECKED } from "./chambers/index.js";
 import { AI_FEATURES, AI_HUB, AI_PAGES, AI_QUESTIONS, AI_SPOKES, SOURCES as AI_SOURCES, CHECKED as AI_CHECKED } from "./ai/index.js";
 import { latinName, orList, otherNames, speciesTitle } from "./species-names.js";
-import { SUBSTRATES } from "../public/js/substrate-math.js";
+import { SUBSTRATES, substrateForSpecies } from "../public/js/substrate-math.js";
+import { difficultyLabel } from "../public/js/species-finder-math.js";
 import { SPECIES as TOOL_SPECIES, TOOL_PAGES, TOOL_SOURCES, TOOLS_UPDATED } from "./tools/index.js";
 import { GROW_LOG, renderGrowLogBody } from "./growlog/index.js";
 
@@ -214,7 +215,7 @@ export const PAGES_UPDATED = "2026-10-27";
  * build gives the same output on any machine and in a shallow CI checkout.
  * Bump PAGE_LAYOUT when the profile page layout changes enough to count as an update.
  */
-const PAGE_LAYOUT = "guide-v2";
+const PAGE_LAYOUT = "guide-v4";
 const DATES_FILE = join(ROOT, "scripts", "page-dates.json");
 const PAGE_DATES = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, "utf8")) : {};
 let datesChanged = false;
@@ -323,14 +324,123 @@ export function conditionsTable(profile) {
   const rows = (profile.stages || [])
     .map(
       (s) =>
-        `<tr><th scope="row">${escapeHtml(s.name)}</th><td>${s.duration_days}</td><td>${escapeHtml(tempText(s.temperature_c))}</td><td>${s.humidity_percent}%</td><td>${escapeHtml(fanText(s))}</td><td>${escapeHtml(lightText(profile, s))}</td></tr>`
+        `<tr><th scope="row">${escapeHtml(s.name)}</th><td>${s.duration_days}</td><td>${tempHtml(s.temperature_c)}</td><td>${s.humidity_percent}%</td><td>${escapeHtml(fanText(s))}</td><td>${escapeHtml(lightText(profile, s))}</td></tr>`
     )
     .join("");
-  return `<div class="table-wrap"><table class="conditions-table">
+  return `<div class="table-wrap stage-conditions-table"><table class="conditions-table">
         <caption>${escapeHtml(profile.name)} growing conditions by stage</caption>
         <thead><tr><th scope="col">Stage</th><th scope="col">Days</th><th scope="col">Temperature</th><th scope="col">Humidity</th><th scope="col">Fresh air</th><th scope="col">Light</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`;
+}
+
+const DIFFICULTY_TAGS = ["beginner", "intermediate", "advanced"];
+
+export function profileDifficulty(profile) {
+  const tags = profile.tags || [];
+  const level = DIFFICULTY_TAGS.find((t) => tags.includes(t)) || "intermediate";
+  return difficultyLabel(level);
+}
+
+export function freshAirShort(stage) {
+  const speed = Number(stage.fan?.speed_percent || 0);
+  if (speed >= 50) return "Plenty";
+  if (speed >= 25) return "Moderate";
+  return "Little";
+}
+
+/** Short label plus the fan cycle, for mobile stage cards. */
+export function freshAirCard(stage) {
+  const level = freshAirShort(stage);
+  const fan = stage.fan || {};
+  if (!fan.run_duration_s || !fan.period_min) return level;
+  return `${level}, fan runs ${fan.run_duration_s} s every ${fan.period_min} min`;
+}
+
+export function durationLabel(days) {
+  return plural(days, "day");
+}
+
+/** Live-updatable temperature. Falls back to both units before JS runs. */
+export function tempHtml(c) {
+  if (c == null || c === "") return "";
+  const n = Number(c);
+  if (!Number.isFinite(n)) return "";
+  return `<span data-temp-c="${n}">${escapeHtml(tempText(n))}</span>`;
+}
+
+export function renderTempToggle() {
+  return `<div class="unit-seg profile-temp-toggle" role="group" aria-label="Temperature unit">
+      <button type="button" data-temp-unit="F" aria-pressed="false">°F</button>
+      <button type="button" data-temp-unit="C" aria-pressed="false">°C</button>
+    </div>`;
+}
+
+export function renderGlanceStrip(profile) {
+  const paid = isPaid(profile);
+  const fruit = fruiting(profile);
+  const difficulty = escapeHtml(profileDifficulty(profile));
+  const air = paid ? "" : `<p class="stat-extra">${escapeHtml(`${freshAirShort(fruit)} fresh air`)}</p>`;
+  const temp = paid ? `<dd>After purchase</dd>` : `<dd>${tempHtml(fruit.temperature_c)}</dd>`;
+  const humidity = paid ? `<dd>After purchase</dd>` : `<dd>${fruit.humidity_percent}%</dd>`;
+  return `<section class="profile-glance" aria-label="Quick glance">
+      <div class="profile-glance-head">
+        <p class="profile-glance-label">At a glance</p>
+        ${paid ? "" : renderTempToggle()}
+      </div>
+      <dl class="tool-stats profile-stats">
+        <div><dt>Days to harvest</dt><dd>${daysToFruit(profile)}</dd></div>
+        <div><dt>Fruiting temp</dt>${temp}</div>
+        <div><dt>Fruiting humidity</dt>${humidity}</div>
+        <div><dt>Difficulty</dt><dd>${difficulty}</dd>${air}</div>
+      </dl>
+    </section>`;
+}
+
+export function renderPlanGrow(profile) {
+  const id = encodeURIComponent(profile.id);
+  const inTools = TOOL_SPECIES.some((s) => s.id === profile.id);
+  const timeline = inTools ? `/tools/grow-timeline?species=${id}` : "/tools/grow-timeline";
+  const air = inTools ? `/tools/fresh-air-planner?species=${id}` : "/tools/fresh-air-planner";
+  const sub = substrateForSpecies(profile.id);
+  const substrate = sub ? `/tools/substrate-calculator?species=${id}` : "/tools/substrate-calculator";
+  return `<nav class="plan-grow" aria-label="Plan this grow">
+      <p class="plan-grow-label">Plan this grow</p>
+      <div class="plan-grow-actions">
+        <a class="button secondary" href="${timeline}">Grow timeline</a>
+        <a class="button secondary" href="${substrate}">Substrate calculator</a>
+        <a class="button secondary" href="${air}">Fresh air planner</a>
+        <a class="button secondary" href="/tools/diagnose">Symptom diagnoser</a>
+      </div>
+    </nav>`;
+}
+
+export function stageCards(profile) {
+  const items = (profile.stages || [])
+    .map((s) => {
+      const notes = s.notes ? `<p class="stage-card-notes">${escapeHtml(s.notes)}</p>` : "";
+      return `<li class="stage-card">
+        <h3>${escapeHtml(s.name)}</h3>
+        <dl class="stage-card-stats">
+          <div><dt>Temp</dt><dd>${tempHtml(s.temperature_c)}</dd></div>
+          <div><dt>Humidity</dt><dd>${s.humidity_percent}%</dd></div>
+          <div><dt>Light</dt><dd>${escapeHtml(lightText(profile, s))}</dd></div>
+          <div><dt>Duration</dt><dd>${escapeHtml(durationLabel(s.duration_days))}</dd></div>
+          <div class="stage-card-air"><dt>Fresh air</dt><dd>${escapeHtml(freshAirCard(s))}</dd></div>
+        </dl>
+        ${notes}
+      </li>`;
+    })
+    .join("");
+  return `<ol class="stage-cards">${items}</ol>`;
+}
+
+export function renderStageConditions(profile) {
+  if (isPaid(profile)) return "";
+  return `<div class="stage-conditions">
+      ${conditionsTable(profile)}
+      ${stageCards(profile)}
+    </div>`;
 }
 
 const NO_LEGGY = new Set(["king-oyster", "enoki", "reishi", "cordyceps-militaris", "turkey-tail", "wood-ear", "lions-mane"]);
@@ -576,7 +686,7 @@ export function profileJsonLd(profile) {
         "@type": "HowToStep",
         position: i + 1,
         name: s.name,
-        text: `${s.duration_days} days at ${tempText(s.temperature_c)} and ${s.humidity_percent}% humidity, ${freshAirLabel(s)}. Light: ${lightText(profile, s).toLowerCase()}.${s.notes ? " " + s.notes : ""}`,
+        text: `${durationLabel(s.duration_days)} at ${tempText(s.temperature_c)} and ${s.humidity_percent}% humidity, ${freshAirLabel(s)}. Light: ${lightText(profile, s).toLowerCase()}.${s.notes ? " " + s.notes : ""}`,
       })),
     };
     if (photo) howto.image = image;
@@ -913,12 +1023,14 @@ export function renderGuideProfilePage(profile, profiles = []) {
       <h1>How to grow ${name} at home</h1>
       <p class="muted">${escapeHtml(profile.species || "")}${profile.strain ? `, ${escapeHtml(profile.strain)}` : ""}</p>
       ${updatedHtml(updated)}
+      ${renderGlanceStrip(profile)}
+      <p class="actions"><a class="button" href="${tools}" rel="nofollow">Use this profile on your chamber</a></p>
+      ${renderPlanGrow(profile)}
       <p class="lede answer-first">${escapeHtml(directAnswer(profile))}</p>
       ${profile.summary ? `<p>${escapeHtml(profile.summary)}</p>` : ""}
-      <p class="actions"><a class="button" href="${tools}" rel="nofollow">Use this profile on your chamber</a></p>
       <p>These profiles run on a Shrooly chamber with OpenShrooly, and on other <a href="/chambers">supported chambers</a>. If the old Shrooly app stopped working, read <a href="/what-happened-to-shrooly">what happened to Shrooly</a>.</p>
       <h2>What conditions does ${name} need at each stage?</h2>
-      ${conditionsTable(profile)}
+      ${renderStageConditions(profile)}
       <h2>How long does ${name} take to grow?</h2>
       <p>About ${daysToFruit(profile)} days from the start of colonization to the end of the first harvest window.</p>
       <ol class="grow-timeline">${timeline}</ol>
@@ -970,15 +1082,11 @@ export function renderProfilePage(profile, profiles = []) {
   if (isGuideProfile(profile)) return renderGuideProfilePage(profile, profiles);
   const psi = isPsi(profile);
   const paid = isPaid(profile);
-  const stages = (profile.stages || [])
-    .map((s) =>
-      paid
-        ? `<li><strong>${escapeHtml(s.name)}</strong><span class="muted"> ${s.duration_days} days</span></li>`
-        : `<li><strong>${escapeHtml(s.name)}</strong><span class="muted"> ${s.duration_days} days, ${s.temperature_c} °C, ${s.humidity_percent}% humidity</span>${
-            s.notes ? `<p>${escapeHtml(s.notes)}</p>` : ""
-          }</li>`
-    )
-    .join("");
+  const stages = paid
+    ? (profile.stages || [])
+        .map((s) => `<li><strong>${escapeHtml(s.name)}</strong><span class="muted"> ${escapeHtml(durationLabel(s.duration_days))}</span></li>`)
+        .join("")
+    : "";
   const legal = psi ? offMenuNoticeHtml() : "";
   const tools = `/profile?id=${encodeURIComponent(profile.id)}`;
   const cta = paid
@@ -993,15 +1101,16 @@ export function renderProfilePage(profile, profiles = []) {
       <p class="eyebrow">${psi ? "Off-menu Profile" : isChef(profile) ? `<a href="/chefs-line">Chef's line</a>` : paid ? "Paid culinary Profile" : "Culinary Profile"}</p>
       <h1>${escapeHtml(profile.name)}</h1>
       <p class="muted">${escapeHtml(profile.species || "")}${profile.strain ? `, ${escapeHtml(profile.strain)}` : ""}</p>
-      
+      ${renderGlanceStrip(profile)}
+      ${cta}
+      ${renderPlanGrow(profile)}
       <p class="lede answer-first">${escapeHtml(setpointLine(profile))}</p>
       ${profile.summary ? `<p>${escapeHtml(profile.summary)}</p>` : ""}
       <h2>${paid ? "Stages" : "Grow parameters"}</h2>
-      <ol class="grow-timeline">${stages}</ol>
+      ${paid ? `<ol class="grow-timeline">${stages}</ol>` : renderStageConditions(profile)}
       ${freeBaseHtml(profile, profiles)}
       ${paid ? `<p class="muted">Temperatures, humidity, and notes unlock after purchase. It is a one-time purchase, and the profile stays in your account for good.</p>` : ""}
       ${renderLightRecipe(profile)}
-      ${cta}
       ${psi ? microscopySection() : `<p>This profile runs on a Shrooly chamber with OpenShrooly, and on other <a href="/chambers">supported chambers</a>. If the old Shrooly app stopped working, read <a href="/what-happened-to-shrooly">what happened to Shrooly</a>.</p>`}
       ${isPaid(profile) ? "" : renderSources(profile)}
     </article>`;
@@ -1464,7 +1573,13 @@ export function renderToolsHub() {
       <h1>Free mushroom growing tools</h1>
       ${updatedHtml(TOOLS_UPDATED)}
       <p class="lede answer-first">${escapeHtml(answer)}</p>
-      <ul class="faq-links">${TOOL_PAGES.map((t) => `<li><a href="${t.path}">${escapeHtml(t.h1)}</a>. ${escapeHtml(t.description)}</li>`).join("")}</ul>
+      <div class="tool-hub-grid">${TOOL_PAGES.map(
+        (t) => `<a class="tool-hub-card" href="${t.path}">
+          <h2>${escapeHtml(t.short || t.h1)}</h2>
+          <p class="tool-hub-sub">${escapeHtml(t.sub || t.description)}</p>
+          <p class="tool-hub-best">${escapeHtml(t.best || "")}</p>
+        </a>`
+      ).join("")}</div>
       <h2>Keep reading</h2><ul class="faq-links"><li><a href="/grow">Mushroom growing conditions for every species</a></li><li><a href="/blog">Mushroom growing blog</a></li><li><a href="/grow-log">Shroom Labs grow log</a></li></ul>
     </article>`;
   return shell({ head: { title: "Free mushroom growing tools and calculators · Shroom Labs", description: answer, path: "/tools", type: "website", modified: TOOLS_UPDATED, jsonLd }, activeId: "grow", body });
@@ -1914,7 +2029,7 @@ export function renderLlmsFull(profiles) {
   }
   for (const p of profiles.filter(isGuideProfile)) {
     const stages = (p.stages || [])
-      .map((s) => `- ${s.name}: ${s.duration_days} days, ${tempText(s.temperature_c)}, ${s.humidity_percent}% humidity, ${fanText(s)}, light ${lightText(p, s).toLowerCase()}.${s.notes ? ` ${s.notes}` : ""}`)
+      .map((s) => `- ${s.name}: ${durationLabel(s.duration_days)}, ${tempText(s.temperature_c)}, ${s.humidity_percent}% humidity, ${fanText(s)}, light ${lightText(p, s).toLowerCase()}.${s.notes ? ` ${s.notes}` : ""}`)
       .join("\n");
     out.push(
       `## How to grow ${p.name} at home\n\nURL: ${SITE}/profiles/${p.id}\nSpecies: ${p.species || ""}\nUpdated: ${lastUpdated(p)}\n\n${directAnswer(p)}${p.summary ? ` ${p.summary}` : ""}\n\n### Conditions by stage\n\n${stages}${

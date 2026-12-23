@@ -59,9 +59,10 @@
       <p class="eyebrow">Free grow tool</p>
       <h1>Mushroom fresh air and humidity planner</h1>
       <p class="updated muted">Updated <time datetime="2026-12-23">2026-12-23</time></p>
-      <p class="lede answer-first">Enter your chamber size and fan flow, and this planner works out how many times an hour your fan replaces the air in the chamber, next to the humidity and fan cycle your mushroom's profile uses. Oyster growing rooms are commonly run at about 4 to 6 fresh air changes an hour while fruiting, so you get a number to compare against.</p>
+      <p class="lede answer-first">Enter your chamber and fan. See air changes per hour next to the humidity your mushroom wants.</p>
       
       <form class="tool-form card" id="tool-form" data-tool="fresh-air-planner" novalidate>
+  <fieldset class="finder-pills tool-presets"><legend>Chamber</legend><button type="button" class="finder-pill tool-preset" data-air-preset="shrooly">Shrooly</button><button type="button" class="finder-pill tool-preset" data-air-preset="lykyn">Lykyn</button><button type="button" class="finder-pill tool-preset" data-air-preset="monotub">Monotub</button><button type="button" class="finder-pill tool-preset" data-air-preset="martha">Martha tent</button></fieldset>
   <div class="tool-grid">
     <div><label for="fa-species">Mushroom</label><select id="fa-species" name="species"><option value="beech-shimeji">Beech / Buna Shimeji</option><option value="black-oyster">Black Oyster</option><option value="blue-oyster">Blue Oyster</option><option value="button-cremini">Button / Cremini</option><option value="chestnut">Chestnut Mushroom</option><option value="cordyceps-militaris">Cordyceps militaris</option><option value="elm-oyster">Elm Oyster</option><option value="enoki">Enoki</option><option value="golden-enoki">Golden Enoki</option><option value="golden-oyster">Golden Oyster</option><option value="king-oyster">King Oyster</option><option value="lions-mane">Lion's Mane</option><option value="maitake">Maitake</option><option value="morel">Morel</option><option value="nameko">Nameko</option><option value="pearl-oyster" selected>Pearl Oyster</option><option value="pink-oyster">Pink Oyster</option><option value="pioppino">Pioppino</option><option value="reishi">Reishi</option><option value="shiitake">Shiitake</option><option value="turkey-tail">Turkey Tail</option><option value="wine-cap">Wine Cap</option><option value="wood-ear">Wood Ear</option><option value="yellow-oyster">Yellow Oyster</option></select></div>
     <div><label for="fa-stage">Stage</label><select id="fa-stage" name="stage"><option value="colonization">Colonization</option><option value="pinning">Pinning</option><option value="fruiting" selected>Fruiting</option></select></div>
@@ -72,17 +73,18 @@
       <div><label for="fa-w">Width</label><input id="fa-w" name="w" type="number" inputmode="decimal" min="0" step="any" value="30"></div>
       <div><label for="fa-h">Height</label><input id="fa-h" name="h" type="number" inputmode="decimal" min="0" step="any" value="30"></div>
     </div>
-    <label for="fa-unit">Units</label><select id="fa-unit" name="unit"><option value="cm" selected>cm</option><option value="in">inches</option></select>
+    <fieldset class="finder-pills"><legend>Size units</legend><label class="finder-pill"><input type="radio" name="unit" value="cm" checked> cm</label><label class="finder-pill"><input type="radio" name="unit" value="in"> inches</label></fieldset>
   </fieldset>
   <div class="tool-grid">
     <div><label for="fa-flow">Fan flow</label><input id="fa-flow" name="flow" type="number" inputmode="decimal" min="0" step="any" value="5"></div>
     <div><label for="fa-flow-unit">Flow units</label><select id="fa-flow-unit" name="flowUnit"><option value="cfm" selected>CFM</option><option value="m3h">m³/h</option><option value="lpm">L/min</option></select></div>
   </div>
   <div class="tool-grid">
-    <div><label for="fa-run">Fan runs for (seconds)</label><input id="fa-run" name="run" type="number" inputmode="numeric" min="0" step="1" value="40"></div>
+    <div><label for="fa-run">Fan on (seconds)</label><input id="fa-run" name="run" type="number" inputmode="numeric" min="0" step="1" value="40"></div>
     <div><label for="fa-every">Every (minutes)</label><input id="fa-every" name="every" type="number" inputmode="numeric" min="0" step="1" value="10"></div>
   </div>
-  <p class="muted tool-note">The fan cycle fills in from the profile when you change the mushroom or stage. Use the flow printed on your fan's label or spec sheet.</p>
+  <div class="tool-actions"><button type="button" class="button secondary" id="tool-copy">Copy link</button></div>
+  <p class="muted tool-note">Fan cycle fills in from the profile. Use the flow on your fan's label.</p>
 </form>
       <div id="tool-result" class="tool-result" aria-live="polite"><dl class="tool-stats">
 <div><dt>Chamber volume</dt><dd>36 L</dd></div>

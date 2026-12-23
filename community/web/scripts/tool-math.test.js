@@ -36,7 +36,10 @@ test("starting from a colonized kit skips colonization", () => {
   assert.ok(!kit.rows.some((r) => r.id === "colonization"));
   assert.equal(kit.total, full.total - pearl.stages.find((s) => s.id === "colonization").days);
   assert.equal(kit.rows[0].start, undefined, "no date without a start");
-  assert.match(timelineResult(pearl, kit, { fromKit: true }), /<table/);
+  const html = timelineResult(pearl, kit, { fromKit: true });
+  assert.match(html, /<table/);
+  assert.match(html, /tool-stack/);
+  assert.match(html, /Expected harvest/);
 });
 
 test("the calendar file has one all day event per stage with exclusive end dates", () => {
@@ -44,8 +47,12 @@ test("the calendar file has one all day event per stage with exclusive end dates
   const ics = buildIcs(pearl, plan, { now: Date.UTC(2026, 9, 27) });
   assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
   assert.match(ics, /END:VCALENDAR\r\n$/);
-  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, plan.rows.length);
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, plan.rows.length + 1);
   assert.match(ics, /DTSTART;VALUE=DATE:20261101\r\n/);
+  assert.match(ics, /SUMMARY:Pearl Oyster: Colonization/);
+  assert.match(ics, /SUMMARY:Pearl Oyster: expected harvest/);
+  const harvest = plan.harvest;
+  assert.ok(ics.includes(`DTSTART;VALUE=DATE:${new Date(harvest.start).toISOString().slice(0, 10).replaceAll("-", "")}\r\n`));
   const firstEnd = new Date(plan.rows[0].end + 86400000).toISOString().slice(0, 10).replaceAll("-", "");
   assert.ok(ics.includes(`DTEND;VALUE=DATE:${firstEnd}\r\n`));
   for (const line of ics.split("\r\n")) assert.ok(Buffer.byteLength(line) <= 75, line);

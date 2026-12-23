@@ -111,3 +111,50 @@ export function formatTempValue(c, unit = tempUnit(), { style = "target" } = {})
   const digits = unit === "F" && style === "target" ? 0 : 1;
   return formatNumber(v, digits);
 }
+
+function tempNodes(root, selector) {
+  if (!root) return [];
+  if (typeof root.querySelectorAll === "function") return [...root.querySelectorAll(selector)];
+  return [];
+}
+
+/**
+ * Rewrite every [data-temp-c] node to the display unit. Celsius stays in the attribute.
+ * Also sets aria-pressed on [data-temp-unit] buttons. Safe: textContent only.
+ */
+export function applyTemps(root, unit = tempUnit()) {
+  const next = unit === "F" ? "F" : "C";
+  for (const el of tempNodes(root, "[data-temp-c]")) {
+    const raw = el.getAttribute?.("data-temp-c") ?? el.dataset?.tempC;
+    const c = Number(raw);
+    if (!Number.isFinite(c)) continue;
+    const style = (el.getAttribute?.("data-temp-style") ?? el.dataset?.tempStyle) === "reading" ? "reading" : "target";
+    el.textContent = formatTemp(c, next, { style });
+  }
+  for (const btn of tempNodes(root, "[data-temp-unit]")) {
+    const want = btn.getAttribute?.("data-temp-unit") ?? btn.dataset?.tempUnit;
+    btn.setAttribute?.("aria-pressed", want === next ? "true" : "false");
+  }
+  return next;
+}
+
+/** Live °F / °C toggle. One click updates every [data-temp-c] on the page. */
+export function bindTempUnitToggle(root = globalThis.document) {
+  if (!root) return () => {};
+  const paint = () => applyTemps(root, tempUnit());
+  const onClick = (ev) => {
+    const btn = ev.target?.closest?.("[data-temp-unit]");
+    if (!btn) return;
+    if (typeof root.contains === "function" && !root.contains(btn)) return;
+    const next = btn.getAttribute?.("data-temp-unit") ?? btn.dataset?.tempUnit;
+    if (next !== "F" && next !== "C") return;
+    setTempUnit(next);
+  };
+  root.addEventListener?.("click", onClick);
+  globalThis.addEventListener?.(UNIT_CHANGE, paint);
+  paint();
+  return () => {
+    root.removeEventListener?.("click", onClick);
+    globalThis.removeEventListener?.(UNIT_CHANGE, paint);
+  };
+}

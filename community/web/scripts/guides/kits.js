@@ -85,6 +85,7 @@ ${table("Days per stage for each species, from their profiles", ["Mushroom", "Co
   ],
   related: [
     ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["Species finder", "/tools/species-finder"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
     ["Why are my mushrooms not pinning?", "/guides/mushrooms-not-pinning"],
     ["Conditions for every species", "/grow"],
