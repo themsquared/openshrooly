@@ -70,7 +70,7 @@ export function updateLivePreview(result) {
 }
 
 function flushTable(result) {
-  const wrap = el("div", { class: "table-wrap" });
+  const wrap = el("div", { class: "table-wrap tool-desktop" });
   const table = el("table", { class: "conditions-table tool-table yield-flush-table" });
   table.append(
     el("caption", { text: `${result.species.name} flush breakdown` }),
@@ -123,6 +123,7 @@ export function mountYieldResult(root, result) {
   const beLine = el("p", { class: "muted yield-be-explain", text: result.beExplain });
   const note = result.note ? el("p", { class: "muted", text: result.note }) : null;
   const setup = el("p", { class: "muted", text: `${result.setup.label}. ${result.setup.hint}` });
-  root.replaceChildren(summary, stats, el("h3", { class: "yield-flush-heading", text: "Flush by flush" }), flushes, flushTable(result), tip, beLine, note, setup, nextLinks(result));
+  // Skip empty nodes: replaceChildren() would turn a null note into the text "null".
+  root.replaceChildren(...[summary, stats, el("h3", { class: "yield-flush-heading", text: "Flush by flush" }), flushes, flushTable(result), tip, beLine, note, setup, nextLinks(result)].filter(Boolean));
   updateLivePreview(result);
 }

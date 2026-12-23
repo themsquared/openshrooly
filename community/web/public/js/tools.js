@@ -783,6 +783,14 @@ function yieldCalculator() {
     setRadio("size", match ? match.id : "");
     render(true);
   });
+  // When the weight box loses focus, show the weight the result actually used
+  // (blank or 0 falls back to the 5 lb default, and anything over 80 lb is capped at 80).
+  el.wet.addEventListener("change", () => {
+    const inputs = currentInputs();
+    el.wet.value = String(inputs.wet);
+    setRadio("size", inputs.size === "custom" ? "" : inputs.size);
+    render(true);
+  });
   copyBtn?.addEventListener("click", async () => {
     const inputs = currentInputs();
     writeUrl(inputs);

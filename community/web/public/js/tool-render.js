@@ -283,7 +283,7 @@ export function yieldResult(result) {
 </dl>
 <h3 class="yield-flush-heading">Flush by flush</h3>
 <div class="yield-flushes">${flushCards}</div>
-${table(`${esc(s.name)} flush breakdown`, ["Flush", "Share", "Fresh", "Dried"], rows)}
+${table(`${esc(s.name)} flush breakdown`, ["Flush", "Share", "Fresh", "Dried"], rows, { desktop: true })}
 <p class="yield-dry-tip">${esc(result.dryingTip)}</p>
 <p class="muted yield-be-explain">${esc(result.beExplain)}</p>
 ${note}

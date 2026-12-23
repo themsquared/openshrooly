@@ -223,8 +223,8 @@ export function formatRangeLb(low, high, unit = "lb") {
   return `${a} to ${b}`;
 }
 
+/** Secondary weight next to the lb or kg figure. Always grams, so kg mode never reads "0.84 kg (835 g to 1.67 kg)". */
 export function formatGrams(g) {
-  if (g >= 1000) return `${roundTo(g / 1000, 2)} kg`;
   return `${Math.round(g)} g`;
 }
 
