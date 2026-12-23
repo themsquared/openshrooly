@@ -14,7 +14,7 @@ import {
   symptomsForStage,
 } from "./diagnose.js";
 import { bandForF, DEFAULT_FILTERS, filtersToQuery, parseFilters, rankSpecies, TEMP_BANDS } from "./species-finder-math.js";
-import { mountFinderResult } from "./species-finder-dom.js";
+import { mountFinderResult, updateLivePreview } from "./species-finder-dom.js";
 
 const form = document.getElementById("tool-form");
 const out = document.getElementById("tool-result");
@@ -395,7 +395,8 @@ function readQuery() {
 function speciesFinder() {
   const el = form.elements;
   const readout = document.getElementById("sf-f-out");
-  const fLabel = form.querySelector('label[for="sf-f"]');
+  const sliderRow = form.querySelector(".finder-slider-row");
+  const copyBtn = document.getElementById("sf-copy");
   const fromUrl = parseFilters(readQuery());
 
   function setRadio(name, value) {
@@ -418,6 +419,7 @@ function speciesFinder() {
       setup: form.querySelector('input[name="setup"]:checked')?.value,
       goal: form.querySelector('input[name="goal"]:checked')?.value,
       f: el.f.value,
+      roomF: el.f.value,
     });
   }
 
@@ -430,10 +432,9 @@ function speciesFinder() {
   function syncSlider(filters) {
     const any = filters.temp === "any";
     el.f.disabled = any;
+    if (sliderRow) sliderRow.hidden = any;
     const c = Math.round(((filters.roomF - 32) * 5) / 9);
-    const text = any ? "Any temperature (smart chamber)" : `${filters.roomF} F (${c} C)`;
-    if (readout) readout.textContent = text;
-    if (fLabel) fLabel.textContent = any ? "Room temperature slider (off for a smart chamber)" : `Or set the room temperature (${filters.roomF} F)`;
+    if (readout) readout.textContent = any ? "Any temp" : `${filters.roomF} F (${c} C)`;
     el.f.setAttribute("aria-valuenow", String(filters.roomF));
   }
 
@@ -443,6 +444,7 @@ function speciesFinder() {
     if (interacted) writeUrl(filters);
     const ranked = rankSpecies(SPECIES, filters);
     mountFinderResult(out, ranked);
+    updateLivePreview(ranked);
     if (interacted) track("tool_use", ranked.top[0]?.species.id);
   }
 
@@ -453,9 +455,16 @@ function speciesFinder() {
     render(true);
   });
   form.addEventListener("change", (e) => {
-    if (e.target.name === "temp" && e.target.value !== "any") {
-      const band = TEMP_BANDS[e.target.value];
-      if (band) el.f.value = String(band.midF);
+    if (e.target.name === "temp") {
+      if (e.target.value === "any") setRadio("setup", "chamber");
+      else {
+        const band = TEMP_BANDS[e.target.value];
+        if (band) el.f.value = String(band.midF);
+      }
+    }
+    if (e.target.name === "setup" && e.target.value !== "chamber") {
+      const tempNow = form.querySelector('input[name="temp"]:checked')?.value;
+      if (tempNow === "any") setRadio("temp", bandForF(el.f.value));
     }
     render(true);
   });
@@ -463,6 +472,27 @@ function speciesFinder() {
     applyFilters(DEFAULT_FILTERS);
     history.replaceState(null, "", location.pathname);
     render(false);
+  });
+  copyBtn?.addEventListener("click", async () => {
+    const filters = currentFilters();
+    writeUrl(filters);
+    const url = `${location.origin}${location.pathname}${location.search}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      document.body.append(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    const prior = copyBtn.textContent;
+    copyBtn.textContent = "Link copied";
+    globalThis.setTimeout(() => {
+      copyBtn.textContent = prior;
+    }, 1600);
   });
   render(false);
 }

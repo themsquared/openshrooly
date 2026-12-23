@@ -1366,15 +1366,20 @@ export function renderToolPage(tool) {
   };
   const howtoHtml = tool.howto ? `<h2>${escapeHtml(tool.howto.name.replace(/^How to /, "How do I "))}?</h2><ol>${tool.howto.steps.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ol>` : "";
   const sections = tool.sections.map((sec) => `<h2>${escapeHtml(sec.h2)}</h2>${sec.html}`).join("\n      ");
+  const lede = escapeHtml(tool.lede || tool.answer);
+  const splitOpen = tool.split ? `<div class="finder-split">` : "";
+  const splitClose = tool.split ? `</div>` : "";
   const body = `
-    <article class="profile-page guide-page tool-page">
+    <article class="profile-page guide-page tool-page${tool.split ? " finder-page" : ""}">
       ${crumbsHtml([["Home", "/"], ["Free grow tools", "/tools"], [tool.h1, ""]])}
       <p class="eyebrow">Free grow tool</p>
       <h1>${escapeHtml(tool.h1)}</h1>
       ${updatedHtml(tool.updated)}
-      <p class="lede answer-first">${escapeHtml(tool.answer)}</p>
+      <p class="lede answer-first">${lede}</p>
+      ${splitOpen}
       ${tool.form()}
       <div id="tool-result" class="tool-result" aria-live="polite">${tool.result()}</div>
+      ${splitClose}
       ${howtoHtml}
       ${sections}
       <h2>FAQ</h2>${faqHtml(tool.faq)}

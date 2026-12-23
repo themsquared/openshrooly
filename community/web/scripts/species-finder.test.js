@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FREE_IDS, toolSpecies } from "./guides/data.js";
 import { SPECIES } from "./tools/index.js";
-import { DEFAULT_FILTERS, parseFilters, rankSpecies } from "../public/js/species-finder-math.js";
+import { DEFAULT_FILTERS, difficultyLabel, filtersToQuery, parseFilters, rankSpecies } from "../public/js/species-finder-math.js";
 import { finderResult } from "../public/js/tool-render.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -55,10 +55,53 @@ test("ranking prefers first-grow kits in a cool room over advanced medicinal spe
   assert.ok(ranked.indexOf("morel") > 10);
 });
 
-test("a warm room ranks pink or golden oyster above cool-fruiting blue oyster", () => {
-  const ranked = rankSpecies(SPECIES, { temp: "warm", roomF: 76, exp: "first", setup: "kit", goal: "fast" }).ranked.map((r) => r.species.id);
-  assert.ok(ranked.indexOf("pink-oyster") < ranked.indexOf("blue-oyster"));
-  assert.ok(ranked.indexOf("golden-oyster") < ranked.indexOf("enoki"));
+test("a warm room ranks warm-tolerant species ahead of cool-fruiting ones", () => {
+  const result = rankSpecies(SPECIES, { temp: "warm", roomF: 76, exp: "first", setup: "kit", goal: "any" });
+  const ids = result.ranked.map((r) => r.species.id);
+  const topIds = result.top.map((r) => r.species.id);
+  assert.ok(topIds.includes("pink-oyster"), String(topIds));
+  assert.ok(!topIds.includes("lions-mane"), String(topIds));
+  assert.ok(!topIds.includes("black-oyster"), String(topIds));
+  assert.ok(ids.indexOf("pink-oyster") < ids.indexOf("lions-mane"));
+  assert.ok(ids.indexOf("golden-oyster") < ids.indexOf("blue-oyster"));
+  for (const row of result.top) {
+    const fruitF = Math.round((row.species.fruitC * 9) / 5 + 32);
+    assert.ok(fruitF >= 68, `${row.species.id} fruits at ${fruitF} F`);
+  }
+});
+
+test("top picks are unique Latin species and aliases are noted", () => {
+  const { top } = rankSpecies(SPECIES, DEFAULT_FILTERS);
+  const latins = top.map((r) => r.species.latin.toLowerCase());
+  assert.equal(new Set(latins).size, latins.length, String(latins));
+  const golden = top.find((r) => r.species.id === "golden-oyster");
+  const yellow = top.find((r) => r.species.id === "yellow-oyster");
+  assert.equal(yellow, undefined);
+  if (golden) assert.ok(golden.alsoAs.includes("Yellow Oyster"));
+  const html = finderResult(rankSpecies(SPECIES, DEFAULT_FILTERS));
+  assert.doesNotMatch(html, /Yellow Oyster profile[\s\S]*Yellow Oyster profile/);
+});
+
+test("first grow top picks show beginner difficulty, not Moderate", () => {
+  const { top } = rankSpecies(SPECIES, DEFAULT_FILTERS);
+  assert.ok(top[0].species.difficulty === "beginner", top[0].species.id);
+  assert.ok(top.filter((r) => r.species.difficulty === "beginner").length >= 2, String(top.map((r) => r.species.id)));
+  for (const row of top) {
+    assert.notEqual(difficultyLabel(row.species.difficulty), "Moderate");
+  }
+  assert.equal(difficultyLabel(""), "Some experience");
+  assert.equal(difficultyLabel("beginner"), "First grow");
+});
+
+test("filtersToQuery preserves a custom slider value through parseFilters", () => {
+  const q = filtersToQuery(parseFilters({ temp: "cool", f: "56" }));
+  assert.equal(q.get("f"), "56");
+  assert.equal(q.get("temp"), "cool");
+  const fromRoomF = filtersToQuery(parseFilters({ temp: "cool", roomF: 58, exp: "first", setup: "kit", goal: "any" }));
+  assert.equal(fromRoomF.get("f"), "58");
+  const any = parseFilters({ temp: "any", setup: "kit", f: "70" });
+  assert.equal(any.setup, "chamber");
+  assert.equal(any.temp, "any");
 });
 
 test("functional goal boosts medicinal species", () => {
@@ -89,7 +132,10 @@ test("SSR result lists every public species and no Off-menu ids", () => {
 
 test("finder client modules do not assign innerHTML", () => {
   for (const file of ["species-finder-dom.js", "species-finder-math.js"]) {
-    const src = readFileSync(join(PUBLIC, "js", file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const src = readFileSync(join(PUBLIC, "js", file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
     assert.doesNotMatch(src, /\.innerHTML\b/);
   }
+  const tools = readFileSync(join(PUBLIC, "js", "tools.js"), "utf8");
+  const finderFn = tools.slice(tools.indexOf("function speciesFinder"), tools.indexOf("if (form && out)"));
+  assert.doesNotMatch(finderFn, /\.innerHTML\s*=/);
 });

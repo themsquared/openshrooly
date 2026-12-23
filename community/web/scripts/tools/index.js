@@ -5,7 +5,7 @@
 import { airChanges, chamberLiters, flowLpm, REFERENCE_ACH, round, timeline } from "../../public/js/tool-math.js";
 import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, finderResult, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
-import { DEFAULT_FILTERS, rankSpecies, TEMP_BANDS } from "../../public/js/species-finder-math.js";
+import { DEFAULT_FILTERS, livePreviewText, rankSpecies, TEMP_BANDS } from "../../public/js/species-finder-math.js";
 import { link, toolSpecies } from "../guides/data.js";
 
 export const TOOLS_UPDATED = "2026-12-23";
@@ -320,47 +320,51 @@ const finderSlow = finderByDays[finderByDays.length - 1];
 const finderBeginner = SPECIES.filter((s) => s.difficulty === "beginner");
 const finderExample = rankSpecies(SPECIES, DEFAULT_FILTERS);
 const radio = (name, value, label, selected) =>
-  `<label class="toggle"><input type="radio" name="${name}" value="${value}"${value === selected ? " checked" : ""}> ${label}</label>`;
+  `<label class="finder-pill"><input type="radio" name="${name}" value="${value}"${value === selected ? " checked" : ""}> ${label}</label>`;
 
 const speciesFinder = {
   slug: "species-finder",
   script: "/js/tools.js",
+  split: true,
   title: "What mushroom should I grow? Species finder for your room",
   h1: "What mushroom should I grow?",
   description: "Pick your room temperature, experience, setup, and goal to rank public culinary mushroom species from Shroom Labs grow profiles.",
+  lede: `Tap your room, experience, and setup. We rank ${SPECIES.length} public culinary mushrooms for you.`,
   answer: `Answer four questions and this finder ranks ${SPECIES.length} public culinary grow profiles for your room, experience, setup, and goal. ${finderFast.name} is the fastest here at about ${finderFast.days} days. ${finderSlow.name} is the longest at about ${finderSlow.days} days. ${finderBeginner.length} species are tagged as a first grow.`,
-  form: () => `<form class="tool-form card" id="tool-form" data-tool="species-finder" novalidate>
-  <fieldset class="tool-choice">
+  form: () => `<form class="tool-form card finder-form" id="tool-form" data-tool="species-finder" novalidate>
+  <a class="finder-live" id="sf-live" href="#tool-result">${esc(livePreviewText(finderExample))}</a>
+  <fieldset class="finder-pills">
     <legend>Room temperature</legend>
-    ${radio("temp", "cool", TEMP_BANDS.cool.label, DEFAULT_FILTERS.temp)}
-    ${radio("temp", "mild", TEMP_BANDS.mild.label, DEFAULT_FILTERS.temp)}
-    ${radio("temp", "warm", TEMP_BANDS.warm.label, DEFAULT_FILTERS.temp)}
-    ${radio("temp", "any", "Smart chamber / any temperature", DEFAULT_FILTERS.temp)}
+    ${radio("temp", "cool", TEMP_BANDS.cool.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "mild", TEMP_BANDS.mild.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "warm", TEMP_BANDS.warm.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "any", "Any temp", DEFAULT_FILTERS.temp)}
   </fieldset>
-  <label for="sf-f">Or set the room temperature (${DEFAULT_FILTERS.roomF} F)</label>
-  <input id="sf-f" name="f" type="range" min="55" max="80" step="1" value="${DEFAULT_FILTERS.roomF}" aria-valuemin="55" aria-valuemax="80" aria-valuenow="${DEFAULT_FILTERS.roomF}">
-  <p class="muted tool-note" id="sf-f-out">${DEFAULT_FILTERS.roomF} F (${Math.round(((DEFAULT_FILTERS.roomF - 32) * 5) / 9)} C)</p>
-  <fieldset class="tool-choice">
+  <div class="finder-slider-row">
+    <label for="sf-f">Exact</label>
+    <input id="sf-f" name="f" type="range" min="55" max="80" step="1" value="${DEFAULT_FILTERS.roomF}" aria-valuemin="55" aria-valuemax="80" aria-valuenow="${DEFAULT_FILTERS.roomF}">
+    <span id="sf-f-out">${DEFAULT_FILTERS.roomF} F (${Math.round(((DEFAULT_FILTERS.roomF - 32) * 5) / 9)} C)</span>
+  </div>
+  <fieldset class="finder-pills">
     <legend>Experience</legend>
     ${radio("exp", "first", "First grow", DEFAULT_FILTERS.exp)}
     ${radio("exp", "some", "Done a few", DEFAULT_FILTERS.exp)}
-    ${radio("exp", "challenge", "Up for a challenge", DEFAULT_FILTERS.exp)}
+    ${radio("exp", "challenge", "A challenge", DEFAULT_FILTERS.exp)}
   </fieldset>
-  <fieldset class="tool-choice">
+  <fieldset class="finder-pills">
     <legend>Setup</legend>
-    ${radio("setup", "kit", "Countertop grow kit", DEFAULT_FILTERS.setup)}
+    ${radio("setup", "kit", "Grow kit", DEFAULT_FILTERS.setup)}
     ${radio("setup", "tub", "Monotub or tent", DEFAULT_FILTERS.setup)}
     ${radio("setup", "chamber", "Smart chamber", DEFAULT_FILTERS.setup)}
   </fieldset>
-  <fieldset class="tool-choice">
+  <fieldset class="finder-pills">
     <legend>Goal</legend>
     ${radio("goal", "fast", "Fastest harvest", DEFAULT_FILTERS.goal)}
     ${radio("goal", "cook", "Best for cooking", DEFAULT_FILTERS.goal)}
-    ${radio("goal", "functional", "Functional and medicinal", DEFAULT_FILTERS.goal)}
-    ${radio("goal", "any", "Any", DEFAULT_FILTERS.goal)}
+    ${radio("goal", "functional", "Functional", DEFAULT_FILTERS.goal)}
+    ${radio("goal", "any", "Any goal", DEFAULT_FILTERS.goal)}
   </fieldset>
-  <p class="muted tool-note">Results update as you choose. No submit button.</p>
-  <div class="tool-actions"><button type="button" class="button secondary" id="sf-reset">Reset</button></div>
+  <div class="tool-actions finder-actions"><button type="button" class="button secondary" id="sf-reset">Reset</button><button type="button" class="button secondary" id="sf-copy">Copy link</button></div>
 </form>`,
   result: () => finderResult(finderExample),
   app: { type: "WebApplication", applicationCategory: "LifestyleApplication", operatingSystem: "Any device with a web browser" },
@@ -368,9 +372,9 @@ const speciesFinder = {
     name: "How to use the mushroom species finder",
     description: "Rank public culinary mushroom profiles for your room, experience, setup, and goal.",
     steps: [
-      "Choose your room temperature, or pick Smart chamber if the box can hold any temperature.",
+      "Choose your room temperature, or pick Any temp if a chamber can hold the setpoints.",
       "Choose your experience: a first grow, a few grows, or a challenge.",
-      "Choose your setup: a countertop kit, a monotub or tent, or a smart chamber.",
+      "Choose your setup: a grow kit, a monotub or tent, or a smart chamber.",
       "Optionally pick a goal: fastest harvest, cooking, or functional and medicinal.",
       "Open a top pick for the full grow profile, or send it to the grow timeline calculator.",
     ],
@@ -388,7 +392,7 @@ const speciesFinder = {
     },
     {
       h2: "Does a warm room change the answer?",
-      html: `<p>Yes. Cool-fruiting oysters stall in a hot room, and warm-fruiting pink and golden oysters sulk in a cold one. If you cannot cool or heat the space, pick the species whose fruiting temperature is already close to the room. A smart chamber is the exception: choose Smart chamber / any temperature and the finder stops treating room temperature as a limit.</p>`,
+      html: `<p>Yes. Cool-fruiting oysters stall in a hot room, and warm-fruiting pink and golden oysters sulk in a cold one. If you cannot cool or heat the space, pick the species whose fruiting temperature is already close to the room. A smart chamber is the exception: choose Any temp, or set Setup to Smart chamber, and the finder stops treating room temperature as a limit.</p>`,
     },
     {
       h2: "Which species does this finder rank?",
