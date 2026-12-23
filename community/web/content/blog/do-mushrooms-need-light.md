@@ -8,6 +8,7 @@ answer: Most mushrooms need some light to fruit, but not much and not for energy
 species: pearl-oyster, blue-oyster, lions-mane, maitake, shiitake, button-cremini, enoki, cordyceps-militaris, reishi
 related:
   - Mushroom growing temperature and humidity chart | /grow
+  - Species finder | /tools/species-finder
   - Why your mushrooms are not pinning | /guides/mushrooms-not-pinning
   - Long stems and small caps | /guides/leggy-mushroom-stems
   - Humidity and fresh air | /guides/humidity-and-fresh-air

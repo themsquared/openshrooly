@@ -9,6 +9,7 @@ answer: Yes, winter is a good time to grow mushrooms indoors, as long as you pic
 species: blue-oyster, enoki, shiitake
 related:
   - Humidity and fresh air | /guides/humidity-and-fresh-air
+  - Species finder | /tools/species-finder
   - Fresh air planner | /tools/fresh-air-planner
   - Grow timeline calculator | /tools/grow-timeline
   - Mushroom growing temperature and humidity chart | /grow
@@ -76,6 +77,7 @@ Rules that keep it safe:
 - **Slow colonization.** The substrate is too cold. Mycelium grows fastest warm, and the profiles call for 72 to 75 F. Warm it with a thermostat-controlled mat or move it to a warmer shelf.
 - **Leggy stems.** Too little fresh air or too little light. Oysters and shiitake need both. Only enoki is meant to be leggy.
 - **Water pooling and mold.** The enclosure is cold and wet with no airflow. Add short fan bursts, and see the [contamination guide](/guides/mushroom-contamination).
+- **The species hates the cold.** Pink oyster and other tropical mushrooms stall in a winter house. The [species finder](/tools/species-finder) ranks cool-room options instead.
 
 ## FAQ
 
