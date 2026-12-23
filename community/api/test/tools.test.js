@@ -65,6 +65,7 @@ test("every species page links both tools with its species preset", () => {
     assert.ok(html.includes('href="/guides/how-long-to-grow-mushrooms"'), s.id);
     assert.ok(html.includes('href="/guides/mushroom-grow-kit-not-growing"'), s.id);
     assert.ok(html.includes('href="/tools/species-finder"'), s.id);
+    assert.ok(html.includes(`href="/tools/yield-calculator?species=${s.id}"`), s.id);
   }
 });
 
@@ -80,4 +81,25 @@ test("species finder is a WebApplication, ranks only public culinary species, an
   }
   assert.ok(html.includes('href="/tools/grow-timeline?species='));
   assert.ok(html.includes('href="/tools/substrate-calculator"'));
+});
+
+test("yield calculator is a WebApplication, uses public culinary species only, and links live pages", () => {
+  const html = read("tools/yield-calculator.html");
+  assert.match(html, /"@type":"WebApplication"|"@type": "WebApplication"/);
+  assert.match(html, /"@type":"FAQPage"|"@type": "FAQPage"/);
+  assert.match(html, /"@type":"BreadcrumbList"|"@type": "BreadcrumbList"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/shroomlabs.io\/tools\/yield-calculator">/);
+  assert.match(html, /<meta name="robots" content="index,follow">/);
+  assert.match(html, /data-tool="yield-calculator"/);
+  assert.match(html, /id="yc-live"/);
+  assert.match(html, /Copy link/);
+  assert.doesNotMatch(html, /href="\/profiles\/(golden-teacher|penis-envy|b-plus|jedi-mind-fuck|treasure-coast|acadian-coast|p-cyanescens|p-natalensis)"/);
+  assert.doesNotMatch(html, /GrowPod|psilocybin|Psilocybe/);
+  for (const s of SPECIES) {
+    assert.ok(html.includes(`value="${s.id}"`) || html.includes(`/profiles/${s.id}`), s.id);
+  }
+  assert.ok(html.includes('href="/tools/grow-timeline?species='));
+  assert.ok(html.includes('href="/tools/substrate-calculator"'));
+  assert.ok(read("grow.html").includes('href="/tools/yield-calculator"'));
+  assert.ok(read("tools.html").includes('href="/tools/yield-calculator"'));
 });

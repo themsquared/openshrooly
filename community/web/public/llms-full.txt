@@ -2871,6 +2871,97 @@ A: No. It uses the stage and symptom you tap, plus one extra check when that che
 
 ---
 
+## Mushroom yield calculator
+
+URL: https://shroomlabs.io/tools/yield-calculator
+Updated: 2026-12-23
+
+Pick a culinary mushroom, a kit or block size, and your setup. This calculator estimates a fresh harvest range from published biological efficiency bands, splits it across three flushes, and converts it to dried weight at about 10 to 1. A 5 lb blue oyster kit on the counter is about 1.1 to 1.8 lb fresh over three flushes.
+
+### Example
+
+Blue Oyster: 1.1 to 1.8 lb fresh over 3 flushes. Dried, about 1.7 oz to 2.9 oz at a 10 to 1 fresh-to-dry ratio.
+
+Total fresh harvest1.1 to 1.8 lb (476 g to 816 g)
+Total dried harvest1.7 oz to 2.9 oz (48 g to 82 g)About 10 to 1 fresh to dry
+
+Biological efficiency53 to 90%On dry substrate, after setup
+
+Grocery value saved$8 to $25Estimate, US specialty $8 to $14 / lb
+
+Flush by flush
+
+Flush 1
+About 55 to 65% of the crop
+
+0.63 to 1.1 lb (286 g to 490 g)
+
+1 oz to 1.7 oz dry (29 g to 49 g)
+
+Flush 2
+About 25 to 30% of the crop
+
+0.29 to 0.5 lb (131 g to 225 g)
+
+0.46 oz to 0.79 oz dry (13 g to 22 g)
+
+Flush 3
+About 10 to 15% of the crop
+
+0.13 to 0.23 lb (60 g to 102 g)
+
+0.21 oz to 0.36 oz dry (6 g to 10 g)
+
+Blue Oyster flush breakdown |  | Flush | Share | Fresh | Dried
+ | Flush 1 | 55 to 65% | 0.63 to 1.1 lb, 286 g to 490 g | 1 oz to 1.7 oz, 29 g to 49 g
+ | Flush 2 | 25 to 30% | 0.29 to 0.5 lb, 131 g to 225 g | 0.46 oz to 0.79 oz, 13 g to 22 g
+ | Flush 3 | 10 to 15% | 0.13 to 0.23 lb, 60 g to 102 g | 0.21 oz to 0.36 oz, 6 g to 10 g
+
+Dry at 110 F (43 C) for 4 to 8 hours, until cracker dry.
+
+Biological efficiency is fresh mushroom weight as a percent of the dry substrate. A 5 lb wet block is about 2 lb dry, so 100% BE is about 2 lb of fresh mushrooms.
+
+Countertop kit. Open-air kits usually land on the low side of a species' BE range.
+
+Blue Oyster profileGrow timelineSubstrate calculator
+
+### What is biological efficiency?
+
+Biological efficiency is fresh mushroom weight as a percent of the dry substrate. A 5 lb wet block is about 2 lb dry, so 100% BE is about 2 lb of fresh mushrooms. Grocery kits are sold by wet weight. These ranges are for home grows, so they sit below the 150 to 200% figures some supplemented sawdust rooms publish.
+
+Setup changes the range. A countertop kit is usually the low side. A tent or monotub is the baseline. A dialed-in chamber helps, but it does not double the block.
+
+### How much does a 5 lb mushroom block yield?
+
+It depends on the mushroom and how you fruit it. A 5 lb Blue Oyster kit on the counter is about 1.1 to 1.8 lb fresh over three flushes. Lion's Mane on the same kit is closer to 0.6 to 1.2 lb. Later flushes are smaller: about 55 to 65% on flush 1, 25 to 30% on flush 2, and 10 to 15% on flush 3.
+
+### How do I dry the harvest?
+
+Most culinary mushrooms are about 90% water, so 10 lb fresh dries to about 1 lb. Use a dehydrator. The calculator prints a temperature and a time range for the species you picked. They are done when a piece snaps, not bends. Store in an airtight jar away from light.
+
+### What is the grocery value based on?
+
+It multiplies the fresh harvest range by a US specialty-mushroom retail band for that species, the kind of price you see at a grocery or farmers market, not a restaurant invoice. It is an estimate. Button mushrooms cost less than lion's mane. Treat it as a sense of scale, not a receipt.
+
+### FAQ
+
+Q: How much yield from a 5 lb mushroom block?
+A: A 5 lb wet block is about 2 lb of dry substrate. At 50 to 90% biological efficiency, that is about 1 to 1.8 lb of fresh oysters from a countertop kit, less for lion's mane or shiitake. A tent or a chamber can land a bit higher, still usually under 3 lb for that size.
+
+Q: What is biological efficiency for mushrooms?
+A: Biological efficiency is fresh mushroom weight as a percent of the dry substrate. A 5 lb wet block is about 2 lb dry, so 100% BE is about 2 lb of fresh mushrooms.
+
+Q: How many flushes can I get from a block?
+A: Most home blocks give two or three flushes. The first flush is about 55 to 65% of the total, the second about 25 to 30%, and the third about 10 to 15%. After that the block is usually spent.
+
+Q: What is the fresh to dry ratio for mushrooms?
+A: About 10 to 1 for most culinary mushrooms. Ten pounds fresh dries to about one pound. Dense stems like king oyster sit closer to 9 to 1. Woody species like reishi keep more of their weight.
+
+Q: Does this include every mushroom in the library?
+A: No. It only uses the free public culinary and functional grow profiles, the same 24 species as the species finder. Paid Chef's line methods are not included.
+
+---
+
 ## Mushroom substrate and spawn calculator
 
 URL: https://shroomlabs.io/tools/substrate-calculator

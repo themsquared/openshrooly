@@ -33,14 +33,14 @@ const visible = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace
 const ids = SPECIES.map((s) => s.id);
 
 test("every free tool has hub card copy without dashes or arrows", () => {
-  assert.equal(TOOL_PAGES.length, 5);
+  assert.equal(TOOL_PAGES.length, 6);
   for (const t of TOOL_PAGES) {
     assert.ok(t.short && t.sub && t.best, t.slug);
     assert.ok(t.best.startsWith("Best for:"), t.slug);
     assert.doesNotMatch(`${t.short} ${t.sub} ${t.best} ${t.lede || ""}`, DASH);
   }
   const paths = TOOL_PAGES.map((t) => t.path);
-  for (const want of ["/tools/diagnose", "/tools/species-finder", "/tools/substrate-calculator", "/tools/grow-timeline", "/tools/fresh-air-planner"]) {
+  for (const want of ["/tools/diagnose", "/tools/species-finder", "/tools/yield-calculator", "/tools/substrate-calculator", "/tools/grow-timeline", "/tools/fresh-air-planner"]) {
     assert.ok(paths.includes(want), want);
   }
 });
@@ -48,7 +48,8 @@ test("every free tool has hub card copy without dashes or arrows", () => {
 test("the tools hub is a card grid, not a bulleted list", () => {
   const html = page("tools.html");
   assert.match(html, /tool-hub-grid/);
-  assert.equal([...html.matchAll(/class="tool-hub-card"/g)].length, 5);
+  assert.equal([...html.matchAll(/class="tool-hub-card"/g)].length, 6);
+  assert.match(html, /href="\/tools\/yield-calculator"/);
   assert.match(html, /href="\/tools\/diagnose"/);
   assert.match(html, /href="\/tools\/species-finder"/);
   assert.match(html, /href="\/tools\/substrate-calculator"/);

@@ -2044,6 +2044,96 @@ body:has(.finder-page) .site-header { background: var(--sl-bg); }
   .finder-cards { grid-template-columns: 1fr; }
 }
 
+/* Yield calculator: 2x2 stats, flush bars, compact weight row. */
+.yield-form { margin-top: 0.45rem; padding: 0.7rem 0.75rem 0.75rem; }
+.yield-form .finder-pills { margin: 0.05rem 0 0.3rem; gap: 0.3rem; }
+.yield-form .finder-pills legend { margin: 0.12rem 0 0.08rem; }
+.yield-form > label { margin: 0.2rem 0 0.12rem; }
+.yield-popular .finder-pill {
+  flex: 1 1 calc(33.33% - 0.3rem);
+  white-space: nowrap;
+  font-size: 0.84rem;
+  padding: 0.3rem 0.45rem;
+}
+.yield-size .finder-pill {
+  flex: 1 1 calc(50% - 0.3rem);
+  white-space: nowrap;
+  font-size: 0.86rem;
+}
+.yield-setup .finder-pill {
+  flex: 1 1 30%;
+  font-size: 0.78rem;
+  padding: 0.28rem 0.3rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.yield-weight-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7.25rem, 8.5rem);
+  gap: 0.2rem 0.5rem;
+  align-items: end;
+  margin: 0.05rem 0 0.2rem;
+  min-width: 0;
+}
+.yield-weight-row label { margin: 0.2rem 0 0.1rem; }
+.yield-unit { margin: 0; }
+.yield-unit legend { margin: 0.2rem 0 0.1rem; }
+.yield-unit .finder-pill { flex: 1 1 38%; padding: 0.3rem 0.4rem; }
+.yield-form .finder-actions { margin-top: 0.4rem; }
+.yield-stats { grid-template-columns: 1fr 1fr; }
+.yield-stats dd { font-size: 0.95rem; overflow-wrap: anywhere; font-variant-numeric: normal; }
+.yield-stat-hint { margin: 0.2rem 0 0; font-size: 0.78rem; }
+.yield-flush-heading { margin: 0.15rem 0 0.45rem; font-size: 1.05rem; }
+.yield-flushes { display: grid; gap: 0.55rem; margin: 0 0 0.7rem; }
+.yield-flush { margin: 0; padding: 0.7rem 0.8rem; min-width: 0; }
+.yield-flush h3 { margin: 0; font-size: 1.05rem; }
+.yield-flush-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+}
+.yield-flush-track {
+  height: 8px;
+  margin: 0.45rem 0 0.4rem;
+  border-radius: 999px;
+  background: rgba(125, 255, 179, 0.12);
+  overflow: hidden;
+}
+.yield-flush-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sl-spore-deep), var(--sl-spore));
+}
+.yield-flush-fresh { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.yield-dry-tip {
+  margin: 0.55rem 0 0.35rem;
+  padding: 0.45rem 0.7rem;
+  border-left: 3px solid var(--sl-mycelium);
+  background: rgba(201, 164, 92, 0.08);
+  border-radius: 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.yield-be-explain { overflow-wrap: anywhere; }
+.yield-links { margin-top: 0.7rem; }
+@media (max-width: 959px) {
+  .finder-page:has(.yield-form) .crumbs,
+  .finder-page:has(.yield-form) .updated,
+  .finder-page:has(.yield-form) .eyebrow { display: none; }
+  .finder-page:has(.yield-form) h1 {
+    font-size: 1.5rem;
+    line-height: 1.12;
+    margin: 0 0 0.3rem;
+  }
+  .finder-page:has(.yield-form) .lede { font-size: 0.95rem; margin: 0 0 0.45rem; }
+  .finder-page:has(.yield-form) .finder-live { margin-bottom: 0.4rem; }
+}
+@media (min-width: 720px) {
+  .yield-stats { grid-template-columns: 1fr 1fr; }
+}
+
 /* Device sheet: pick a mushroom, grow it, graph it, slide to make it work. */
 body[data-page="device"] main {
   max-width: 430px;
