@@ -2882,6 +2882,22 @@ This free mushroom substrate calculator, including a CVG calculator, scales a pu
 
 CVG: 5.26 kg (11.6 lb) of wet substrate plus 1.05 kg (2.3 lb) of spawn, 6.31 kg (13.9 lb) in all.
 
+Coco coir (compressed brick)
+650 g (22.9 oz)
+Dry, as bought
+Vermiculite
+190 g (6.7 oz), about 1.9 L
+Dry, as bought
+Gypsum
+170 g (6.0 oz)
+Dry
+Water to field capacity
+4.25 L (4.5 qt)
+Hold back about a tenth, then squeeze test
+Grain spawn
+1.05 kg (2.3 lb)
+20% of the wet substrate
+
 CVG amounts |  | Ingredient | Amount | Notes
  | Coco coir (compressed brick) | 650 g (22.9 oz) | Dry, as bought
  | Vermiculite | 190 g (6.7 oz), about 1.9 L | Dry, as bought
@@ -2898,6 +2914,27 @@ Field capacity means a hard squeeze gives a few drops, not a stream. Weights are
 ### How does the substrate calculator work?
 
 Each substrate starts from one published batch, listed in the sources. The calculator scales every ingredient by the same factor so the batch weighs what you asked for when wet. Spawn is added on top as a percent of the wet substrate weight.
+
+CVG
+12% coco coir (compressed brick), 4% vermiculite, 3% gypsum, 81% water
+Spawn 10 to 20%
+Pearl Oyster, Blue Oyster, Pink Oyster
+Master's Mix
+20% hardwood fuel pellets or sawdust, 20% soybean hull pellets, 61% water
+Spawn 10 to 20%
+Lion's Mane, Chestnut Mushroom, King Oyster, Pioppino, Pearl Oyster
+Supplemented sawdust
+32% hardwood sawdust or fuel pellets, 8% wheat bran, 0% gypsum, 60% water
+Spawn 5 to 10%
+Shiitake, Lion's Mane, Maitake, Reishi, Enoki, Nameko, King Oyster
+Straw
+35% chopped wheat or oat straw, 65% water
+Spawn 5 to 10%
+Pearl Oyster, Blue Oyster, Golden Oyster, Pink Oyster, Wine Cap
+Coffee grounds
+83% fresh used coffee grounds (under 24 hours old), 17% pasteurized straw or hydrated sawdust pellets
+Spawn 10%
+Pearl Oyster, Blue Oyster, Pink Oyster
 
 Recipes by share of the wet batch weight |  | Substrate | Recipe | Spawn rate | Grow profiles
  | CVG | 12% coco coir (compressed brick), 4% vermiculite, 3% gypsum, 81% water | 10 to 20% | Pearl Oyster, Blue Oyster, Pink Oyster
@@ -2957,6 +2994,23 @@ Pick a mushroom and the day you start, and this calculator lists the date each s
 ### Example
 
 Pearl Oyster: about 29 days. First harvest window: day 20 to day 29.
+
+Colonization
+Day 1 to 14
+14 days · 24 °C (75 °F) · 90%
+fan 15 s every 60 min · dark
+Pinning
+Day 15 to 19
+5 days · 18 °C (64 °F) · 93%
+fan 35 s every 15 min · 12 h light a day
+Fruiting
+Day 20 to 29
+10 days · 16 °C (61 °F) · 88%
+fan 40 s every 10 min · 12 h light a day
+Harvest
+Expected harvest
+day 20 to day 29
+Pick each cluster when it is ready.
 
 Pearl Oyster grow timeline |  | Stage | Days | Length (days) | Temperature | Humidity | Fresh air | Light
  | Colonization | Day 1 to 14 | 14 | 24 °C (75 °F) | 90% | fan 15 s every 60 min | dark
