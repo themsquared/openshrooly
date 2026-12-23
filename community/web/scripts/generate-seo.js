@@ -1464,7 +1464,13 @@ export function renderToolsHub() {
       <h1>Free mushroom growing tools</h1>
       ${updatedHtml(TOOLS_UPDATED)}
       <p class="lede answer-first">${escapeHtml(answer)}</p>
-      <ul class="faq-links">${TOOL_PAGES.map((t) => `<li><a href="${t.path}">${escapeHtml(t.h1)}</a>. ${escapeHtml(t.description)}</li>`).join("")}</ul>
+      <div class="tool-hub-grid">${TOOL_PAGES.map(
+        (t) => `<a class="tool-hub-card" href="${t.path}">
+          <h2>${escapeHtml(t.short || t.h1)}</h2>
+          <p class="tool-hub-sub">${escapeHtml(t.sub || t.description)}</p>
+          <p class="tool-hub-best">${escapeHtml(t.best || "")}</p>
+        </a>`
+      ).join("")}</div>
       <h2>Keep reading</h2><ul class="faq-links"><li><a href="/grow">Mushroom growing conditions for every species</a></li><li><a href="/blog">Mushroom growing blog</a></li><li><a href="/grow-log">Shroom Labs grow log</a></li></ul>
     </article>`;
   return shell({ head: { title: "Free mushroom growing tools and calculators · Shroom Labs", description: answer, path: "/tools", type: "website", modified: TOOLS_UPDATED, jsonLd }, activeId: "grow", body });

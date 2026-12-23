@@ -3,7 +3,23 @@ import "./lite.js";
 import { SPECIES } from "./tool-species.js";
 import { airChanges, buildIcs, chamberLiters, flowLpm, isoDay, timeline } from "./tool-math.js";
 import { airResult, substrateResult, timelineResult } from "./tool-render.js";
-import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan } from "./substrate-math.js";
+import { byIdSubstrate, containerWetGrams, substratePlan } from "./substrate-math.js";
+import {
+  applyAirPreset,
+  applySubstratePreset,
+  dateForPreset,
+  matchingAirPreset,
+  matchingDatePreset,
+  matchingSubstratePreset,
+  parseAirState,
+  parseSubstrateState,
+  parseTimelineState,
+  recipeText,
+  airToQuery,
+  substrateToQuery,
+  timelineToQuery,
+  localToday as todayIso,
+} from "./tool-state.js";
 import {
   URGENCY,
   diagnoseStep,
@@ -32,33 +48,96 @@ function track(name, itemId) {
   globalThis.slTrack(name, { type: form.dataset.tool.replace(/-/g, "_"), item_id: itemId });
 }
 
-function presetSpecies(select) {
-  const want = params.get("species");
-  if (want && SPECIES.some((s) => s.id === want)) select.value = want;
+function setRadio(name, value) {
+  const node = form.querySelector(`input[name="${name}"][value="${value}"]`);
+  if (node) node.checked = true;
 }
 
-function localToday() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function markPreset(attr, id) {
+  for (const btn of form.querySelectorAll(`[${attr}]`)) {
+    btn.classList.toggle("is-on", btn.getAttribute(attr) === id);
+  }
+}
+
+function writeQuery(q) {
+  const url = `${location.pathname}?${q.toString()}`;
+  if (`${location.pathname}${location.search}` !== url) history.replaceState(null, "", url);
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;left:-9999px;top:0";
+  document.body.append(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+  } finally {
+    ta.remove();
+  }
+}
+
+function copyText(button, text, done = "Link copied") {
+  if (!button) return;
+  const prior = button.textContent;
+  const mark = () => {
+    button.textContent = done;
+    button.classList.add("is-copied");
+    globalThis.setTimeout(() => {
+      button.textContent = prior;
+      button.classList.remove("is-copied");
+    }, 1600);
+  };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(text).then(mark).catch(() => {
+      fallbackCopy(text);
+      mark();
+    });
+  } else {
+    fallbackCopy(text);
+    mark();
+  }
+}
+
+function bindCopyLink(serialize) {
+  document.getElementById("tool-copy")?.addEventListener("click", () => {
+    serialize();
+    copyText(document.getElementById("tool-copy"), `${location.origin}${location.pathname}${location.search}`);
+  });
 }
 
 function growTimeline() {
   const species = form.elements.species;
   const start = form.elements.start;
   const icsButton = document.getElementById("tl-ics");
-  presetSpecies(species);
-  start.value = params.get("start") && /^\d{4}-\d{2}-\d{2}$/.test(params.get("start")) ? params.get("start") : localToday();
-  if (params.get("from") === "kit") form.querySelector('input[name="from"][value="kit"]').checked = true;
+  const ids = SPECIES.map((s) => s.id);
+  const fromUrl = parseTimelineState(params, { today: todayIso(), speciesIds: ids });
+  species.value = fromUrl.species;
+  start.value = fromUrl.start;
+  setRadio("from", fromUrl.from);
   let current = null;
 
+  function state() {
+    return parseTimelineState(
+      { species: species.value, start: start.value, from: form.querySelector('input[name="from"]:checked')?.value },
+      { today: todayIso(), speciesIds: ids }
+    );
+  }
+
   function render(interacted) {
-    const s = byId(species.value);
-    const fromKit = form.querySelector('input[name="from"]:checked')?.value === "kit";
-    const plan = timeline(s, { start: start.value, fromKit });
+    const next = state();
+    markPreset("data-date-preset", matchingDatePreset(next.start, todayIso()));
+    const s = byId(next.species);
+    const fromKit = next.from === "kit";
+    const plan = timeline(s, { start: next.start, fromKit });
     current = { s, plan };
     out.innerHTML = timelineResult(s, plan, { fromKit });
     icsButton.disabled = plan.rows[0]?.start === undefined;
-    if (interacted) track("tool_use", s.id);
+    if (interacted) {
+      writeQuery(timelineToQuery(next));
+      track("tool_use", s.id);
+    }
   }
 
   form.addEventListener("change", () => render(true));
@@ -66,6 +145,13 @@ function growTimeline() {
     e.preventDefault();
     render(true);
     out.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  form.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-date-preset]");
+    if (!btn) return;
+    start.value = dateForPreset(btn.getAttribute("data-date-preset"), todayIso());
+    markPreset("data-date-preset", btn.getAttribute("data-date-preset"));
+    render(true);
   });
   icsButton.addEventListener("click", () => {
     if (!current || current.plan.rows[0]?.start === undefined) return;
@@ -80,36 +166,79 @@ function growTimeline() {
     track("tool_use", current.s.id);
     track("ics_download", current.s.id);
   });
+  bindCopyLink(() => writeQuery(timelineToQuery(state())));
   render(false);
 }
 
 function freshAirPlanner() {
   const el = form.elements;
-  presetSpecies(el.species);
+  const ids = SPECIES.map((s) => s.id);
+  const fromUrl = parseAirState(params, { speciesIds: ids });
 
   function fillStages(keep) {
     const s = byId(el.species.value);
     const prev = keep || el.stage.value;
-    el.stage.innerHTML = s.stages.map((st) => `<option value="${st.id}">${st.name}</option>`).join("");
+    el.stage.replaceChildren();
+    for (const st of s.stages) {
+      const opt = document.createElement("option");
+      opt.value = st.id;
+      opt.textContent = st.name;
+      el.stage.append(opt);
+    }
     el.stage.value = s.stages.some((st) => st.id === prev) ? prev : "fruiting";
     if (!el.stage.value) el.stage.value = s.stages[s.stages.length - 1].id;
   }
   function fillFan() {
     const st = byId(el.species.value).stages.find((x) => x.id === el.stage.value);
+    if (!st) return;
     el.run.value = st.fan.run;
     el.every.value = st.fan.every;
   }
+  function applyState(next) {
+    el.species.value = next.species;
+    fillStages(next.stage);
+    el.l.value = next.l;
+    el.w.value = next.w;
+    el.h.value = next.h;
+    setRadio("unit", next.unit);
+    el.flow.value = next.flow;
+    el.flowUnit.value = next.flowUnit;
+    el.run.value = next.run;
+    el.every.value = next.every;
+  }
+  function currentState() {
+    return parseAirState(
+      {
+        species: el.species.value,
+        stage: el.stage.value,
+        l: el.l.value,
+        w: el.w.value,
+        h: el.h.value,
+        unit: form.querySelector('input[name="unit"]:checked')?.value || el.unit?.value,
+        flow: el.flow.value,
+        flowUnit: el.flowUnit.value,
+        run: el.run.value,
+        every: el.every.value,
+      },
+      { speciesIds: ids }
+    );
+  }
   function render(interacted) {
-    const s = byId(el.species.value);
-    const st = s.stages.find((x) => x.id === el.stage.value) || s.stages[s.stages.length - 1];
-    const liters = chamberLiters(el.l.value, el.w.value, el.h.value, el.unit.value);
-    const air = airChanges({ liters, lpm: flowLpm(el.flow.value, el.flowUnit.value), runS: Number(el.run.value), everyMin: Number(el.every.value) });
+    const next = currentState();
+    markPreset("data-air-preset", matchingAirPreset(next));
+    const s = byId(next.species);
+    const st = s.stages.find((x) => x.id === next.stage) || s.stages[s.stages.length - 1];
+    const liters = chamberLiters(next.l, next.w, next.h, next.unit);
+    const air = airChanges({ liters, lpm: flowLpm(next.flow, next.flowUnit), runS: next.run, everyMin: next.every });
     out.innerHTML = airResult(s, st, liters, air);
-    if (interacted) track("tool_use", s.id);
+    if (interacted) {
+      writeQuery(airToQuery(next));
+      track("tool_use", s.id);
+    }
   }
 
-  fillStages("fruiting");
-  fillFan();
+  applyState(fromUrl);
+  if (!params.get("run") && !params.get("every")) fillFan();
   form.addEventListener("submit", (e) => e.preventDefault());
   form.addEventListener("input", (e) => {
     if (e.target === el.species) {
@@ -118,31 +247,80 @@ function freshAirPlanner() {
     } else if (e.target === el.stage) fillFan();
     render(true);
   });
+  form.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-air-preset]");
+    if (!btn) return;
+    const next = applyAirPreset(btn.getAttribute("data-air-preset"), currentState());
+    applyState(next);
+    render(true);
+  });
+  bindCopyLink(() => writeQuery(airToQuery(currentState())));
   render(false);
 }
 
 function substrateCalculator() {
   const el = form.elements;
-  const want = params.get("substrate");
-  if (want && SUBSTRATES.some((s) => s.id === want)) el.substrate.value = want;
-  el.spawn.value = byIdSubstrate(el.substrate.value).spawn.default;
-  function render(interacted) {
-    const sub = byIdSubstrate(el.substrate.value);
-    const by = form.querySelector('input[name="by"]:checked')?.value || "weight";
-    form.querySelectorAll("[data-by]").forEach((g) => (g.hidden = g.dataset.by !== by));
-    const wetGrams = by === "container"
-      ? containerWetGrams(Number(el.vol.value), el.volUnit.value, Number(el.fill.value), sub)
-      : Number(el.wet.value) * (el.wetUnit.value === "lb" ? 453.59237 : 1000);
-    const plan = substratePlan(sub, wetGrams, el.spawn.value);
-    out.innerHTML = plan ? substrateResult(plan, SPECIES) : "<p>Enter a size above zero and a spawn rate from 0 to 100%.</p>";
-    if (interacted) track("tool_use", sub.id);
+  let planNow = null;
+
+  function applyState(next) {
+    el.substrate.value = next.substrate;
+    setRadio("by", next.by);
+    el.wet.value = next.wet;
+    setRadio("wetUnit", next.wetUnit);
+    el.vol.value = next.vol;
+    el.volUnit.value = next.volUnit;
+    el.fill.value = next.fill;
+    el.spawn.value = next.spawn;
   }
+
+  function currentState() {
+    return parseSubstrateState({
+      substrate: el.substrate.value,
+      by: form.querySelector('input[name="by"]:checked')?.value,
+      wet: el.wet.value,
+      wetUnit: form.querySelector('input[name="wetUnit"]:checked')?.value || el.wetUnit?.value,
+      vol: el.vol.value,
+      volUnit: el.volUnit.value,
+      fill: el.fill.value,
+      spawn: el.spawn.value,
+    });
+  }
+
+  function render(interacted) {
+    const next = currentState();
+    form.querySelectorAll("[data-by]").forEach((g) => (g.hidden = g.dataset.by !== next.by));
+    markPreset("data-sub-preset", matchingSubstratePreset(next));
+    const sub = byIdSubstrate(next.substrate);
+    const wetGrams =
+      next.by === "container"
+        ? containerWetGrams(next.vol, next.volUnit, next.fill, sub)
+        : next.wet * (next.wetUnit === "lb" ? 453.59237 : 1000);
+    planNow = substratePlan(sub, wetGrams, next.spawn);
+    out.innerHTML = planNow ? substrateResult(planNow, SPECIES) : "<p>Enter a size above zero and a spawn rate from 0 to 100%.</p>";
+    if (interacted) {
+      writeQuery(substrateToQuery(next));
+      track("tool_use", sub.id);
+    }
+  }
+
+  applyState(parseSubstrateState(params));
   form.addEventListener("submit", (e) => e.preventDefault());
   form.addEventListener("input", (e) => {
     if (e.target === el.substrate) el.spawn.value = byIdSubstrate(el.substrate.value).spawn.default;
     render(true);
   });
   form.addEventListener("change", () => render(true));
+  form.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-sub-preset]");
+    if (!btn) return;
+    applyState(applySubstratePreset(btn.getAttribute("data-sub-preset"), currentState()));
+    render(true);
+  });
+  bindCopyLink(() => writeQuery(substrateToQuery(currentState())));
+  document.getElementById("sc-copy-recipe")?.addEventListener("click", () => {
+    const text = recipeText(planNow);
+    if (text) copyText(document.getElementById("sc-copy-recipe"), text, "Recipe copied");
+  });
   render(false);
 }
 
