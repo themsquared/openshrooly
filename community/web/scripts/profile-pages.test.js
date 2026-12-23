@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  durationLabel,
+  freshAirCard,
   loadProfiles,
   renderGlanceStrip,
   renderPlanGrow,
@@ -31,6 +33,7 @@ function pageCopy(html) {
 const profiles = loadProfiles();
 const lions = profiles.find((p) => p.id === "lions-mane");
 const pink = profiles.find((p) => p.id === "pink-oyster");
+const shiitake = profiles.find((p) => p.id === "shiitake");
 const paid = profiles.find((p) => p.pricing?.kind === "paid");
 const offMenu = profiles.find((p) => p.pack === "psilocybin");
 
@@ -132,10 +135,47 @@ test("stage cards name every condition without a wide table", () => {
   assert.match(html, /Colonization/);
   assert.match(html, /Pinning/);
   assert.match(html, /Fruiting/);
-  assert.match(html, />Little</);
-  assert.match(html, />Moderate</);
+  assert.match(html, /Little, fan runs 15 s every 60 min/);
+  assert.match(html, /Moderate, fan runs 25 s every 20 min/);
+  assert.match(html, /Moderate, fan runs 25 s every 18 min/);
   assert.match(html, /16 days/);
   assert.equal((html.match(/class="stage-card"/g) || []).length, lions.stages.length);
+});
+
+test("mobile stage cards keep the full per-stage fan schedule", () => {
+  assert.equal(freshAirCard(lions.stages.find((s) => s.id === "fruiting")), "Moderate, fan runs 25 s every 18 min");
+  assert.equal(freshAirCard({ fan: { speed_percent: 20 } }), "Little");
+  for (const profile of profiles.filter((p) => p.pricing?.kind !== "paid")) {
+    const html = stageCards(profile);
+    assert.match(html, /class="stage-card-air"/, profile.id);
+    for (const stage of profile.stages || []) {
+      const fan = stage.fan || {};
+      if (!fan.run_duration_s || !fan.period_min) continue;
+      assert.match(
+        html,
+        new RegExp(`fan runs ${fan.run_duration_s} s every ${fan.period_min} min`),
+        `${profile.id} ${stage.id}`
+      );
+    }
+    assert.doesNotMatch(html, /<dd>(Little|Moderate|Plenty)<\/dd>/, profile.id);
+  }
+});
+
+test("a 1-day stage says 1 day, not 1 days", () => {
+  assert.equal(durationLabel(1), "1 day");
+  assert.equal(durationLabel(1.0), "1 day");
+  assert.equal(durationLabel(10), "10 days");
+  assert.ok(shiitake);
+  const shock = shiitake.stages.find((s) => s.id === "cold_shock");
+  assert.equal(Number(shock.duration_days), 1);
+  const html = stageCards(shiitake);
+  assert.match(html, /Cold shock \(off-device\)/);
+  assert.match(html, /<dt>Duration<\/dt><dd>1 day<\/dd>/);
+  assert.doesNotMatch(html, /<dd>1 days<\/dd>/);
+  for (const profile of profiles) {
+    const page = renderProfilePage(profile, profiles);
+    assert.doesNotMatch(page, /<dd>1 days<\/dd>/, profile.id);
+  }
 });
 
 test("glance strip lists days, fruiting temp, humidity, and difficulty plus fresh air", () => {
@@ -157,6 +197,7 @@ test("mobile CSS hides the 544px table and tightens the profile hero", () => {
   assert.match(css, /\.plan-grow-actions \{[\s\S]*grid-template-columns: 1fr 1fr/);
   assert.match(css, /\.profile-stats \{[\s\S]*grid-template-columns: 1fr 1fr/);
   assert.match(css, /\.profile-stats dd,[\s\S]*\.stage-card-stats dd \{[\s\S]*font-variant-numeric: normal/);
+  assert.match(css, /\.stage-card-air \{ grid-column: 1 \/ -1/);
 });
 
 test("lite.js binds the live temp toggle; substrate calculator reads species", () => {

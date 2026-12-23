@@ -3856,7 +3856,7 @@ Shiitake (Lentinula edodes), also called black forest mushroom or xiang gu, take
 
 - Colonization: 42 days, 24 °C (75 °F), 88% humidity, little fresh air: fan runs 15 s every 60 min, light dark. Wait for full white, then browning: do not fruit early.
 - Browning / skin: 21 days, 21 °C (70 °F), 80% humidity, little fresh air: fan runs 20 s every 45 min, light 12 h a day, white 4.75%, blue 80%. Block forms a protective brown skin. Keep it a bit drier.
-- Cold shock (off-device): 1 days, 16 °C (61 °F), 90% humidity, little fresh air: fan runs 15 s every 60 min, light dark. The chamber can't get fridge cold. Shock 12 to 24 h at 5 to 10 °C, then apply fruiting.
+- Cold shock (off-device): 1 day, 16 °C (61 °F), 90% humidity, little fresh air: fan runs 15 s every 60 min, light dark. The chamber can't get fridge cold. Shock 12 to 24 h at 5 to 10 °C, then apply fruiting.
 - Fruiting: 10 days, 16 °C (61 °F), 85% humidity, moderate fresh air: fan runs 35 s every 12 min, light 12 h a day, white 2.3%, blue 80%.
 
 ### Notes

@@ -215,7 +215,7 @@ export const PAGES_UPDATED = "2026-10-27";
  * build gives the same output on any machine and in a shallow CI checkout.
  * Bump PAGE_LAYOUT when the profile page layout changes enough to count as an update.
  */
-const PAGE_LAYOUT = "guide-v3";
+const PAGE_LAYOUT = "guide-v4";
 const DATES_FILE = join(ROOT, "scripts", "page-dates.json");
 const PAGE_DATES = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, "utf8")) : {};
 let datesChanged = false;
@@ -349,6 +349,18 @@ export function freshAirShort(stage) {
   return "Little";
 }
 
+/** Short label plus the fan cycle, for mobile stage cards. */
+export function freshAirCard(stage) {
+  const level = freshAirShort(stage);
+  const fan = stage.fan || {};
+  if (!fan.run_duration_s || !fan.period_min) return level;
+  return `${level}, fan runs ${fan.run_duration_s} s every ${fan.period_min} min`;
+}
+
+export function durationLabel(days) {
+  return plural(days, "day");
+}
+
 /** Live-updatable temperature. Falls back to both units before JS runs. */
 export function tempHtml(c) {
   if (c == null || c === "") return "";
@@ -412,9 +424,9 @@ export function stageCards(profile) {
         <dl class="stage-card-stats">
           <div><dt>Temp</dt><dd>${tempHtml(s.temperature_c)}</dd></div>
           <div><dt>Humidity</dt><dd>${s.humidity_percent}%</dd></div>
-          <div><dt>Fresh air</dt><dd>${escapeHtml(freshAirShort(s))}</dd></div>
           <div><dt>Light</dt><dd>${escapeHtml(lightText(profile, s))}</dd></div>
-          <div class="stage-card-duration"><dt>Duration</dt><dd>${s.duration_days} days</dd></div>
+          <div><dt>Duration</dt><dd>${escapeHtml(durationLabel(s.duration_days))}</dd></div>
+          <div class="stage-card-air"><dt>Fresh air</dt><dd>${escapeHtml(freshAirCard(s))}</dd></div>
         </dl>
         ${notes}
       </li>`;
@@ -674,7 +686,7 @@ export function profileJsonLd(profile) {
         "@type": "HowToStep",
         position: i + 1,
         name: s.name,
-        text: `${s.duration_days} days at ${tempText(s.temperature_c)} and ${s.humidity_percent}% humidity, ${freshAirLabel(s)}. Light: ${lightText(profile, s).toLowerCase()}.${s.notes ? " " + s.notes : ""}`,
+        text: `${durationLabel(s.duration_days)} at ${tempText(s.temperature_c)} and ${s.humidity_percent}% humidity, ${freshAirLabel(s)}. Light: ${lightText(profile, s).toLowerCase()}.${s.notes ? " " + s.notes : ""}`,
       })),
     };
     if (photo) howto.image = image;
@@ -1072,7 +1084,7 @@ export function renderProfilePage(profile, profiles = []) {
   const paid = isPaid(profile);
   const stages = paid
     ? (profile.stages || [])
-        .map((s) => `<li><strong>${escapeHtml(s.name)}</strong><span class="muted"> ${s.duration_days} days</span></li>`)
+        .map((s) => `<li><strong>${escapeHtml(s.name)}</strong><span class="muted"> ${escapeHtml(durationLabel(s.duration_days))}</span></li>`)
         .join("")
     : "";
   const legal = psi ? offMenuNoticeHtml() : "";
@@ -2011,7 +2023,7 @@ export function renderLlmsFull(profiles) {
   }
   for (const p of profiles.filter(isGuideProfile)) {
     const stages = (p.stages || [])
-      .map((s) => `- ${s.name}: ${s.duration_days} days, ${tempText(s.temperature_c)}, ${s.humidity_percent}% humidity, ${fanText(s)}, light ${lightText(p, s).toLowerCase()}.${s.notes ? ` ${s.notes}` : ""}`)
+      .map((s) => `- ${s.name}: ${durationLabel(s.duration_days)}, ${tempText(s.temperature_c)}, ${s.humidity_percent}% humidity, ${fanText(s)}, light ${lightText(p, s).toLowerCase()}.${s.notes ? ` ${s.notes}` : ""}`)
       .join("\n");
     out.push(
       `## How to grow ${p.name} at home\n\nURL: ${SITE}/profiles/${p.id}\nSpecies: ${p.species || ""}\nUpdated: ${lastUpdated(p)}\n\n${directAnswer(p)}${p.summary ? ` ${p.summary}` : ""}\n\n### Conditions by stage\n\n${stages}${

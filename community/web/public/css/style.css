@@ -945,7 +945,8 @@ button.nav-toggle {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.stage-card-duration { grid-column: 1 / -1; }
+.stage-card-air { grid-column: 1 / -1; }
+.stage-card-air dd { overflow-wrap: break-word; }
 .stage-card-notes { margin: 0.55rem 0 0; color: var(--sl-ink-dim); font-size: 0.92rem; }
 
 @media (max-width: 719px) {
