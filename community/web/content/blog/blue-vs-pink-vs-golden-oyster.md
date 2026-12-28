@@ -9,6 +9,7 @@ answer: Pick the oyster that matches your room. Grow blue oyster if the room run
 species: blue-oyster, pink-oyster, golden-oyster
 related:
   - How long does it take to grow mushrooms? | /guides/how-long-to-grow-mushrooms
+  - Species finder | /tools/species-finder
   - How to fruit an oyster mushroom kit | /blog/how-to-fruit-an-oyster-mushroom-kit
   - Grow oyster mushrooms on coffee grounds | /blog/grow-oyster-mushrooms-on-coffee-grounds
   - Grow timeline calculator | /tools/grow-timeline
@@ -28,6 +29,8 @@ That matters more than any other choice you make. A small chamber or a tote on a
 - **Normal to warm room**, about 18 to 24 °C (64 to 75 °F): golden oyster, kept indoors.
 - **Warm room or summer with no air conditioning**, 24 °C (75 °F) and up: pink oyster.
 - **First grow ever**: blue oyster, unless your room is warm. Then pink.
+
+If you want a ranked pick from room temperature, experience, and setup, use the [species finder](/tools/species-finder).
 
 ## How do blue, pink and golden oyster compare side by side?
 

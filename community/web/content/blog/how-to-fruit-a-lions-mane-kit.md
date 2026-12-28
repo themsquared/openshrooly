@@ -9,6 +9,7 @@ answer: Cut one small X in a colonized kit, keep the air around it very damp, gi
 species: lions-mane
 related:
   - Mushroom grow kit not growing | /guides/mushroom-grow-kit-not-growing
+  - Mushroom symptom diagnoser | /tools/diagnose
   - Humidity and fresh air | /guides/humidity-and-fresh-air
   - Do mushrooms need light? | /blog/do-mushrooms-need-light
   - Grow timeline calculator | /tools/grow-timeline
@@ -91,7 +92,7 @@ Our profile expects knobs within the 5 day pinning stage. If there is nothing a 
 - It sits in the dark, or in bright light all day and night.
 - The cut dried out or was never made.
 
-[Mushroom grow kit not growing](/guides/mushroom-grow-kit-not-growing) walks through each cause in order.
+[Mushroom grow kit not growing](/guides/mushroom-grow-kit-not-growing) walks through each cause in order. If you are looking at a color, smell, or patch you cannot place, tap through the [mushroom symptom diagnoser](/tools/diagnose).
 
 ## FAQ
 

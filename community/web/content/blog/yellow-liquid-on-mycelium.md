@@ -9,6 +9,7 @@ answer: Clear pale yellow or amber droplets beaded on healthy white mycelium are
 species: lions-mane, pearl-oyster, shiitake, reishi
 related:
   - Mushroom contamination guide | /guides/mushroom-contamination
+  - Mushroom symptom diagnoser | /tools/diagnose
   - Lion's mane growing profile | /profiles/lions-mane
   - Humidity and fresh air | /guides/humidity-and-fresh-air
   - Lion's mane turning yellow, pink or brown | /blog/lions-mane-turning-pink-yellow-or-brown
@@ -32,7 +33,7 @@ Use this table to separate benign exudate from a bacterial problem before you ch
 | Yellow lesions turning golden or chocolate brown on wet caps or pins, 2 to 3 mm deep | Bacterial blotch (Pseudomonas tolaasii) from standing surface moisture | Stop misting directly, drop humidity below 85% for 2 to 3 hours and raise airflow |
 | Yellow liquid next to green, grey or black fuzzy patches | Mold plus mycelium releasing defensive metabolites | Discard sealed; see the [mushroom contamination guide](/guides/mushroom-contamination) |
 
-If your block smells sour, fermented or foul, trust your nose over your eyes. Clean mycelium smells like fresh button mushrooms or damp forest soil. A bad smell means bacteria are already digesting the substrate.
+If your block smells sour, fermented or foul, trust your nose over your eyes. Clean mycelium smells like fresh button mushrooms or damp forest soil. A bad smell means bacteria are already digesting the substrate. If the table still leaves you unsure, tap through the [mushroom symptom diagnoser](/tools/diagnose).
 
 ## What the amber droplets actually are
 

@@ -160,7 +160,9 @@ test("free profile pages are full grow guides built only from profile data", () 
   assert.match(html, /<h1>How to grow Lion's Mane at home<\/h1>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/shroomlabs\.io\/profiles\/lions-mane">/);
   for (const stage of lion.stages) {
-    assert.ok(html.includes(`<th scope="row">${stage.name}</th><td>${stage.duration_days}</td><td>${stage.temperature_c} °C`), stage.id);
+    assert.ok(html.includes(`<th scope="row">${stage.name}</th><td>${stage.duration_days}</td>`), stage.id);
+    assert.ok(html.includes(`data-temp-c="${Number(stage.temperature_c)}"`), stage.id);
+    assert.ok(html.includes(`${stage.temperature_c} °C`), stage.id);
   }
   const fruit = lion.stages.find((s) => s.id === "fruiting");
   assert.match(html, new RegExp(`fruit at ${fruit.temperature_c} °C \\(\\d+ °F\\) and ${fruit.humidity_percent}% humidity`));

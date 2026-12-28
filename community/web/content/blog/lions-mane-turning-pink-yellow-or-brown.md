@@ -9,6 +9,7 @@ answer: Yellow means the head is aging or the air is too dry or drafty, so pick 
 species: lions-mane, lions-mane-dense-head
 related:
   - How to fruit a lion's mane grow kit | /blog/how-to-fruit-a-lions-mane-kit
+  - Mushroom symptom diagnoser | /tools/diagnose
   - Do mushrooms need light? | /blog/do-mushrooms-need-light
   - Dry, cracked or curled caps | /guides/dry-cracked-mushroom-caps
   - Humidity and fresh air | /guides/humidity-and-fresh-air
@@ -30,7 +31,7 @@ Lion's mane should be white. Every other color is the mushroom telling you somet
 | Brown all over, after picking | In the fridge or on the counter | Storage browning | Store colder and use sooner |
 | Brown, dry, crusty tips | On the block | Very dry air | Raise humidity |
 
-The rest of this post walks through each one with the numbers behind it.
+The rest of this post walks through each one with the numbers behind it. If the color does not match a row, tap through the [mushroom symptom diagnoser](/tools/diagnose).
 
 ## Why is my lion's mane turning pink?
 

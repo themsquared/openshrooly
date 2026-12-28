@@ -9,6 +9,7 @@ answer: The small black flies on a mushroom kit are almost always sciarid flies,
 species:
 related:
   - Is my mushroom block contaminated? | /guides/mushroom-contamination
+  - Mushroom symptom diagnoser | /tools/diagnose
   - Mushroom grow kit not growing? | /guides/mushroom-grow-kit-not-growing
   - Green mold on mushroom substrate | /blog/green-mold-on-mushroom-substrate
   - Humidity and fresh air | /guides/humidity-and-fresh-air
@@ -90,7 +91,7 @@ Throw it out if:
 - Pins keep aborting and stems are tunneled through.
 - Flies keep emerging from the block itself week after week, which means generations are breeding inside it.
 
-When in doubt, bag the block before you open it to look, so you do not release a cloud of adults onto your other kits. For other problems, start with [is my block contaminated](/guides/mushroom-contamination) and [why a kit is not growing](/guides/mushroom-grow-kit-not-growing).
+When in doubt, bag the block before you open it to look, so you do not release a cloud of adults onto your other kits. For other problems, start with [is my block contaminated](/guides/mushroom-contamination), [why a kit is not growing](/guides/mushroom-grow-kit-not-growing), or tap through the [mushroom symptom diagnoser](/tools/diagnose).
 
 ## FAQ
 

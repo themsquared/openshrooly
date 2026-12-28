@@ -85,6 +85,7 @@ ${table("Days per stage for each species, from their profiles", ["Mushroom", "Co
   ],
   related: [
     ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["Species finder", "/tools/species-finder"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
     ["Why are my mushrooms not pinning?", "/guides/mushrooms-not-pinning"],
     ["Conditions for every species", "/grow"],
@@ -149,6 +150,7 @@ const notGrowing = {
     { q: "Can a mushroom kit grow again?", a: "Yes. Most kits give two or three flushes with a rest and a cold soak between them, each smaller than the last." },
   ],
   related: [
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
     ["Why are my mushrooms not pinning?", "/guides/mushrooms-not-pinning"],
     ["How long does it take to grow mushrooms?", "/guides/how-long-to-grow-mushrooms"],
     ["Mushroom contamination", "/guides/mushroom-contamination"],

@@ -94,6 +94,21 @@ test("built pages carry BlogPosting JSON-LD, GA, a valid feed, sitemap and llms 
     assert.doesNotMatch(html, /[\u2013\u2014]/);
     const index = readFileSync(join(dir, "blog.html"), "utf8");
     assert.match(index, new RegExp(`href="/blog/${first.slug}"`));
+    assert.match(index, /class="blog-filters"/);
+    assert.match(index, /data-blog-search/);
+    assert.match(index, /data-blog-reset/);
+    assert.match(index, /Show all posts/);
+    assert.match(index, /:focus-visible\) label\[for="/);
+    assert.match(index, /<ol class="blog-list">/);
+    for (const p of posts) {
+      assert.match(index, new RegExp(`href="/blog/${p.slug}"`));
+      assert.match(index, new RegExp(`data-category="${p.category.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+    }
+    assert.match(index, /:has\(#blog-cat-/);
+    assert.match(index, /href="\/tools"/);
+    assert.doesNotMatch(index, /innerHTML/);
+    const lite = readFileSync(new URL("../public/js/lite.js", import.meta.url), "utf8");
+    assert.match(lite, /bindBlogFilters/);
     const feed = readFileSync(join(dir, "blog", "feed.xml"), "utf8");
     assert.match(feed, /^<\?xml/);
     assert.match(feed, new RegExp(`<link>https://shroomlabs.io/blog/${first.slug}</link>`));

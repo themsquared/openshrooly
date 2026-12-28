@@ -3,11 +3,23 @@
  * JavaScript and crawlers see real numbers. js/tools.js takes over the form in the browser.
  */
 import { airChanges, chamberLiters, flowLpm, REFERENCE_ACH, round, timeline } from "../../public/js/tool-math.js";
-import { airResult, esc, substrateResult, table, timelineResult } from "../../public/js/tool-render.js";
+import { airResult, diagnoseFormHtml, diagnoseOverviewHtml, esc, finderResult, stackCards, substrateResult, table, timelineResult, yieldResult } from "../../public/js/tool-render.js";
 import { SUBSTRATES, byIdSubstrate, containerWetGrams, substratePlan, batchWet, gramsText, waterText } from "../../public/js/substrate-math.js";
+import { AIR_PRESETS, DATE_PRESETS, SUBSTRATE_PRESETS } from "../../public/js/tool-state.js";
+import { DEFAULT_FILTERS, livePreviewText, rankSpecies, TEMP_BANDS } from "../../public/js/species-finder-math.js";
+import {
+  BE_EXPLAIN,
+  DEFAULT_INPUTS as YIELD_DEFAULTS,
+  POPULAR_SPECIES,
+  SETUPS,
+  SIZE_PRESETS,
+  calculateYield,
+  formatRangeLb,
+  livePreviewText as yieldLivePreview,
+} from "../../public/js/yield-calculator-math.js";
 import { link, toolSpecies } from "../guides/data.js";
 
-export const TOOLS_UPDATED = "2026-11-28";
+export const TOOLS_UPDATED = "2026-12-23";
 export const SPECIES = toolSpecies();
 const byId = (id) => SPECIES.find((s) => s.id === id);
 
@@ -23,6 +35,21 @@ function speciesSelect(id, selected) {
   return `<select id="${id}" name="species">${SPECIES.map((s) => `<option value="${s.id}"${s.id === selected ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>`;
 }
 
+function pills(name, legend, options, selected) {
+  return `<fieldset class="finder-pills"><legend>${esc(legend)}</legend>${options
+    .map(
+      ([value, label]) =>
+        `<label class="finder-pill"><input type="radio" name="${name}" value="${esc(value)}"${value === selected ? " checked" : ""}> ${esc(label)}</label>`
+    )
+    .join("")}</fieldset>`;
+}
+
+function presetButtons(presets, attr, legend) {
+  return `<fieldset class="finder-pills tool-presets"><legend>${esc(legend)}</legend>${presets
+    .map((p) => `<button type="button" class="finder-pill tool-preset" ${attr}="${esc(p.id)}">${esc(p.label)}</button>`)
+    .join("")}</fieldset>`;
+}
+
 /* ---------- grow timeline ---------- */
 
 const exampleSpecies = byId("pearl-oyster");
@@ -35,19 +62,20 @@ const growTimeline = {
   script: "/js/tools.js",
   title: "Mushroom grow timeline calculator: dates for every stage",
   h1: "Mushroom grow timeline calculator",
+  short: "Grow timeline",
+  sub: "Start date in. Harvest dates on your calendar.",
+  best: "Best for: kits and first blocks.",
   description: "Pick a mushroom and a start date to get the date each stage begins, its temperature, humidity, and light, and your harvest window. Add it to your calendar.",
+  lede: "Pick a mushroom and a start date. Get every stage on the calendar, plus a file for your phone.",
   answer: `Pick a mushroom and the day you start, and this calculator lists the date each stage begins, the temperature, humidity, fresh air, and light to use, and your first harvest window. Totals run from ${allTotals[0][1]} days for ${allTotals[0][0].name.toLowerCase()} to ${allTotals[allTotals.length - 1][1]} days for ${allTotals[allTotals.length - 1][0].name.toLowerCase()}. You can save every stage to your calendar as an .ics file.`,
   form: () => `<form class="tool-form card" id="tool-form" data-tool="grow-timeline" novalidate>
   <label for="tl-species">Mushroom</label>
   ${speciesSelect("tl-species", exampleSpecies.id)}
   <label for="tl-start">Start date</label>
   <input id="tl-start" name="start" type="date" required>
-  <fieldset class="tool-choice">
-    <legend>Starting from</legend>
-    <label class="toggle"><input type="radio" name="from" value="spawn" checked> A fresh block or bag (colonization ahead)</label>
-    <label class="toggle"><input type="radio" name="from" value="kit"> A fully colonized kit or block</label>
-  </fieldset>
-  <div class="tool-actions"><button type="submit" class="button">Show my dates</button><button type="button" class="button secondary" id="tl-ics" disabled>Add to calendar (.ics)</button></div>
+  ${presetButtons(DATE_PRESETS, "data-date-preset", "Jump to")}
+  ${pills("from", "Starting from", [["spawn", "Fresh block"], ["kit", "Colonized kit"]], "spawn")}
+  <div class="tool-actions"><button type="submit" class="button">Show my dates</button><button type="button" class="button secondary" id="tl-ics" disabled>Add to calendar (.ics)</button><button type="button" class="button secondary" id="tool-copy">Copy link</button></div>
 </form>`,
   result: () => timelineResult(exampleSpecies, examplePlan),
   sections: [
@@ -95,6 +123,9 @@ const growTimeline = {
     ["Mushroom substrate calculator", "/tools/substrate-calculator"],
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Species finder", "/tools/species-finder"],
+    ["Yield calculator", "/tools/yield-calculator"],
     ["All free grow tools", "/tools"],
   ],
 };
@@ -119,9 +150,14 @@ const freshAir = {
   script: "/js/tools.js",
   title: "Mushroom fresh air calculator: air changes per hour for your chamber",
   h1: "Mushroom fresh air and humidity planner",
+  short: "Fresh air planner",
+  sub: "Chamber size plus fan flow, in air changes.",
+  best: "Best for: monotubs, tents, and smart chambers.",
   description: "Enter your grow chamber size and fan flow to get air changes per hour, next to the humidity and fan cycle your mushroom needs. Works in cm or inches.",
+  lede: "Enter your chamber and fan. See air changes per hour next to the humidity your mushroom wants.",
   answer: `Enter your chamber size and fan flow, and this planner works out how many times an hour your fan replaces the air in the chamber, next to the humidity and fan cycle your mushroom's profile uses. Oyster growing rooms are commonly run at about ${REFERENCE_ACH.low} to ${REFERENCE_ACH.high} fresh air changes an hour while fruiting, so you get a number to compare against.`,
   form: () => `<form class="tool-form card" id="tool-form" data-tool="fresh-air-planner" novalidate>
+  ${presetButtons(AIR_PRESETS, "data-air-preset", "Chamber")}
   <div class="tool-grid">
     <div><label for="fa-species">Mushroom</label>${speciesSelect("fa-species", exampleSpecies.id)}</div>
     <div><label for="fa-stage">Stage</label><select id="fa-stage" name="stage">${exampleSpecies.stages
@@ -134,17 +170,18 @@ const freshAir = {
       <div><label for="fa-w">Width</label><input id="fa-w" name="w" type="number" inputmode="decimal" min="0" step="any" value="${EX.w}"></div>
       <div><label for="fa-h">Height</label><input id="fa-h" name="h" type="number" inputmode="decimal" min="0" step="any" value="${EX.h}"></div>
     </div>
-    <label for="fa-unit">Units</label><select id="fa-unit" name="unit"><option value="cm" selected>cm</option><option value="in">inches</option></select>
+    ${pills("unit", "Size units", [["cm", "cm"], ["in", "inches"]], EX.unit)}
   </fieldset>
   <div class="tool-grid">
     <div><label for="fa-flow">Fan flow</label><input id="fa-flow" name="flow" type="number" inputmode="decimal" min="0" step="any" value="${EX.flow}"></div>
     <div><label for="fa-flow-unit">Flow units</label><select id="fa-flow-unit" name="flowUnit"><option value="cfm" selected>CFM</option><option value="m3h">m³/h</option><option value="lpm">L/min</option></select></div>
   </div>
   <div class="tool-grid">
-    <div><label for="fa-run">Fan runs for (seconds)</label><input id="fa-run" name="run" type="number" inputmode="numeric" min="0" step="1" value="${exFruit.fan.run}"></div>
+    <div><label for="fa-run">Fan on (seconds)</label><input id="fa-run" name="run" type="number" inputmode="numeric" min="0" step="1" value="${exFruit.fan.run}"></div>
     <div><label for="fa-every">Every (minutes)</label><input id="fa-every" name="every" type="number" inputmode="numeric" min="0" step="1" value="${exFruit.fan.every}"></div>
   </div>
-  <p class="muted tool-note">The fan cycle fills in from the profile when you change the mushroom or stage. Use the flow printed on your fan's label or spec sheet.</p>
+  <div class="tool-actions"><button type="button" class="button secondary" id="tool-copy">Copy link</button></div>
+  <p class="muted tool-note">Fan cycle fills in from the profile. Use the flow on your fan's label.</p>
 </form>`,
   result: () => airResult(exampleSpecies, exFruit, exLiters, exAir),
   sections: [
@@ -194,6 +231,9 @@ const freshAir = {
     ["Leggy mushroom stems", "/guides/leggy-mushroom-stems"],
     ["Grow timeline calculator", "/tools/grow-timeline"],
     ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Species finder", "/tools/species-finder"],
+    ["Yield calculator", "/tools/yield-calculator"],
   ],
 };
 
@@ -212,10 +252,20 @@ export const SUBSTRATE_SOURCES = {
 
 const exSub = byIdSubstrate("cvg");
 const exPlan = substratePlan(exSub, batchWet(exSub), exSub.spawn.default);
-const recipeRows = SUBSTRATES.map((s) => {
+const recipeShare = (s) => {
   const total = batchWet(s);
   const dry = s.dry.map((d) => `${Math.round((d.g / total) * 100)}% ${d.name.toLowerCase()}`).join(", ");
-  return `<tr><th scope="row">${esc(s.short)}</th><td>${dry}${s.gypsum ? `, ${Math.round((s.gypsum / total) * 100)}% gypsum` : ""}${s.water ? `, ${Math.round((s.water / total) * 100)}% water` : ""}</td><td>${s.spawn.low === s.spawn.high ? s.spawn.low : `${s.spawn.low} to ${s.spawn.high}`}%</td><td>${s.species.map((id) => link(id)).join(", ")}</td></tr>`;
+  const extra = `${s.gypsum ? `, ${Math.round((s.gypsum / total) * 100)}% gypsum` : ""}${s.water ? `, ${Math.round((s.water / total) * 100)}% water` : ""}`;
+  const spawn = s.spawn.low === s.spawn.high ? `${s.spawn.low}%` : `${s.spawn.low} to ${s.spawn.high}%`;
+  return { dry: `${dry}${extra}`, spawn };
+};
+const recipeRows = SUBSTRATES.map((s) => {
+  const share = recipeShare(s);
+  return `<tr><th scope="row">${esc(s.short)}</th><td>${share.dry}</td><td>${share.spawn}</td><td>${s.species.map((id) => link(id)).join(", ")}</td></tr>`;
+});
+const recipeCardItems = SUBSTRATES.map((s) => {
+  const share = recipeShare(s);
+  return { title: esc(s.short), when: share.dry, detail: `Spawn ${share.spawn}`, note: s.species.map((id) => link(id)).join(", ") };
 });
 
 const substrateCalc = {
@@ -224,19 +274,20 @@ const substrateCalc = {
   sources: SUBSTRATE_SOURCES,
   title: "Free mushroom substrate calculator: CVG, Master's Mix, sawdust, straw",
   h1: "Mushroom substrate and spawn calculator",
+  short: "Substrate calculator",
+  sub: "Scale coir, water, and spawn to your tub.",
+  best: "Best for: CVG, Master's Mix, and straw.",
   description: "Free mushroom substrate and CVG calculator. Enter a tub size or wet weight and get ingredients, water to field capacity, gypsum, and spawn for any recipe.",
+  lede: "Pick a recipe and a tub size. Get every ingredient, the water, and the spawn to mix in.",
   answer: `This free mushroom substrate calculator, including a CVG calculator, scales a published recipe to your batch. Pick a substrate, enter your container size or the wet weight you want, and set a spawn rate. It lists each dry ingredient, the water to reach field capacity, the gypsum, and the grain spawn to mix in. One standard CVG batch, a 650 g coir brick, makes about ${gramsText(batchWet(exSub))} of wet substrate.`,
   form: () => `<form class="tool-form card" id="tool-form" data-tool="substrate-calculator" novalidate>
   <label for="sc-sub">Substrate</label>
   <select id="sc-sub" name="substrate">${SUBSTRATES.map((s) => `<option value="${s.id}"${s.id === exSub.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
-  <fieldset class="tool-choice">
-    <legend>Size by</legend>
-    <label class="toggle"><input type="radio" name="by" value="weight" checked> Target wet substrate weight</label>
-    <label class="toggle"><input type="radio" name="by" value="container"> Container or tub size</label>
-  </fieldset>
+  ${presetButtons(SUBSTRATE_PRESETS, "data-sub-preset", "Common batches")}
+  ${pills("by", "Size by", [["weight", "Wet weight"], ["container", "Tub size"]], "weight")}
   <div class="tool-grid" data-by="weight">
     <div><label for="sc-wet">Wet substrate weight</label><input id="sc-wet" name="wet" type="number" inputmode="decimal" min="0" step="any" value="${(batchWet(exSub) / 1000).toFixed(2)}"></div>
-    <div><label for="sc-wet-unit">Units</label><select id="sc-wet-unit" name="wetUnit"><option value="kg" selected>kg</option><option value="lb">lb</option></select></div>
+    <div>${pills("wetUnit", "Weight units", [["kg", "kg"], ["lb", "lb"]], "kg")}</div>
   </div>
   <div class="tool-grid three" data-by="container" hidden>
     <div><label for="sc-vol">Container size</label><input id="sc-vol" name="vol" type="number" inputmode="decimal" min="0" step="any" value="60"></div>
@@ -245,7 +296,8 @@ const substrateCalc = {
   </div>
   <label for="sc-spawn">Spawn rate (% of wet substrate)</label>
   <input id="sc-spawn" name="spawn" type="number" inputmode="decimal" min="0" max="100" step="any" value="${exSub.spawn.default}">
-  <p class="muted tool-note">Container sizing uses a rough packed density for each substrate. A monotub is usually filled 10 to 13 cm (4 to 5 in) deep, about a quarter of a 60 L tub. Weigh your first batch and switch to weight.</p>
+  <div class="tool-actions"><button type="button" class="button" id="sc-copy-recipe">Copy recipe</button><button type="button" class="button secondary" id="tool-copy">Copy link</button></div>
+  <p class="muted tool-note">A monotub is usually filled 10 to 13 cm (4 to 5 in) deep, about a quarter of a 60 L tub. Weigh your first batch.</p>
 </form>`,
   result: () => substrateResult(exPlan, SPECIES),
   app: { applicationCategory: "LifestyleApplication", operatingSystem: "Any device with a web browser" },
@@ -263,7 +315,8 @@ const substrateCalc = {
     {
       h2: "How does the substrate calculator work?",
       html: `<p>Each substrate starts from one published batch, listed in the sources. The calculator scales every ingredient by the same factor so the batch weighs what you asked for when wet. Spawn is added on top as a percent of the wet substrate weight.</p>
-${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spawn rate", "Grow profiles"], recipeRows)}`,
+${stackCards(recipeCardItems)}
+${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spawn rate", "Grow profiles"], recipeRows, { desktop: true })}`,
     },
     {
       h2: "CVG calculator: how much do I need for a 60 L monotub?",
@@ -301,8 +354,348 @@ ${table("Recipes by share of the wet batch weight", ["Substrate", "Recipe", "Spa
     ["Grow timeline calculator", "/tools/grow-timeline"],
     ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
     ["Mushroom growing temperature and humidity chart", "/grow"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Species finder", "/tools/species-finder"],
+    ["Yield calculator", "/tools/yield-calculator"],
     ["All free grow tools", "/tools"],
   ],
 };
 
-export const TOOL_PAGES = [substrateCalc, growTimeline, freshAir].map((t) => ({ ...t, updated: TOOLS_UPDATED, path: `/tools/${t.slug}` }));
+/* ---------- species finder ---------- */
+
+const finderByDays = [...SPECIES].sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));
+const finderFast = finderByDays[0];
+const finderSlow = finderByDays[finderByDays.length - 1];
+const finderBeginner = SPECIES.filter((s) => s.difficulty === "beginner");
+const finderExample = rankSpecies(SPECIES, DEFAULT_FILTERS);
+const radio = (name, value, label, selected) =>
+  `<label class="finder-pill"><input type="radio" name="${name}" value="${value}"${value === selected ? " checked" : ""}> ${label}</label>`;
+
+const speciesFinder = {
+  slug: "species-finder",
+  script: "/js/tools.js",
+  split: true,
+  title: "What mushroom should I grow? Species finder for your room",
+  h1: "What mushroom should I grow?",
+  short: "Species finder",
+  sub: "Rank a mushroom for your room.",
+  best: "Best for: picking a first grow.",
+  description: "Pick your room temperature, experience, setup, and goal to rank public culinary mushroom species from Shroom Labs grow profiles.",
+  lede: `Tap your room, experience, and setup. We rank ${SPECIES.length} public culinary mushrooms for you.`,
+  answer: `Answer four questions and this finder ranks ${SPECIES.length} public culinary grow profiles for your room, experience, setup, and goal. ${finderFast.name} is the fastest here at about ${finderFast.days} days. ${finderSlow.name} is the longest at about ${finderSlow.days} days. ${finderBeginner.length} species are tagged as a first grow.`,
+  form: () => `<a class="finder-live" id="sf-live" href="#tool-result">${esc(livePreviewText(finderExample))}</a>
+<form class="tool-form card finder-form" id="tool-form" data-tool="species-finder" novalidate>
+  <fieldset class="finder-pills">
+    <legend>Room temperature</legend>
+    ${radio("temp", "cool", TEMP_BANDS.cool.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "mild", TEMP_BANDS.mild.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "warm", TEMP_BANDS.warm.pill, DEFAULT_FILTERS.temp)}
+    ${radio("temp", "any", "Any temp", DEFAULT_FILTERS.temp)}
+  </fieldset>
+  <div class="finder-slider-row">
+    <label for="sf-f">Exact</label>
+    <input id="sf-f" name="f" type="range" min="55" max="80" step="1" value="${DEFAULT_FILTERS.roomF}" aria-valuemin="55" aria-valuemax="80" aria-valuenow="${DEFAULT_FILTERS.roomF}">
+    <span id="sf-f-out">${DEFAULT_FILTERS.roomF} F (${Math.round(((DEFAULT_FILTERS.roomF - 32) * 5) / 9)} C)</span>
+  </div>
+  <fieldset class="finder-pills">
+    <legend>Experience</legend>
+    ${radio("exp", "first", "First grow", DEFAULT_FILTERS.exp)}
+    ${radio("exp", "some", "Done a few", DEFAULT_FILTERS.exp)}
+    ${radio("exp", "challenge", "A challenge", DEFAULT_FILTERS.exp)}
+  </fieldset>
+  <fieldset class="finder-pills">
+    <legend>Setup</legend>
+    ${radio("setup", "kit", "Grow kit", DEFAULT_FILTERS.setup)}
+    ${radio("setup", "tub", "Monotub or tent", DEFAULT_FILTERS.setup)}
+    ${radio("setup", "chamber", "Smart chamber", DEFAULT_FILTERS.setup)}
+  </fieldset>
+  <fieldset class="finder-pills">
+    <legend>Goal</legend>
+    ${radio("goal", "fast", "Fastest harvest", DEFAULT_FILTERS.goal)}
+    ${radio("goal", "cook", "Best for cooking", DEFAULT_FILTERS.goal)}
+    ${radio("goal", "functional", "Functional", DEFAULT_FILTERS.goal)}
+    ${radio("goal", "any", "Any goal", DEFAULT_FILTERS.goal)}
+  </fieldset>
+  <div class="tool-actions finder-actions"><button type="button" class="button secondary" id="sf-reset">Reset</button><button type="button" class="button secondary" id="sf-copy">Copy link</button></div>
+</form>`,
+  result: () => finderResult(finderExample),
+  app: { type: "WebApplication", applicationCategory: "LifestyleApplication", operatingSystem: "Any device with a web browser" },
+  howto: {
+    name: "How to use the mushroom species finder",
+    description: "Rank public culinary mushroom profiles for your room, experience, setup, and goal.",
+    steps: [
+      "Choose your room temperature, or pick Any temp if a chamber can hold the setpoints.",
+      "Choose your experience: a first grow, a few grows, or a challenge.",
+      "Choose your setup: a grow kit, a monotub or tent, or a smart chamber.",
+      "Optionally pick a goal: fastest harvest, cooking, or functional and medicinal.",
+      "Open a top pick for the full grow profile, or send it to the grow timeline calculator.",
+    ],
+  },
+  sections: [
+    {
+      h2: "How does the species finder pick a mushroom?",
+      html: `<p>It scores every free culinary profile in this library. Room temperature is matched to that profile's fruiting temperature and its safe range. Experience follows the beginner, intermediate, and advanced tags on each profile. Setup prefers first-grow and oyster species for kits, keeps outdoor species down the list for indoor boxes, and treats a smart chamber as able to hold the setpoints. Goal then boosts fast harvests, cooking mushrooms, or medicinal species.</p>
+<p>The numbers on each card are the same days, fruiting temperature, and humidity published on the species page. ${link(finderFast.id)} is the fastest here at about ${finderFast.days} days. ${link(finderSlow.id)} is the longest at about ${finderSlow.days} days.</p>`,
+    },
+    {
+      h2: "Which mushroom should a beginner grow first?",
+      html: `<p>Start with an oyster or lion's mane kit in a room that matches the fruiting temperature. ${finderBeginner.map((s) => link(s.id)).join(", ")} are tagged beginner in this library. Set Experience to First grow and Setup to Countertop grow kit, then pick the temperature of the room you actually have.</p>
+<p>The full comparison is in <a href="/guides/easiest-mushrooms-to-grow">the easiest mushrooms to grow at home</a>.</p>`,
+    },
+    {
+      h2: "Does a warm room change the answer?",
+      html: `<p>Yes. Cool-fruiting oysters stall in a hot room, and warm-fruiting pink and golden oysters sulk in a cold one. If you cannot cool or heat the space, pick the species whose fruiting temperature is already close to the room. A smart chamber is the exception: choose Any temp, or set Setup to Smart chamber, and the finder stops treating room temperature as a limit.</p>`,
+    },
+    {
+      h2: "Which species does this finder rank?",
+      html: `<p>Only the free public culinary and functional profiles: the same species on <a href="/grow">the growing temperature and humidity chart</a>. Paid Chef's line methods stay out of the results.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: "Which mushroom should I grow at home?",
+      a: `Match the species to your room, experience, and setup. For a first grow from a kit, start with an oyster or lion's mane. In this library ${finderFast.name} is the fastest at about ${finderFast.days} days, and ${finderBeginner.length} species are tagged as a first grow.`,
+    },
+    {
+      q: "What temperature do mushrooms need to fruit?",
+      a: "It depends on the species. Cool-fruiting oysters like a cellar or a cool room. Pink and golden oysters want a warm room. Lion's mane sits in the middle. This finder uses the fruiting temperature and safe range from each free grow profile.",
+    },
+    {
+      q: "Can I grow mushrooms without a fruiting chamber?",
+      a: "Yes. A countertop kit on a kitchen counter or a monotub can fruit well if the room is close to the fruiting temperature and you keep humidity up. A smart chamber is for holding those numbers when the room will not.",
+    },
+    {
+      q: "How long until I harvest?",
+      a: `From the start of colonization to the end of the first harvest window, the free profiles run from ${finderFast.days} days for ${finderFast.name.toLowerCase()} to ${finderSlow.days} days for ${finderSlow.name.toLowerCase()}. Most oysters finish in under five weeks.`,
+    },
+    {
+      q: "Does this include every mushroom in the library?",
+      a: "No. The finder only ranks the free public culinary and functional grow profiles. Paid Chef's line methods are not ranked.",
+    },
+  ],
+  related: [
+    ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
+    ["Mushroom growing temperature and humidity chart", "/grow"],
+    ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["Mushroom substrate calculator", "/tools/substrate-calculator"],
+    ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
+    ["Grow kit vs monotub vs smart chamber", "/guides/grow-kit-vs-monotub-vs-smart-chamber"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Yield calculator", "/tools/yield-calculator"],
+    ["All free grow tools", "/tools"],
+  ],
+};
+
+/* ---------- symptom diagnoser ---------- */
+
+const diagnose = {
+  slug: "diagnose",
+  script: "/js/tools.js",
+  title: "Mushroom grow symptom diagnoser: mold, gnats, stalled kits",
+  h1: "Mushroom grow symptom diagnoser",
+  short: "Symptom diagnoser",
+  sub: "Tap what you see. Get the next step.",
+  best: "Best for: mold, stalls, and gnats.",
+  description: "Tap your grow stage and what you see. Get a plain-English cause, what to do next, and a link to the full guide. Built for a phone.",
+  answer: "Tap your grow stage, then what you see. Two or three taps later you get a likely cause, how urgent it is, and what to do next.",
+  form: () => diagnoseFormHtml(),
+  result: () => "",
+  app: {
+    type: "WebApplication",
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Any device with a web browser",
+    browserRequirements: "Requires JavaScript for the tap-by-tap flow",
+  },
+  howto: {
+    name: "How to use the mushroom symptom diagnoser",
+    description: "Name the stage and the symptom, then follow one check if the tool asks.",
+    steps: [
+      "Pick the grow stage, or Not sure if you do not know.",
+      "Pick the plain-language card that matches what you see or smell.",
+      "Answer the one extra check if it appears. It only shows up when it changes the advice.",
+      "Follow the next steps on the result card, then open the linked guide if you want the full story.",
+    ],
+  },
+  sections: [
+    {
+      h2: "What can this diagnoser tell me?",
+      html: `<p>It maps a stall, a color, or a smell to the guides we already published. It will not look at a photo or name a mold from a picture. It will tell you whether to wait, change the air or humidity, or bag the block and start over.</p>`,
+    },
+    {
+      h2: "Common grow symptoms at a glance",
+      html: `${diagnoseOverviewHtml()}
+<p class="muted">Tap through the tool if two causes could fit. One extra check, like a smell or a cotton swab, is what splits them.</p>`,
+    },
+    {
+      h2: "Can a chamber help me watch this?",
+      html: `<p>Yes. <a href="/coach">Grow Coach</a> reads a linked chamber and can help you watch humidity, temperature, and a photo while the next flush grows. The diagnoser itself stays free and works without an account.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: "Is green on my mushroom block mold?",
+      a: "Yes if the patch is green, blue-green, black, pink, or orange, or if the color wipes off on a dry cotton swab. White cottony growth and yellow or amber drops are normal. Bag a moldy block and do not eat from it.",
+    },
+    {
+      q: "Why is there yellow liquid on my mycelium?",
+      a: "Clear pale yellow or amber beads on white mycelium with an earthy smell are usually metabolites, not mold. Cloudy slime or a sour smell is bacteria. Trust your nose over your eyes.",
+    },
+    {
+      q: "Why is my mushroom grow kit not pinning?",
+      a: "Usually the block is not fully colonized, or it has not had a fruiting trigger: cooler air, fresh air, humidity, and light. Wait until it is white all the way through, then open it and give those four a week.",
+    },
+    {
+      q: "Why do my mushrooms have long stems and tiny caps?",
+      a: "Too much carbon dioxide from too little fresh air. Fan more often, open more holes, or check the chamber fan. Pale caps leaning toward a window mean they also need more light.",
+    },
+    {
+      q: "Is white fuzz on mushroom stems mold?",
+      a: "Usually not. White fuzz on stems is mycelium reaching for air. Add more fresh air. Green, gray, or powdery growth is mold.",
+    },
+    {
+      q: "Are the tiny flies on my kit a problem?",
+      a: "They are almost always fungus gnats. A few adults are an easy cleanup with sticky traps and covered openings. Larvae in the block, or gnats plus green mold, mean the kit is a loss.",
+    },
+    {
+      q: "Does this tool look at a photo of my grow?",
+      a: "No. It uses the stage and symptom you tap, plus one extra check when that check changes the advice. For a photo check on a linked chamber, use Grow Coach.",
+    },
+  ],
+  related: [
+    ["Is my mushroom block contaminated?", "/guides/mushroom-contamination"],
+    ["Mushroom grow kit not growing", "/guides/mushroom-grow-kit-not-growing"],
+    ["Why are my mushrooms not pinning?", "/guides/mushrooms-not-pinning"],
+    ["Long, leggy mushroom stems", "/guides/leggy-mushroom-stems"],
+    ["Dry or cracked mushroom caps", "/guides/dry-cracked-mushroom-caps"],
+    ["Humidity and fresh air", "/guides/humidity-and-fresh-air"],
+    ["Fresh air planner", "/tools/fresh-air-planner"],
+    ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["Species finder", "/tools/species-finder"],
+    ["Yield calculator", "/tools/yield-calculator"],
+    ["All free grow tools", "/tools"],
+  ],
+};
+
+/* ---------- yield, flush, and drying calculator ---------- */
+
+const yieldPill = (name, value, label, selected) =>
+  `<label class="finder-pill"><input type="radio" name="${name}" value="${value}"${value === selected ? " checked" : ""}> ${label}</label>`;
+
+const yieldExample = calculateYield(SPECIES, YIELD_DEFAULTS);
+const yieldWet = yieldExample.inputs.wet;
+
+const yieldCalc = {
+  slug: "yield-calculator",
+  script: "/js/tools.js",
+  split: true,
+  title: "Mushroom yield calculator: harvest, flushes, and drying",
+  h1: "Mushroom yield calculator",
+  short: "Yield calculator",
+  sub: "Block size in. Harvest estimate out.",
+  best: "Best for: kits, blocks, and monotubs.",
+  description: "Estimate a fresh and dried harvest from a kit or block. Pick a culinary mushroom, size, and setup for honest BE %, flushes, and a drying tip.",
+  lede: `Tap a mushroom and a block size. See a harvest range, flush by flush.`,
+  answer: `Pick a culinary mushroom, a kit or block size, and your setup. This calculator estimates a fresh harvest range from published biological efficiency bands, splits it across three flushes, and converts it to dried weight at about 10 to 1. A 5 lb ${yieldExample.species.name.toLowerCase()} kit on the counter is about ${yieldLivePreview(yieldExample).replace(/^Est\. total: /, "").replace(" · 3 flushes", "")} over three flushes.`,
+  form: () => `<a class="finder-live" id="yc-live" href="#tool-result">${esc(yieldLivePreview(yieldExample))}</a>
+<form class="tool-form card finder-form yield-form" id="tool-form" data-tool="yield-calculator" novalidate>
+  <fieldset class="finder-pills yield-popular">
+    <legend>Popular mushrooms</legend>
+    ${POPULAR_SPECIES.map((id) => {
+      const s = byId(id);
+      return yieldPill("quick", id, s.name, YIELD_DEFAULTS.species);
+    }).join("")}
+  </fieldset>
+  <label for="yc-species">All ${SPECIES.length} culinary species</label>
+  ${speciesSelect("yc-species", YIELD_DEFAULTS.species)}
+  <fieldset class="finder-pills yield-size">
+    <legend>Block / tub size</legend>
+    ${SIZE_PRESETS.map((s) => yieldPill("size", s.id, s.label, YIELD_DEFAULTS.size)).join("")}
+  </fieldset>
+  <div class="yield-weight-row">
+    <div>
+      <label for="yc-wet">Custom weight</label>
+      <input id="yc-wet" name="wet" type="number" inputmode="decimal" min="0.25" step="any" value="${yieldWet}">
+    </div>
+    <fieldset class="finder-pills yield-unit">
+      <legend>Units</legend>
+      ${yieldPill("unit", "lb", "lb", YIELD_DEFAULTS.unit)}
+      ${yieldPill("unit", "kg", "kg", YIELD_DEFAULTS.unit)}
+    </fieldset>
+  </div>
+  <fieldset class="finder-pills yield-setup">
+    <legend>Setup / experience</legend>
+    ${SETUPS.map((s) => yieldPill("setup", s.id, s.label, YIELD_DEFAULTS.setup)).join("")}
+  </fieldset>
+  <div class="tool-actions finder-actions"><button type="button" class="button secondary" id="yc-copy">Copy link</button></div>
+</form>`,
+  result: () => yieldResult(yieldExample),
+  app: { type: "WebApplication", applicationCategory: "LifestyleApplication", operatingSystem: "Any device with a web browser" },
+  howto: {
+    name: "How to use the mushroom yield calculator",
+    description: "Estimate fresh and dried harvest from a kit, block, or tub.",
+    steps: [
+      "Pick a culinary mushroom, or choose one from the full list of public profiles.",
+      "Tap a block size, or type a custom substrate weight in pounds or kilograms.",
+      "Choose your setup: a countertop kit, a tent or monotub, or a dialed-in chamber.",
+      "Read the fresh and dried harvest range, biological efficiency, and grocery value estimate.",
+      "Open the species profile, grow timeline, or substrate calculator for the next step.",
+    ],
+  },
+  sections: [
+    {
+      h2: "What is biological efficiency?",
+      html: `<p>${esc(BE_EXPLAIN)} Grocery kits are sold by wet weight. These ranges are for home grows, so they sit below the 150 to 200% figures some supplemented sawdust rooms publish.</p>
+<p>Setup changes the range. A countertop kit is usually the low side. A tent or monotub is the baseline. A dialed-in chamber helps, but it does not double the block.</p>`,
+    },
+    {
+      h2: "How much does a 5 lb mushroom block yield?",
+      html: (() => {
+        const kit = calculateYield(SPECIES, { species: "blue-oyster", size: "block5", setup: "kit", unit: "lb" });
+        const mane = calculateYield(SPECIES, { species: "lions-mane", size: "block5", setup: "kit", unit: "lb" });
+        return `<p>It depends on the mushroom and how you fruit it. A 5 lb ${link("blue-oyster")} kit on the counter is about ${esc(formatRangeLb(kit.fresh.lowLb, kit.fresh.highLb, "lb"))} fresh over three flushes. ${link("lions-mane")} on the same kit is closer to ${esc(formatRangeLb(mane.fresh.lowLb, mane.fresh.highLb, "lb"))}. Later flushes are smaller: about 55 to 65% on flush 1, 25 to 30% on flush 2, and 10 to 15% on flush 3.</p>`;
+      })(),
+    },
+    {
+      h2: "How do I dry the harvest?",
+      html: `<p>Most culinary mushrooms are about 90% water, so 10 lb fresh dries to about 1 lb. Use a dehydrator. The calculator prints a temperature and a time range for the species you picked. They are done when a piece snaps, not bends. Store in an airtight jar away from light.</p>`,
+    },
+    {
+      h2: "What is the grocery value based on?",
+      html: `<p>It multiplies the fresh harvest range by a US specialty-mushroom retail band for that species, the kind of price you see at a grocery or farmers market, not a restaurant invoice. It is an estimate. Button mushrooms cost less than lion's mane. Treat it as a sense of scale, not a receipt.</p>`,
+    },
+  ],
+  faq: [
+    {
+      q: "How much yield from a 5 lb mushroom block?",
+      a: `A 5 lb wet block is about 2 lb of dry substrate. At 50 to 90% biological efficiency, that is about 1 to 1.8 lb of fresh oysters from a countertop kit, less for lion's mane or shiitake. A tent or a chamber can land a bit higher, still usually under 3 lb for that size.`,
+    },
+    {
+      q: "What is biological efficiency for mushrooms?",
+      a: BE_EXPLAIN,
+    },
+    {
+      q: "How many flushes can I get from a block?",
+      a: "Most home blocks give two or three flushes. The first flush is about 55 to 65% of the total, the second about 25 to 30%, and the third about 10 to 15%. After that the block is usually spent.",
+    },
+    {
+      q: "What is the fresh to dry ratio for mushrooms?",
+      a: "About 10 to 1 for most culinary mushrooms. Ten pounds fresh dries to about one pound. Dense stems like king oyster sit closer to 9 to 1. Woody species like reishi keep more of their weight.",
+    },
+    {
+      q: "Does this include every mushroom in the library?",
+      a: "No. It only uses the free public culinary and functional grow profiles, the same 24 species as the species finder. Paid Chef's line methods are not included.",
+    },
+  ],
+  related: [
+    ["Species finder", "/tools/species-finder"],
+    ["Grow timeline calculator", "/tools/grow-timeline"],
+    ["Mushroom substrate calculator", "/tools/substrate-calculator"],
+    ["Mushroom growing temperature and humidity chart", "/grow"],
+    ["Fresh air and humidity planner", "/tools/fresh-air-planner"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Easiest mushrooms to grow at home", "/guides/easiest-mushrooms-to-grow"],
+    ["All free grow tools", "/tools"],
+  ],
+};
+
+export const TOOL_PAGES = [speciesFinder, diagnose, yieldCalc, substrateCalc, growTimeline, freshAir].map((t) => ({ ...t, updated: TOOLS_UPDATED, path: `/tools/${t.slug}` }));

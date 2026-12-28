@@ -30,7 +30,7 @@
   <url><loc>https://shroomlabs.io/ai/smart-mushroom-grow-box-humidity-and-fresh-air</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://shroomlabs.io/ai/ai-grow-coach-vs-manual-monitoring</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://shroomlabs.io/ai/can-ai-identify-mushrooms</loc><lastmod>2026-11-21</lastmod></url>
-  <url><loc>https://shroomlabs.io/grow</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://shroomlabs.io/grow</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://shroomlabs.io/chefs-line</loc><lastmod>2026-10-27</lastmod></url>
   <url><loc>https://shroomlabs.io/guides/grow-mushrooms-at-home</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://shroomlabs.io/guides/easiest-mushrooms-to-grow</loc><lastmod>2026-12-07</lastmod></url>
@@ -46,56 +46,61 @@
   <url><loc>https://shroomlabs.io/guides/mushroom-grow-kit-not-growing</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://shroomlabs.io/guides/ac-infinity-mushroom-fruiting-chamber</loc><lastmod>2026-11-03</lastmod></url>
   <url><loc>https://shroomlabs.io/guides/lykyn-mushroom-grow-box-outside-control</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/tools</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://shroomlabs.io/tools/substrate-calculator</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://shroomlabs.io/tools/grow-timeline</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://shroomlabs.io/tools/fresh-air-planner</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://shroomlabs.io/tools</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/tools/species-finder</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/tools/diagnose</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/tools/yield-calculator</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/tools/substrate-calculator</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/tools/grow-timeline</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/tools/fresh-air-planner</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://shroomlabs.io/grow-log</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/beech-shimeji</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/beech-shimeji-bouquet</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/black-oyster</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/blue-oyster</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/button-cremini</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/chestnut</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/chestnut-long-stem</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/cordyceps-militaris</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/cordyceps-high-color</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/elm-oyster</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/enoki</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/golden-enoki</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/golden-oyster</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/golden-oyster-deep-yellow</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/king-oyster</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/king-oyster-thick-stem</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/lions-mane</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/lions-mane-dense-head</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/maitake</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/morel</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/nameko</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/pearl-oyster</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/pearl-oyster-baby-clusters</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/pearl-oyster-dark-cap</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/pink-oyster</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/pink-oyster-bright</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/pioppino</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/reishi</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/shiitake</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/shiitake-flower-cap</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/shiitake-donko</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/turkey-tail</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/wine-cap</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/wood-ear</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/wood-ear-dark</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/yellow-oyster</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/acadian-coast</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/b-plus</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/golden-teacher</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/jedi-mind-fuck</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/penis-envy</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/p-cyanescens</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/p-natalensis</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/profiles/treasure-coast</loc><lastmod>2026-11-15</lastmod></url>
-  <url><loc>https://shroomlabs.io/blog</loc><lastmod>2026-12-21</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/beech-shimeji</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/beech-shimeji-bouquet</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/black-oyster</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/blue-oyster</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/button-cremini</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/chestnut</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/chestnut-long-stem</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/cordyceps-militaris</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/cordyceps-high-color</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/elm-oyster</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/enoki</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/golden-enoki</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/golden-oyster</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/golden-oyster-deep-yellow</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/king-oyster</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/king-oyster-thick-stem</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/lions-mane</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/lions-mane-dense-head</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/maitake</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/morel</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/nameko</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/pearl-oyster</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/pearl-oyster-baby-clusters</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/pearl-oyster-dark-cap</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/pink-oyster</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/pink-oyster-bright</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/pioppino</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/reishi</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/shiitake</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/shiitake-flower-cap</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/shiitake-donko</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/turkey-tail</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/wine-cap</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/wood-ear</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/wood-ear-dark</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/yellow-oyster</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/acadian-coast</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/b-plus</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/golden-teacher</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/jedi-mind-fuck</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/penis-envy</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/p-cyanescens</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/p-natalensis</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/profiles/treasure-coast</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://shroomlabs.io/blog</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://shroomlabs.io/blog/how-to-store-fresh-mushrooms</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://shroomlabs.io/blog/how-to-cook-lions-mane</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://shroomlabs.io/blog/psilocybe-cyanescens-research-overview</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://shroomlabs.io/blog/yellow-liquid-on-mycelium</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://shroomlabs.io/blog/fungus-gnats-in-mushroom-grow</loc><lastmod>2026-12-16</lastmod></url>

@@ -9,6 +9,7 @@ answer: Let the block colonize in the dark, rest it under low light until the ou
 species: shiitake, shiitake-donko, shiitake-flower-cap
 related:
   - Mushroom grow kit not growing | /guides/mushroom-grow-kit-not-growing
+  - Mushroom symptom diagnoser | /tools/diagnose
   - Do mushrooms need light? | /blog/do-mushrooms-need-light
   - Grow timeline calculator | /tools/grow-timeline
   - Humidity and fresh air | /guides/humidity-and-fresh-air
@@ -130,7 +131,7 @@ Most stalled shiitake blocks are one of these:
 - It is in the dark or sealed in a tote with no air.
 - It was soaked again right after a harvest with no rest.
 
-[Mushroom grow kit not growing](/guides/mushroom-grow-kit-not-growing) walks through each of these causes in order.
+[Mushroom grow kit not growing](/guides/mushroom-grow-kit-not-growing) walks through each of these causes in order. If the block looks moldy, slimy, or stalled in a way this list does not cover, tap through the [mushroom symptom diagnoser](/tools/diagnose).
 
 ## FAQ
 

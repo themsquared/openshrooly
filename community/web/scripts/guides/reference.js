@@ -112,6 +112,8 @@ const glossary = {
   ],
   related: [
     ["How to grow mushrooms at home", "/guides/grow-mushrooms-at-home"],
+    ["Mushroom symptom diagnoser", "/tools/diagnose"],
+    ["Species finder", "/tools/species-finder"],
     ["Humidity and fresh air for mushrooms", "/guides/humidity-and-fresh-air"],
     ["Mushrooms not pinning", "/guides/mushrooms-not-pinning"],
     ["Is this mold?", "/guides/mushroom-contamination"],

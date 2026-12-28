@@ -85,26 +85,50 @@ export function foldLine(line) {
   return out.join("\r\n ");
 }
 
-/** An .ics calendar with one all-day event per stage. `now` is injectable for tests. */
+function pushEvent(lines, { uid, stamp, start, end, summary, description, url }) {
+  lines.push(
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${icsDay(start)}`,
+    `DTEND;VALUE=DATE:${icsDay(end + DAY)}`,
+    `SUMMARY:${icsText(summary)}`,
+    `DESCRIPTION:${icsText(description)}`,
+    `URL:${url}`,
+    "TRANSP:TRANSPARENT",
+    "END:VEVENT"
+  );
+}
+
+/** An .ics calendar with one all-day event per stage plus the harvest window. `now` is injectable for tests. */
 export function buildIcs(species, plan, { site = "https://shroomlabs.io", now = Date.now() } = {}) {
   const stamp = new Date(now).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const url = `${site}/profiles/${species.id}`;
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Shroom Labs//Grow timeline//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const start0 = plan.rows[0]?.start;
   for (const r of plan.rows) {
     if (r.start === undefined) continue;
-    const what = r.id === plan.harvest.id ? `${r.name} and first harvest` : r.name;
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${species.id}-${r.id}-${icsDay(plan.rows[0].start)}@shroomlabs.io`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${icsDay(r.start)}`,
-      `DTEND;VALUE=DATE:${icsDay(r.end + DAY)}`,
-      `SUMMARY:${icsText(`${species.name}: ${what}`)}`,
-      `DESCRIPTION:${icsText(`Day ${r.from} to ${r.to}. ${tempText(r.c)}, ${r.rh}% humidity, ${fanLine(r)}, ${lightLine(r)}. ${url}`)}`,
-      `URL:${url}`,
-      "TRANSP:TRANSPARENT",
-      "END:VEVENT"
-    );
+    pushEvent(lines, {
+      uid: `${species.id}-${r.id}-${icsDay(start0)}@shroomlabs.io`,
+      stamp,
+      start: r.start,
+      end: r.end,
+      summary: `${species.name}: ${r.name}`,
+      description: `Day ${r.from} to ${r.to}. ${tempText(r.c)}, ${r.rh}% humidity, ${fanLine(r)}, ${lightLine(r)}. ${url}`,
+      url,
+    });
+  }
+  const h = plan.harvest;
+  if (h?.start !== undefined) {
+    pushEvent(lines, {
+      uid: `${species.id}-harvest-${icsDay(start0)}@shroomlabs.io`,
+      stamp,
+      start: h.start,
+      end: h.end,
+      summary: `${species.name}: expected harvest`,
+      description: `First harvest window, day ${h.from} to ${h.to}. Pick each cluster when it is ready. ${url}`,
+      url,
+    });
   }
   lines.push("END:VCALENDAR");
   return lines.map(foldLine).join("\r\n") + "\r\n";

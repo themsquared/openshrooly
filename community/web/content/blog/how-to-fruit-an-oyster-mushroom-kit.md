@@ -9,6 +9,7 @@ answer: Cut the bag open on a fully white kit, keep the cut face damp but never 
 species: pearl-oyster, blue-oyster
 related:
   - Mushroom grow kit not growing | /guides/mushroom-grow-kit-not-growing
+  - Mushroom symptom diagnoser | /tools/diagnose
   - Do mushrooms need light? | /blog/do-mushrooms-need-light
   - Grow timeline calculator | /tools/grow-timeline
   - Fresh air and humidity planner | /tools/fresh-air-planner
@@ -95,7 +96,7 @@ After the first harvest, pull off any stem bits left in the cut and let the bloc
 
 ## If your oyster kit is not fruiting
 
-Give it two weeks from the day you open it. If nothing has happened by then, the cause is almost always one of the same few things: the block was not fully colonized, the room is too warm, the cut dried out, there is too little fresh air, or it sits in a dark cupboard. [Mushroom grow kit not growing](/guides/mushroom-grow-kit-not-growing) walks through them in order, and [why your mushrooms are not pinning](/guides/mushrooms-not-pinning) covers fruiting triggers in more depth.
+Give it two weeks from the day you open it. If nothing has happened by then, the cause is almost always one of the same few things: the block was not fully colonized, the room is too warm, the cut dried out, there is too little fresh air, or it sits in a dark cupboard. [Mushroom grow kit not growing](/guides/mushroom-grow-kit-not-growing) walks through them in order, [why your mushrooms are not pinning](/guides/mushrooms-not-pinning) covers fruiting triggers in more depth, and the [mushroom symptom diagnoser](/tools/diagnose) turns what you see into a next step.
 
 ## FAQ
 

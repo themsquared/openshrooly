@@ -95,6 +95,13 @@ export const SUBSTRATES = [
 
 export const byIdSubstrate = (id) => SUBSTRATES.find((s) => s.id === id) || SUBSTRATES[0];
 
+/** First published recipe that lists this species, or null if the calculator has no match. */
+export function substrateForSpecies(speciesId) {
+  const id = String(speciesId || "");
+  if (!id) return null;
+  return SUBSTRATES.find((s) => s.species.includes(id)) || null;
+}
+
 export const VOLUME_UNITS = { l: 1, qt: 0.946352946, gal: 3.785411784 };
 
 /** Batch wet weight in grams: dry ingredients, gypsum, and water. */
