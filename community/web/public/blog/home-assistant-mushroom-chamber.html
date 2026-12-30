@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--SEO_HEAD-->
+  <title>Home Assistant for a mushroom chamber: alerts and automations | Shroom Labs</title>
+  <meta name="description" content="Connect an ESPHome mushroom fruiting chamber to Home Assistant. Copy a dashboard, humidity and CO2 alerts, and an automation that follows a grow profile.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://shroomlabs.io/blog/home-assistant-mushroom-chamber">
+  <meta property="og:site_name" content="Shroom Labs">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Home Assistant for a mushroom chamber: alerts and automations | Shroom Labs">
+  <meta property="og:description" content="Connect an ESPHome mushroom fruiting chamber to Home Assistant. Copy a dashboard, humidity and CO2 alerts, and an automation that follows a grow profile.">
+  <meta property="og:url" content="https://shroomlabs.io/blog/home-assistant-mushroom-chamber">
+  <meta property="og:image" content="https://shroomlabs.io/og/blog/home-assistant-mushroom-chamber.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Home Assistant for a mushroom chamber: alerts and automations | Shroom Labs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Home Assistant for a mushroom chamber: alerts and automations | Shroom Labs">
+  <meta name="twitter:description" content="Connect an ESPHome mushroom fruiting chamber to Home Assistant. Copy a dashboard, humidity and CO2 alerts, and an automation that follows a grow profile.">
+  <meta name="twitter:image" content="https://shroomlabs.io/og/blog/home-assistant-mushroom-chamber.jpg">
+  <meta property="article:published_time" content="2026-12-30">
+  <meta property="article:modified_time" content="2026-12-30">
+  <meta property="article:author" content="Shroom Labs">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Article","BlogPosting"],"@id":"https://shroomlabs.io/blog/home-assistant-mushroom-chamber#article","headline":"Home Assistant for a mushroom chamber: dashboards, alerts and automations","description":"Connect an ESPHome mushroom fruiting chamber to Home Assistant. Copy a dashboard, humidity and CO2 alerts, and an automation that follows a grow profile.","abstract":"Add your ESPHome mushroom chamber to Home Assistant through the ESPHome integration, then build a dashboard and alerts from its sensors. Leave humidity, fan and light control on the ESP32, and use Home Assistant to watch the chamber and switch stages. For pearl oyster, our profile is 14 days of colonization at 90% humidity, 5 days of pinning at 93% and 10 days of fruiting at 88%. The copy and paste examples below show those readings, warn you about dry air or high CO2, and change stages on that schedule.","url":"https://shroomlabs.io/blog/home-assistant-mushroom-chamber","mainEntityOfPage":"https://shroomlabs.io/blog/home-assistant-mushroom-chamber","image":"https://shroomlabs.io/og/blog/home-assistant-mushroom-chamber.jpg","inLanguage":"en","datePublished":"2026-12-30","dateModified":"2026-12-30","articleSection":"Chamber builds","author":{"@type":"Person","name":"Mike Moore","url":"https://shroomlabs.io/about"},"publisher":{"@type":"Organization","@id":"https://shroomlabs.io/#org","name":"Shroom Labs","url":"https://shroomlabs.io/","logo":{"@type":"ImageObject","@id":"https://shroomlabs.io/#logo","url":"https://shroomlabs.io/icons/icon-512.png","contentUrl":"https://shroomlabs.io/icons/icon-512.png","width":512,"height":512,"caption":"Shroom Labs"}},"isPartOf":{"@type":"Blog","@id":"https://shroomlabs.io/blog#blog","name":"Shroom Labs blog","url":"https://shroomlabs.io/blog"},"citation":["https://shroomlabs.io/profiles/pearl-oyster","https://shroomlabs.io/profiles/lions-mane","https://shroomlabs.io/profiles/shiitake","https://github.com/themsquared/openshrooly/blob/main/esphome/openshrooly.yaml","https://github.com/themsquared/openshrooly/blob/main/esphome/components/sensors.yaml","https://github.com/themsquared/openshrooly/blob/main/esphome/components/selects.yaml","https://github.com/themsquared/openshrooly/blob/main/esphome/components/controls.yaml","https://github.com/themsquared/openshrooly/blob/main/docs/SECURITY.md","https://www.home-assistant.io/integrations/esphome/","https://www.home-assistant.io/docs/configuration/customizing-entities/","https://www.home-assistant.io/dashboards/dashboards/","https://www.home-assistant.io/dashboards/vertical-stack/","https://www.home-assistant.io/dashboards/gauge/","https://www.home-assistant.io/dashboards/tile/","https://www.home-assistant.io/dashboards/entities/","https://www.home-assistant.io/dashboards/history-graph/","https://www.home-assistant.io/integrations/recorder/","https://www.home-assistant.io/docs/automation/yaml/","https://www.home-assistant.io/docs/automation/editor/","https://www.home-assistant.io/triggers/template/","https://www.home-assistant.io/triggers/numeric_state/","https://www.home-assistant.io/triggers/state/","https://www.home-assistant.io/triggers/time_pattern/","https://www.home-assistant.io/triggers/homeassistant/","https://www.home-assistant.io/docs/templating/states/","https://www.home-assistant.io/docs/templating/dates-and-times/","https://www.home-assistant.io/building-blocks/if/","https://www.home-assistant.io/building-blocks/variables/","https://www.home-assistant.io/docs/automation/building-blocks/","https://www.home-assistant.io/actions/select.select_option/","https://www.home-assistant.io/actions/number.set_value/","https://www.home-assistant.io/integrations/input_datetime/","https://www.home-assistant.io/integrations/input_boolean/","https://companion.home-assistant.io/docs/notifications/notifications-basic/","https://www.home-assistant.io/actions/persistent_notification.create/","https://esphome.io/components/api/","https://esphome.io/components/wifi/","https://esphome.io/components/switch/","https://sensirion.com/media/documents/48C4B7FB/64C134E7/Sensirion_SCD4x_Datasheet.pdf","https://ucanr.edu/sites/default/files/2012-05/144772.pdf","https://projects.sare.org/media/pdf/F/u/n/FungiAlly_Oyster_booklet_Final-1.pdf"],"about":[{"@type":"Thing","name":"Pleurotus ostreatus","url":"https://shroomlabs.io/profiles/pearl-oyster"},{"@type":"Thing","name":"Hericium erinaceus","url":"https://shroomlabs.io/profiles/lions-mane"},{"@type":"Thing","name":"Lentinula edodes","url":"https://shroomlabs.io/profiles/shiitake"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shroomlabs.io/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://shroomlabs.io/blog"},{"@type":"ListItem","position":3,"name":"Home Assistant for a mushroom chamber: dashboards, alerts and automations","item":"https://shroomlabs.io/blog/home-assistant-mushroom-chamber"}],"@id":"https://shroomlabs.io/blog/home-assistant-mushroom-chamber#breadcrumb"},{"@type":"FAQPage","@id":"https://shroomlabs.io/blog/home-assistant-mushroom-chamber#faq","mainEntity":[{"@type":"Question","name":"Does Home Assistant work with an ESPHome mushroom chamber without the internet?","acceptedAnswer":{"@type":"Answer","text":"Yes, on your local network. Home Assistant talks to ESPHome devices directly through the native API, and the ESP32 runs its own control loops. The light schedule in our build uses an internet time server to set its clock."}},{"@type":"Question","name":"Why does my dashboard card say the entity was not found?","acceptedAnswer":{"@type":"Answer","text":"The entity ID in the card does not match your Home Assistant. Look up the right ID under Settings, then Devices & services, then Entities. An area name at the front of the ID is a common difference."}},{"@type":"Question","name":"Can I get alerts if the humidifier runs out of water?","acceptedAnswer":{"@type":"Answer","text":"Yes, indirectly. The low humidity alert tells you the chamber is drying out, which is what happens when the mist maker runs dry. The DIY build has no water level sensor."}},{"@type":"Question","name":"Should Home Assistant switch the humidifier directly?","acceptedAnswer":{"@type":"Answer","text":"Leave that to the ESP32 if you built the chamber from our ESPHome example. The board already controls humidity with minimum on and off times and turns the humidifier off if the sensor stops reporting."}},{"@type":"Question","name":"Do I have to change stages automatically?","acceptedAnswer":{"@type":"Answer","text":"No. Picking the stage by hand is fine and lets you go by what the block looks like. The dashboard and the humidity alerts work either way."}}],"isPartOf":{"@id":"https://shroomlabs.io/#website"}},{"@type":"HowTo","@id":"https://shroomlabs.io/blog/home-assistant-mushroom-chamber#howto","name":"How to set up Home Assistant for a mushroom chamber","step":[{"@type":"HowToStep","position":1,"text":"Flash the ESP32 with the YAML from the ESP32 and ESPHome build, and connect it to the same network as Home Assistant."},{"@type":"HowToStep","position":2,"text":"In Home Assistant, open Settings, then Devices & services. Add the discovered ESPHome device, or add the ESPHome integration yourself and enter the board's address. Enter the API encryption key if Home Assistant asks for it."},{"@type":"HowToStep","position":3,"text":"Open Settings, then Devices & services, then Entities, and compare the chamber's entity IDs with the list below. Rename them to match, or change the IDs in each example."},{"@type":"HowToStep","position":4,"text":"Make a new dashboard under Settings, then Dashboards, and add the dashboard card below."},{"@type":"HowToStep","position":5,"text":"Add each automation under Settings, then Automations & scenes. Create a new automation, choose Edit in YAML from its menu, paste the example and save."},{"@type":"HowToStep","position":6,"text":"Test the alerts with an empty chamber before you put a block in."}]}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RKQ4CBEZWY"></script>
+  <script src="/js/ga.js" defer></script>
+  <!--/SEO_HEAD-->
+  <link rel="alternate" type="application/rss+xml" title="Shroom Labs blog" href="https://shroomlabs.io/blog/feed.xml">
+  <link rel="preload" href="/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!--PWA-->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#07110e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Shroom Labs">
+  <script src="/js/pwa.js?v=2" defer></script>
+  <!--/PWA-->
+  <script src="/js/config.js"></script>
+</head>
+<body data-page="blog">
+  <!--CHROME_HEADER-->
+  <div class="grain" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header" data-chrome="header">
+    <a class="brand" href="/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 16h16l2-2-3-6-7-4-7 4-3 6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M11 16l-1.5 6 2.5 2.4h4l2.3-2.5L16.8 16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Shroom Labs<small>Works with Shrooly devices running OpenShrooly.</small></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Site"><a href="/install" class="nav-install">Install on your Shrooly</a><a href="/">Profiles</a><a href="/grow">Grow guides</a><a href="/faq">FAQ</a><a href="/docs">Docs</a><span id="session-nav"></span></nav>
+  </header>
+  <!--/CHROME_HEADER-->
+  <main id="main">
+    <article class="profile-page guide-page blog-post">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blog">Blog</a></li><li aria-current="page">Home Assistant for a mushroom chamber: dashboards, alerts and automations</li></ol></nav>
+      <p class="eyebrow">Chamber builds</p>
+      <h1>Home Assistant for a mushroom chamber: dashboards, alerts and automations</h1>
+      <p class="updated muted">By <a href="/about" rel="author">Mike Moore</a>. Published <time datetime="2026-12-30">December 30, 2026</time>.</p>
+      <p class="lede answer-first">Add your ESPHome mushroom chamber to Home Assistant through the ESPHome integration, then build a dashboard and alerts from its sensors. Leave humidity, fan and light control on the ESP32, and use Home Assistant to watch the chamber and switch stages. For pearl oyster, our profile is 14 days of colonization at 90% humidity, 5 days of pinning at 93% and 10 days of fruiting at 88%. The copy and paste examples below show those readings, warn you about dry air or high CO2, and change stages on that schedule.</p>
+      
+      <h2 id="let-the-esp32-run-the-chamber">Let the ESP32 run the chamber</h2>
+      <p>The examples here use the board from our <a href="/blog/esp32-esphome-mushroom-fruiting-chamber">ESP32 and ESPHome fruiting chamber build</a>. That board runs its own humidity, fan and light loops. Its Stage select loads the colonization, pinning or fruiting settings from our <a href="/profiles/pearl-oyster">pearl oyster profile</a>.</p>
+      <ul><li><strong>Colonization, 14 days:</strong> 90% humidity, fan for 15 seconds every 60 minutes at 20%, no light, room at 24 °C (75 °F).</li><li><strong>Pinning, 5 days:</strong> 93% humidity, fan for 35 seconds every 15 minutes at 35%, 12 hours of light, room at 18 °C (64 °F).</li><li><strong>Fruiting, 10 days:</strong> 88% humidity, fan for 40 seconds every 10 minutes at 45%, 12 hours of light, room at 16 °C (61 °F).</li></ul>
+      <p>That build has no heater or cooler, so keep the chamber in a room near the temperature for each stage. The <a href="/tools/grow-timeline">grow timeline</a> turns these stage lengths into dates.</p>
+      <p>Home Assistant should pick the stage, not fight the board over the humidifier. If both switch the same device, it gets hard to tell why the chamber is wet or dry. The alerts below only send messages.</p>
+      <h2 id="how-to-set-up-home-assistant-for-a-mushroom-chamber">How to set up Home Assistant for a mushroom chamber</h2>
+      <ol><li>Flash the ESP32 with the YAML from the ESP32 and ESPHome build, and connect it to the same network as Home Assistant.</li><li>In Home Assistant, open Settings, then Devices &amp; services. Add the discovered ESPHome device, or add the ESPHome integration yourself and enter the board's address. Enter the API encryption key if Home Assistant asks for it.</li><li>Open Settings, then Devices &amp; services, then Entities, and compare the chamber's entity IDs with the list below. Rename them to match, or change the IDs in each example.</li><li>Make a new dashboard under Settings, then Dashboards, and add the dashboard card below.</li><li>Add each automation under Settings, then Automations &amp; scenes. Create a new automation, choose Edit in YAML from its menu, paste the example and save.</li><li>Test the alerts with an empty chamber before you put a block in.</li></ol>
+      <p>To copy an automation, paste everything in its code block into the YAML editor. Do not edit <code>automations.yaml</code> by hand. Home Assistant's docs say the UI manages that file. The examples use the current <code>triggers</code>, <code>conditions</code> and <code>actions</code> keys. If you find an older tutorial with <code>trigger</code>, <code>condition</code> and <code>action</code> at the top, or with <code>service</code> instead of <code>action</code>, it is using the older syntax.</p>
+      <h2 id="check-the-entity-ids">Check the entity IDs</h2>
+      <p>The build names the device <code>fruiting-chamber</code>, with the friendly name <code>Fruiting chamber</code>. Each line below gives the name in the ESPHome YAML and the entity ID Home Assistant usually creates when the device has no area.</p>
+      <ul><li>Humidity: <code>sensor.fruiting_chamber_humidity</code></li><li>Temperature: <code>sensor.fruiting_chamber_temperature</code></li><li>CO2: <code>sensor.fruiting_chamber_co2</code></li><li>Stage: <code>select.fruiting_chamber_stage</code></li><li>Auto mode: <code>switch.fruiting_chamber_auto_mode</code></li><li>Humidifier: <code>switch.fruiting_chamber_humidifier</code></li><li>Grow light: <code>light.fruiting_chamber_grow_light</code></li><li>Target humidity: <code>number.fruiting_chamber_target_humidity</code></li><li>CO2 limit: <code>number.fruiting_chamber_co2_limit</code></li></ul>
+      <p>Current Home Assistant versions put the area at the front of new entity IDs by default, so a device in an area called Basement will have different IDs. Trust the IDs on your Entities page. If you built the chamber without a CO2 sensor, delete every line and card that mentions <code>co2</code>, and skip the CO2 alert.</p>
+      <h2 id="a-dashboard-for-the-chamber">A dashboard for the chamber</h2>
+      <p>This card puts the readings at the top, the controls in the middle and recent history at the bottom. Edit your new dashboard, add a card such as an Entities card, open its code editor and replace the contents with this YAML.</p>
+      <pre class="blog-code" data-lang="yaml"><code>type: vertical-stack
+title: Fruiting chamber
+cards:
+  - type: gauge
+    name: Humidity
+    entity: sensor.fruiting_chamber_humidity
+    min: 60
+    max: 100
+    segments:
+      - from: 0
+        color: var(--error-color)
+      - from: 83
+        color: var(--success-color)
+      - from: 96
+        color: var(--warning-color)
+  - type: gauge
+    name: CO2
+    entity: sensor.fruiting_chamber_co2
+    min: 0
+    max: 2000
+    segments:
+      - from: 0
+        color: var(--success-color)
+      - from: 800
+        color: var(--warning-color)
+      - from: 1200
+        color: var(--error-color)
+  - type: tile
+    entity: sensor.fruiting_chamber_temperature
+    name: Temperature
+  - type: entities
+    title: Controls
+    show_header_toggle: false
+    entities:
+      - entity: select.fruiting_chamber_stage
+        name: Stage
+      - entity: switch.fruiting_chamber_auto_mode
+        name: Auto mode
+      - entity: number.fruiting_chamber_target_humidity
+        name: Target humidity
+      - entity: number.fruiting_chamber_co2_limit
+        name: CO2 limit
+      - entity: switch.fruiting_chamber_humidifier
+        name: Humidifier
+      - entity: light.fruiting_chamber_grow_light
+        name: Grow light
+  - type: history-graph
+    title: Humidity, last 24 hours
+    hours_to_show: 24
+    entities:
+      - entity: sensor.fruiting_chamber_humidity
+        name: Humidity
+      - entity: number.fruiting_chamber_target_humidity
+        name: Target
+  - type: history-graph
+    title: CO2, last 24 hours
+    hours_to_show: 24
+    entities:
+      - entity: sensor.fruiting_chamber_co2
+        name: CO2</code></pre>
+      <p>The humidity gauge runs from 60 to 100%. The build lets you set a humidity target from 60 to 96%. Its colors are only a guide. The low edge, 83%, is 5 points under the 88% fruiting target. The ESP32 itself runs the fan when humidity goes over 96%.</p>
+      <p>The CO2 gauge turns to a warning color at 800 ppm, the build's default CO2 limit, and red at 1,200 ppm. The SARE funded oyster guide says to keep CO2 under 800 ppm and says oysters may not fruit above about 1,200 ppm. The top of the gauge, 2,000 ppm, is the highest CO2 limit the build lets you set.</p>
+      <p>Look at the graphs after the humidifier and fan change over. If humidity keeps dropping each time the fan runs and does not come back, the box may leak or the fan may run too long. Our <a href="/guides/humidity-and-fresh-air">humidity and fresh air guide</a> and the <a href="/tools/fresh-air-planner">fresh air planner</a> help you sort that out. Home Assistant keeps detailed history for 10 days by default.</p>
+      <h2 id="alerts-for-humidity-and-co2">Alerts for humidity and CO2</h2>
+      <p>Install the Home Assistant Companion app on your phone and allow notifications. Then replace <code>notify.mobile_app_my_phone</code> in each example with your phone's action, which starts with <code>notify.mobile_app_</code>.</p>
+      <p>The wait times and the 5 point margin below are starting settings. Change them after you have watched your own chamber for a while. Opening the lid drops humidity for a short time, and waiting keeps that from buzzing your phone.</p>
+      <h3>Low humidity</h3>
+      <p>This alert compares the reading with the current target, so it follows the stage. During pinning the target is 93%, and the alert starts timing below 88%. During fruiting the target is 88%, and the alert starts timing below 83%.</p>
+      <pre class="blog-code" data-lang="yaml"><code>alias: Fruiting chamber low humidity
+triggers:
+  - trigger: template
+    value_template: &gt;-
+      {{ is_state('switch.fruiting_chamber_auto_mode', 'on')
+         and has_value('sensor.fruiting_chamber_humidity')
+         and has_value('number.fruiting_chamber_target_humidity')
+         and (states('sensor.fruiting_chamber_humidity') | float(0))
+             &lt; (states('number.fruiting_chamber_target_humidity') | float(0)) - 5 }}
+    for:
+      minutes: 30
+actions:
+  - action: notify.mobile_app_my_phone
+    data:
+      title: Fruiting chamber is drying out
+      message: &gt;-
+        Humidity is {{ states('sensor.fruiting_chamber_humidity') | float(0) | round(0) | int }}%.
+        The target is {{ states('number.fruiting_chamber_target_humidity') | float(0) | round(0) | int }}%.
+        Check the water and the humidifier.
+mode: single</code></pre>
+      <p>The <code>has_value</code> checks stop a missing reading from looking like dry air. With nothing reporting, converting the state with a fallback of 0 would send a false low humidity alert. A separate offline alert, further down, covers missing readings. The automation also stays quiet when Auto mode is off.</p>
+      <h3>High humidity</h3>
+      <pre class="blog-code" data-lang="yaml"><code>alias: Fruiting chamber high humidity
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.fruiting_chamber_humidity
+    above: 96
+    for:
+      minutes: 30
+conditions:
+  - condition: state
+    entity_id: switch.fruiting_chamber_auto_mode
+    state: &quot;on&quot;
+actions:
+  - action: notify.mobile_app_my_phone
+    data:
+      title: Fruiting chamber is too wet
+      message: &quot;Humidity has been over 96% for 30 minutes. Check the humidifier and move the sensor if mist is landing on it.&quot;
+mode: single</code></pre>
+      <p>The 96% mark is where the ESP32 already runs the fan to dry the box. If humidity stays there for half an hour, check whether the humidifier is stuck on and whether the sensor is getting wet.</p>
+      <h3>High CO2</h3>
+      <pre class="blog-code" data-lang="yaml"><code>alias: Fruiting chamber high CO2
+triggers:
+  - trigger: template
+    value_template: &gt;-
+      {{ is_state('switch.fruiting_chamber_auto_mode', 'on')
+         and states('select.fruiting_chamber_stage') in ['Pinning', 'Fruiting']
+         and has_value('sensor.fruiting_chamber_co2')
+         and has_value('number.fruiting_chamber_co2_limit')
+         and (states('sensor.fruiting_chamber_co2') | float(0))
+             &gt; (states('number.fruiting_chamber_co2_limit') | float(0)) }}
+    for:
+      minutes: 30
+actions:
+  - action: notify.mobile_app_my_phone
+    data:
+      title: Fruiting chamber CO2 is high
+      message: &gt;-
+        CO2 is {{ states('sensor.fruiting_chamber_co2') | float(0) | round(0) | int }} ppm.
+        Check that the fan runs and that the air holes are clear.
+mode: single</code></pre>
+      <p>This one only runs during pinning and fruiting. University of California guidance gives much higher CO2 during oyster colonization, then less than 600 ppm at pinning and cropping. That is stricter than our build's default. If you want the fan to react sooner, lower the CO2 limit on the dashboard. The ESP32 accepts 500 to 2,000 ppm. Longer stems and smaller caps on oysters are another sign to look at fresh air. See <a href="/guides/leggy-mushroom-stems">long, leggy mushroom stems</a>.</p>
+      <p>The CO2 sensor itself has limits. Sensirion rates the SCD4x for non condensing air from 0 to 95% RH, so keep it out of the mist. More on choosing and mounting one is in <a href="/blog/co2-sensor-for-mushroom-chamber">CO2 sensor for a mushroom chamber</a>.</p>
+      <h3>Chamber offline</h3>
+      <pre class="blog-code" data-lang="yaml"><code>alias: Fruiting chamber offline
+triggers:
+  - trigger: template
+    value_template: &quot;{{ not is_number(states('sensor.fruiting_chamber_humidity')) }}&quot;
+    for:
+      minutes: 15
+actions:
+  - action: notify.mobile_app_my_phone
+    data:
+      title: Fruiting chamber has no humidity reading
+      message: &quot;Home Assistant has had no humidity reading for 15 minutes. Check the chamber's power, Wi-Fi and humidity sensor.&quot;
+mode: single</code></pre>
+      <h3>What these alerts will not catch</h3>
+      <p>Each alert sends a message once, when the problem has lasted for the wait time. It resets after the reading goes back to normal. If a problem is already there when Home Assistant sets up a template trigger, that trigger waits until the condition has been false and then true again. Reloading automations or restarting Home Assistant also resets a wait that is already timing. Check the dashboard after a restart.</p>
+      <p>To check that the offline alert reaches your phone, shorten its wait to 1 minute, save it, unplug the empty chamber's board and wait. Then plug the board back in and put the wait back to 15 minutes.</p>
+      <p>If you do not want phone alerts, use a notification inside Home Assistant instead. Replace the whole action, from <code>- action:</code> to the end of its <code>data</code>, with this, and give each alert its own <code>notification_id</code>:</p>
+      <pre class="blog-code" data-lang="yaml"><code>- action: persistent_notification.create
+  data:
+    title: Check the fruiting chamber
+    message: The fruiting chamber needs attention. Open its dashboard.
+    notification_id: fruiting_chamber_alert</code></pre>
+      <h2 id="automate-the-grow-profile">Automate the grow profile</h2>
+      <p>Colonized blocks do not all finish on the same day. The safest way to change stages is to look at the block and pick the next stage on the dashboard. If you want Home Assistant to follow the dates, use the automation below and turn it off when the block needs more or less time.</p>
+      <h3>Add the start date and a switch for the schedule</h3>
+      <p>Add these helpers to <code>configuration.yaml</code>. If that file already has <code>input_datetime:</code> or <code>input_boolean:</code>, add only the indented lines under the existing key. Then restart Home Assistant.</p>
+      <pre class="blog-code" data-lang="yaml"><code>input_datetime:
+  mushroom_grow_start:
+    name: Mushroom grow start
+    has_date: true
+    has_time: false
+
+input_boolean:
+  mushroom_grow_auto:
+    name: Mushroom grow automatic stages</code></pre>
+      <p>Both helpers keep their values across a restart. The schedule starts off. Leave it off until you have set the start date.</p>
+      <h3>Change stages by date</h3>
+      <p>The day you enter counts as day 0. After 14 days the automation picks Pinning. After 5 more days, on day 19, it picks Fruiting. This matches the <a href="/profiles/pearl-oyster">pearl oyster profile</a>.</p>
+      <pre class="blog-code" data-lang="yaml"><code>alias: Fruiting chamber follow pearl oyster profile
+triggers:
+  - trigger: time_pattern
+    minutes: &quot;/15&quot;
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id:
+      - input_datetime.mushroom_grow_start
+      - input_boolean.mushroom_grow_auto
+      - select.fruiting_chamber_stage
+conditions:
+  - condition: state
+    entity_id: input_boolean.mushroom_grow_auto
+    state: &quot;on&quot;
+  - condition: template
+    value_template: &gt;-
+      {{ has_value('input_datetime.mushroom_grow_start')
+         and states('select.fruiting_chamber_stage') in ['Colonization', 'Pinning', 'Fruiting'] }}
+actions:
+  - variables:
+      wanted_stage: &gt;-
+        {% set day = (now().date() - strptime(states('input_datetime.mushroom_grow_start'), '%Y-%m-%d').date()).days %}
+        {{ 'Inactive' if day &lt; 0 or day &gt;= 29
+           else ('Colonization' if day &lt; 14
+           else ('Pinning' if day &lt; 19 else 'Fruiting')) }}
+  - if:
+      - condition: template
+        value_template: &gt;-
+          {{ wanted_stage in ['Colonization', 'Pinning', 'Fruiting']
+             and not is_state('select.fruiting_chamber_stage', wanted_stage) }}
+    then:
+      - action: select.select_option
+        target:
+          entity_id: select.fruiting_chamber_stage
+        data:
+          option: &quot;{{ wanted_stage }}&quot;
+      - action: notify.mobile_app_my_phone
+        data:
+          title: Fruiting chamber changed stage
+          message: &quot;The chamber was told to change to {{ wanted_stage }}. Check the block and the room temperature.&quot;
+mode: single</code></pre>
+      <p>The automation checks every 15 minutes. If the chamber is offline, it does nothing and tries again later, including when the Stage entity comes back online. That check matters because Home Assistant skips an unavailable target without failing the automation. The automation only changes the stage when the current stage is different, so tuning a single setting during a stage does not get overwritten.</p>
+      <p>It also overrides a stage you pick by hand while the schedule is on. Turn the schedule off first if you want to move early because pins have appeared, or wait longer because the block is not fully white. At day 29, the end of the fruiting stage, the schedule stops changing the chamber. Harvest when the caps flatten and the edges just begin to turn up, as the pearl oyster profile describes. Turn the schedule off before you put in a new block, set the new start date, then turn it on again.</p>
+      <p>Add this card to the dashboard to control it:</p>
+      <pre class="blog-code" data-lang="yaml"><code>type: entities
+title: Grow schedule
+show_header_toggle: false
+entities:
+  - entity: input_datetime.mushroom_grow_start
+    name: Grow start date
+  - entity: input_boolean.mushroom_grow_auto
+    name: Automatic stage changes</code></pre>
+      <h3>Change the CO2 limit with the stage</h3>
+      <p>If you want different CO2 limits for pinning and fruiting, this automation sets the limit when the stage changes. It works whether you change the stage by hand or with the schedule. The values below are examples: 600 ppm for pinning, the level in the University of California guide, and 800 ppm for fruiting, the build's default. The CO2 limit does not change when the ESP32's Stage select loads a stage.</p>
+      <pre class="blog-code" data-lang="yaml"><code>alias: Fruiting chamber CO2 limit by stage
+triggers:
+  - trigger: state
+    entity_id: select.fruiting_chamber_stage
+    to:
+      - Pinning
+      - Fruiting
+actions:
+  - action: number.set_value
+    target:
+      entity_id: number.fruiting_chamber_co2_limit
+    data:
+      value: &quot;{{ 600 if is_state('select.fruiting_chamber_stage', 'Pinning') else 800 }}&quot;
+mode: single</code></pre>
+      <p>Notice that this also runs if the chamber comes back online into Pinning or Fruiting, because the trigger only looks at the new state. That resets any limit you had changed by hand. If you often tune the limit yourself, skip this automation.</p>
+      <h3>Use another species</h3>
+      <p>Our <a href="/profiles/lions-mane">lion's mane profile</a> is 16 days of colonization, 5 days of pinning at 94% humidity and 12 days of fruiting at 90%. Our <a href="/profiles/shiitake">shiitake profile</a> adds a browning stage and a cold shock outside the chamber, so the three stage schedule does not fit it as written.</p>
+      <p>For lion's mane, first copy its values into the Stage select in the ESP32 YAML. Then change the day numbers in the schedule: Pinning starts on day 16, Fruiting on day 21, and the grow ends on day 33.</p>
+      <h2 id="if-home-assistant-or-wi-fi-goes-down">If Home Assistant or Wi-Fi goes down</h2>
+      <p>The ESP32 does not need Home Assistant to switch the humidifier, fan or light. Only the alerts and the scheduled stage changes stop while Home Assistant is down.</p>
+      <p>ESPHome does restart the board by default after 15 minutes with no connected API client, and after 15 minutes with no Wi-Fi. The restarts help the board recover from a stuck connection. The build turns every load off at boot, and Auto mode tries to restore its previous state. Our own firmware for supported chambers turns off the API restart by setting <code>reboot_timeout: 0s</code>. If your Home Assistant server is often down for a long time, you can add the same line under the existing <code>api:</code> key in the ESP32 YAML:</p>
+      <pre class="blog-code" data-lang="yaml"><code>api:
+  encryption:
+    key: !secret api_key
+  reboot_timeout: 0s</code></pre>
+      <p>Edit the <code>api:</code> block you already have. Do not add a second one.</p>
+      <h2 id="a-shrooly-running-our-firmware">A Shrooly running our firmware</h2>
+      <p>If you have a Shrooly, you can <a href="/install">install our firmware</a> and add that chamber through the same ESPHome integration. The chamber makes its own encryption key. Sign in at <code>/security</code> on the chamber's local web page to copy it.</p>
+      <p>Do not paste the DIY dashboard onto a Shrooly without changing the IDs. Our firmware publishes Humidity, Temperature and Water Level sensors, and a Target Humidity number. Its Grow Phase select only changes what the display shows. It does not change humidity, fan or light. To run a full profile on a Shrooly, send the profile from a Hub as described in our <a href="/docs">docs</a>, and use Home Assistant for the dashboard and alerts.</p>
+      <h2 id="faq">FAQ</h2>
+      <h3>Does Home Assistant work with an ESPHome mushroom chamber without the internet?</h3>
+      <p>Yes, on your local network. Home Assistant talks to ESPHome devices directly through the native API, and the ESP32 runs its own control loops. The light schedule in our build uses an internet time server to set its clock.</p>
+      <h3>Why does my dashboard card say the entity was not found?</h3>
+      <p>The entity ID in the card does not match your Home Assistant. Look up the right ID under Settings, then Devices &amp; services, then Entities. An area name at the front of the ID is a common difference.</p>
+      <h3>Can I get alerts if the humidifier runs out of water?</h3>
+      <p>Yes, indirectly. The low humidity alert tells you the chamber is drying out, which is what happens when the mist maker runs dry. The DIY build has no water level sensor.</p>
+      <h3>Should Home Assistant switch the humidifier directly?</h3>
+      <p>Leave that to the ESP32 if you built the chamber from our ESPHome example. The board already controls humidity with minimum on and off times and turns the humidifier off if the sensor stops reporting.</p>
+      <h3>Do I have to change stages automatically?</h3>
+      <p>No. Picking the stage by hand is fine and lets you go by what the block looks like. The dashboard and the humidity alerts work either way.</p>
+      <h2 id="sources">Sources</h2>
+      <ul><li><a href="https://shroomlabs.io/profiles/pearl-oyster" rel="noopener">Shroom Labs pearl oyster grow profile</a></li><li><a href="https://shroomlabs.io/profiles/lions-mane" rel="noopener">Shroom Labs lion's mane grow profile</a></li><li><a href="https://shroomlabs.io/profiles/shiitake" rel="noopener">Shroom Labs shiitake grow profile</a></li><li><a href="https://github.com/themsquared/openshrooly/blob/main/esphome/openshrooly.yaml" rel="noopener">OpenShrooly firmware configuration</a></li><li><a href="https://github.com/themsquared/openshrooly/blob/main/esphome/components/sensors.yaml" rel="noopener">OpenShrooly firmware sensors</a></li><li><a href="https://github.com/themsquared/openshrooly/blob/main/esphome/components/selects.yaml" rel="noopener">OpenShrooly firmware selects</a></li><li><a href="https://github.com/themsquared/openshrooly/blob/main/esphome/components/controls.yaml" rel="noopener">OpenShrooly firmware controls</a></li><li><a href="https://github.com/themsquared/openshrooly/blob/main/docs/SECURITY.md" rel="noopener">OpenShrooly firmware: connecting Home Assistant</a></li><li><a href="https://www.home-assistant.io/integrations/esphome/" rel="noopener">Home Assistant ESPHome integration</a></li><li><a href="https://www.home-assistant.io/docs/configuration/customizing-entities/" rel="noopener">Home Assistant entity IDs</a></li><li><a href="https://www.home-assistant.io/dashboards/dashboards/" rel="noopener">Home Assistant managing dashboards</a></li><li><a href="https://www.home-assistant.io/dashboards/vertical-stack/" rel="noopener">Home Assistant vertical stack card</a></li><li><a href="https://www.home-assistant.io/dashboards/gauge/" rel="noopener">Home Assistant gauge card</a></li><li><a href="https://www.home-assistant.io/dashboards/tile/" rel="noopener">Home Assistant tile card</a></li><li><a href="https://www.home-assistant.io/dashboards/entities/" rel="noopener">Home Assistant entities card</a></li><li><a href="https://www.home-assistant.io/dashboards/history-graph/" rel="noopener">Home Assistant history graph card</a></li><li><a href="https://www.home-assistant.io/integrations/recorder/" rel="noopener">Home Assistant recorder</a></li><li><a href="https://www.home-assistant.io/docs/automation/yaml/" rel="noopener">Home Assistant automations in YAML</a></li><li><a href="https://www.home-assistant.io/docs/automation/editor/" rel="noopener">Home Assistant automation editor</a></li><li><a href="https://www.home-assistant.io/triggers/template/" rel="noopener">Home Assistant template trigger</a></li><li><a href="https://www.home-assistant.io/triggers/numeric_state/" rel="noopener">Home Assistant numeric state trigger</a></li><li><a href="https://www.home-assistant.io/triggers/state/" rel="noopener">Home Assistant state trigger</a></li><li><a href="https://www.home-assistant.io/triggers/time_pattern/" rel="noopener">Home Assistant time pattern trigger</a></li><li><a href="https://www.home-assistant.io/triggers/homeassistant/" rel="noopener">Home Assistant start trigger</a></li><li><a href="https://www.home-assistant.io/docs/templating/states/" rel="noopener">Home Assistant template states</a></li><li><a href="https://www.home-assistant.io/docs/templating/dates-and-times/" rel="noopener">Home Assistant template dates and times</a></li><li><a href="https://www.home-assistant.io/building-blocks/if/" rel="noopener">Home Assistant if-then action</a></li><li><a href="https://www.home-assistant.io/building-blocks/variables/" rel="noopener">Home Assistant variables</a></li><li><a href="https://www.home-assistant.io/docs/automation/building-blocks/" rel="noopener">Home Assistant building blocks</a></li><li><a href="https://www.home-assistant.io/actions/select.select_option/" rel="noopener">Home Assistant select option action</a></li><li><a href="https://www.home-assistant.io/actions/number.set_value/" rel="noopener">Home Assistant number set value action</a></li><li><a href="https://www.home-assistant.io/integrations/input_datetime/" rel="noopener">Home Assistant date and time helper</a></li><li><a href="https://www.home-assistant.io/integrations/input_boolean/" rel="noopener">Home Assistant toggle helper</a></li><li><a href="https://companion.home-assistant.io/docs/notifications/notifications-basic/" rel="noopener">Home Assistant Companion app notifications</a></li><li><a href="https://www.home-assistant.io/actions/persistent_notification.create/" rel="noopener">Home Assistant persistent notifications</a></li><li><a href="https://esphome.io/components/api/" rel="noopener">ESPHome native API</a></li><li><a href="https://esphome.io/components/wifi/" rel="noopener">ESPHome Wi-Fi</a></li><li><a href="https://esphome.io/components/switch/" rel="noopener">ESPHome switches</a></li><li><a href="https://sensirion.com/media/documents/48C4B7FB/64C134E7/Sensirion_SCD4x_Datasheet.pdf" rel="noopener">Sensirion SCD4x datasheet</a></li><li><a href="https://ucanr.edu/sites/default/files/2012-05/144772.pdf" rel="noopener">UC ANR, Cultivating Mushrooms on Small Family Farms</a></li><li><a href="https://projects.sare.org/media/pdf/F/u/n/FungiAlly_Oyster_booklet_Final-1.pdf" rel="noopener">SARE and FungiAlly, Oyster mushroom cultivation guide</a></li></ul>
+      <h2>Grow guides for the species in this post</h2><ul class="faq-links"><li><a href="/profiles/pearl-oyster">How to grow Pearl Oyster</a> <span class="muted">(Pleurotus ostreatus)</span></li><li><a href="/profiles/lions-mane">How to grow Lion's Mane</a> <span class="muted">(Hericium erinaceus)</span></li><li><a href="/profiles/shiitake">How to grow Shiitake</a> <span class="muted">(Lentinula edodes)</span></li></ul>
+      <h2>Keep reading</h2><ul class="faq-links"><li><a href="/blog/esp32-esphome-mushroom-fruiting-chamber">Build a fruiting chamber with an ESP32 and ESPHome</a></li><li><a href="/guides/humidity-and-fresh-air">Humidity and fresh air for mushrooms</a></li><li><a href="/tools/grow-timeline">Grow timeline</a></li><li><a href="/tools/fresh-air-planner">Fresh air planner</a></li><li><a href="/blog/co2-sensor-for-mushroom-chamber">CO2 sensor for a mushroom chamber</a></li><li><a href="/docs">Shroom Labs docs</a></li><li><a href="/install">Install on a Shrooly</a></li><li><a href="/profiles/pearl-oyster">Pearl oyster growing profile</a></li></ul>
+      <h2>More from the blog</h2><ul class="faq-links"><li><a href="/blog/martha-tent-setup-for-mushrooms">How do you set up a martha tent for mushrooms?</a></li><li><a href="/blog/how-to-store-fresh-mushrooms">How to store fresh mushrooms</a></li><li><a href="/blog/yellow-liquid-on-mycelium">Yellow liquid on mycelium: metabolites or trouble?</a></li></ul>
+      <p class="muted"><a href="/blog">All posts</a> · <a href="/blog/feed.xml">RSS feed</a></p>
+    </article></main>
+  <!--CHROME_FOOTER-->
+  <footer class="site-footer" data-chrome="footer">
+    <p>Works with Shrooly devices running OpenShrooly.</p>
+    <nav class="footer-nav" aria-label="Footer"><a href="/install" class="nav-install">Install on your Shrooly</a><a href="/">Profiles</a><a href="/grow">Grow guides</a><a href="/faq">FAQ</a><a href="/docs">Docs</a><a href="/blog">Blog</a><a href="/chambers">Chambers</a><a href="/ai">AI</a></nav>
+    <nav class="footer-nav footer-owners" aria-label="For Shrooly owners"><span class="muted">For Shrooly owners:</span><a href="/what-happened-to-shrooly">What happened to Shrooly?</a><a href="/reuse-your-shrooly">Reuse your Shrooly</a><a href="/shrooly-faq">Shrooly FAQ</a><a href="/beta">Join the beta</a></nav>
+    <p class="muted">Shroom Labs. Open source Community and Hub.</p>
+    <nav class="footer-legal" aria-label="Legal"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/tos">Terms</a><a href="/contact">Contact</a></nav>
+    <p class="egg"><svg class="egg-mark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4.6s5.6 5.8 5.6 9.6a5.6 5.6 0 1 1-11.2 0C6.4 10.4 12 4.6 12 4.6z"/></svg> A few varieties stay off the printed menu.</p>
+  </footer>
+  <!--/CHROME_FOOTER-->
+  <script type="module" src="/js/lite.js"></script>
+</body>
+</html>
